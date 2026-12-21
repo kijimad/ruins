@@ -76,7 +76,7 @@ func TestNewChunkGen_市街地の断片は生成順に依存しない(t *testing
 
 	build := func(reverse bool) (map[gc.GridElement]string, []plane.Coord[consts.Tile], []string) {
 		world := testutil.InitTestWorld(t)
-		gen := overworld.NewChunkGen(world, runSeed, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams())
+		gen := overworld.NewChunkGen(world, runSeed, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams(world.Resources.RawMaster))
 		// 区域は Y 方向の枠に並ぶので Y 方向に生成する
 		for i := range window {
 			y := i
@@ -104,7 +104,7 @@ func TestNewChunkGen_市街地に敵が湧き帯へ束縛される(t *testing.T)
 
 	const chunkW, chunkH consts.Tile = 30, 30
 	world := testutil.InitTestWorld(t)
-	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams())
+	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams(world.Resources.RawMaster))
 	for i := range 32 {
 		require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
 	}
@@ -132,7 +132,7 @@ func TestNewChunkGen_市街地の建物に見える扉が置かれる(t *testing
 
 	const chunkW, chunkH consts.Tile = 30, 30
 	world := testutil.InitTestWorld(t)
-	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams())
+	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, overworld.DefaultGenParams(world.Resources.RawMaster))
 	for i := range 16 {
 		require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
 	}

@@ -34,7 +34,7 @@ func findUrbanChunk(t *testing.T, raws rawschema.Raws, rows consts.Chunk) (uint6
 		for y := range rows {
 			for x := range consts.Chunk(12) {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				if r, ok := districtAt(raws, s, c, rows, 0, DefaultGenParams().WideArea); ok && urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams().WideArea) != "" {
+				if r, ok := districtAt(raws, s, c, rows, 0, DefaultGenParams(raws).WideArea); ok && urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams(raws).WideArea) != "" {
 					return s, c
 				}
 			}
@@ -51,13 +51,13 @@ func TestChunkPlace_市街地の建物チャンクは施設種別の文字を返
 	cat := zoneCatalogFrom(raws)
 	const rows consts.Chunk = 9
 	seed, c := findUrbanChunk(t, raws, rows)
-	r, ok := districtAt(raws, seed, c, rows, 0, DefaultGenParams().WideArea)
+	r, ok := districtAt(raws, seed, c, rows, 0, DefaultGenParams(raws).WideArea)
 	require.True(t, ok, "前提: 市街地チャンク")
-	kind := urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams().WideArea)
+	kind := urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams(raws).WideArea)
 
 	g, ok := glyphByID(raws, rawschema.MapGlyphId(kind))
 	require.True(t, ok, "施設 %q の記号が mapGlyphs にある", kind)
-	assert.Equal(t, g.Label, chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams().WideArea), "建物チャンクは施設種別の文字を返す")
+	assert.Equal(t, g.Label, chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams(raws).WideArea), "建物チャンクは施設種別の文字を返す")
 }
 
 func TestChunkPlace_純関数で決定的(t *testing.T) {
@@ -67,9 +67,9 @@ func TestChunkPlace_純関数で決定的(t *testing.T) {
 	cat := zoneCatalogFrom(raws)
 	const rows consts.Chunk = 9
 	seed, c := findUrbanChunk(t, raws, rows)
-	first := chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams().WideArea)
+	first := chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams(raws).WideArea)
 	for range 5 {
-		assert.Equal(t, first, chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams().WideArea), "同じ引数なら毎回同じ文字")
+		assert.Equal(t, first, chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams(raws).WideArea), "同じ引数なら毎回同じ文字")
 	}
 }
 
@@ -88,10 +88,10 @@ func TestChunkPlace_集落が地物の文字で出る(t *testing.T) {
 			for x := range consts.Chunk(8) {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				// 市街地に上書きされないチャンクだけ見る
-				if _, ok := districtAt(raws, s, c, rows, 0, DefaultGenParams().WideArea); ok {
+				if _, ok := districtAt(raws, s, c, rows, 0, DefaultGenParams(raws).WideArea); ok {
 					continue
 				}
-				found = found || chunkPlace(raws, cat, s, c, rows, 0, DefaultGenParams().WideArea) == dwelling.Label
+				found = found || chunkPlace(raws, cat, s, c, rows, 0, DefaultGenParams(raws).WideArea) == dwelling.Label
 			}
 		}
 	}
@@ -118,7 +118,7 @@ func TestChunkPlace_全チャンクが登録済みの記号を引く(t *testing.
 		for y := range rows {
 			for x := range consts.Chunk(12) {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				require.NotEqualf(t, placeUnknownGlyph, chunkPlace(raws, cat, s, c, rows, 0, DefaultGenParams().WideArea), "seed=%d c=%v", s, c)
+				require.NotEqualf(t, placeUnknownGlyph, chunkPlace(raws, cat, s, c, rows, 0, DefaultGenParams(raws).WideArea), "seed=%d c=%v", s, c)
 			}
 		}
 	}

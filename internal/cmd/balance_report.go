@@ -39,7 +39,7 @@ func measureAreaSupply() ([]balance.AreaSupplySample, error) {
 			if err != nil {
 				return nil, err
 			}
-			if err := overworld.GenerateBandAt(world, seed, depth, overworld.DefaultGenParams()); err != nil {
+			if err := overworld.GenerateBandAt(world, seed, depth, overworld.DefaultGenParams(world.Resources.RawMaster)); err != nil {
 				return nil, err
 			}
 			samples = append(samples, balance.AreaSupplySample{Seed: seed, Depth: depth, Supply: balance.MeasureAreaSupply(world)})

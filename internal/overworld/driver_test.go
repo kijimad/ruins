@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -300,7 +301,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 		for y := range consts.Chunk(12) {
 			for x := range cols {
 				// 帯を作らずに生成するので、生成の側は開始の行を0とみなす
-				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams().WideArea) == chunkSettlement {
+				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams(raws).WideArea) == chunkSettlement {
 					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 				}
 			}
@@ -309,7 +310,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 	require.True(t, found, "前提: 集落と分類されるチャンクが見つかる")
 
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, DefaultGenParams())
+	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, DefaultGenParams(world.Resources.RawMaster))
 	require.NoError(t, gen(c, 0, 0))
 
 	// 集落の施設の扉が置かれ、オーバーワールド帯へ束縛される。原野の散布は扉を置かないので、扉で施設を見分ける
@@ -337,14 +338,14 @@ func TestDriver_Rowsの書き込みと正規化(t *testing.T) {
 	// Rows がゼロ値で復元される場合。1行帯へ正規化される
 	oldWorld := testutil.InitTestWorld(t)
 	drOld := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, GenParams: DefaultGenParams()}
+	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, GenParams: DefaultGenParams(world.Resources.RawMaster)}
 	require.NoError(t, drOld.restoreFromSave(oldWorld, sbOld))
 	assert.Equal(t, consts.Chunk(1), drOld.band.Rows(), "旧セーブのゼロ値 Rows は 1 へ正規化される")
 
 	// Rows=3 のセーブはそのまま3行で復元される
 	world3 := testutil.InitTestWorld(t)
 	dr3 := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3, GenParams: DefaultGenParams()}
+	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3, GenParams: DefaultGenParams(world.Resources.RawMaster)}
 	require.NoError(t, dr3.restoreFromSave(world3, sb3))
 	assert.Equal(t, consts.Chunk(3), dr3.band.Rows(), "Rows=3 のセーブは3行で復元される")
 }
@@ -429,7 +430,7 @@ func TestDriver_シフト後もタイルは座標ごとに1枚(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	for s := uint64(1); s < 500; s++ {
-		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY(), DefaultGenParams().WideArea); ok {
+		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY(), DefaultGenParams(raws).WideArea); ok {
 			seed = s
 			break
 		}
@@ -583,9 +584,9 @@ func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 12345})
 	require.NoError(t, s.Start(world))
-	require.Equal(t, DefaultGenParams(), query.GetSeamlessBand(world).GenParams, "新規開始は既定の値を帯に書く")
+	require.Equal(t, DefaultGenParams(world.Resources.RawMaster), query.GetSeamlessBand(world).GenParams, "新規開始は既定の値を帯に書く")
 
-	tuned := DefaultGenParams()
+	tuned := DefaultGenParams(world.Resources.RawMaster)
 	tuned.WideArea.ForestCell = 5
 	tuned.Facility.LootMultiplier = 0.5
 	query.GetSeamlessBand(world).GenParams = tuned
@@ -610,6 +611,20 @@ func TestDriver_帯の生成の調整値が使えない値ならロードを止�
 
 	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
 	require.ErrorIs(t, s2.Start(world), errInvalidGenParams)
+}
+
+func TestDefaultGenParams_rawの表の値を写し表が無ければゼロ値を返す(t *testing.T) {
+	t.Parallel()
+	raws := rawschema.Raws{OverworldGen: &rawschema.OverworldGen{
+		WideArea: rawschema.WideAreaGen{LootMultiplier: 1.5, EnemyMultiplier: 2.5, RoadsideRange: 3, BigPhaseMod: 4, ForestCell: 5.5, LakeCell: 6.5, SpacingMultiplier: 7.5},
+		Facility: rawschema.FacilityGen{LootMultiplier: 8.5, EnemyMultiplier: 9.5},
+	}}
+
+	assert.Equal(t, gc.GenParams{
+		WideArea: gc.WideAreaParams{LootMultiplier: 1.5, EnemyMultiplier: 2.5, RoadsideRange: 3, BigPhaseMod: 4, ForestCell: 5.5, LakeCell: 6.5, SpacingMultiplier: 7.5},
+		Facility: gc.FacilityParams{LootMultiplier: 8.5, EnemyMultiplier: 9.5},
+	}, DefaultGenParams(raws))
+	assert.Equal(t, gc.GenParams{}, DefaultGenParams(rawschema.Raws{}))
 }
 
 func TestValidateGenParams_生成が壊れる値と定まらない値を止める(t *testing.T) {
@@ -637,9 +652,9 @@ func TestValidateGenParams_生成が壊れる値と定まらない値を止め�
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			p := DefaultGenParams()
+			p := DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster)
 			tt.modify(&p)
-			assert.ErrorIs(t, validateGenParams(p), tt.want)
+			assert.ErrorIs(t, ValidateGenParams(p), tt.want)
 		})
 	}
 }

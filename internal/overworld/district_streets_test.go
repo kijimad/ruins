@@ -24,7 +24,7 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 	for seed := uint64(1); seed <= 8; seed++ {
 		for y := consts.Chunk(-300); y <= 0; y++ {
 			for x := range cols {
-				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams().WideArea)
+				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams(raws).WideArea)
 				if !ok || r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected || r.anchor != (plane.Coord[consts.Chunk]{X: x, Y: y}) {
 					continue
 				}
@@ -35,7 +35,7 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 	require.GreaterOrEqual(t, len(sites), 20, "前提: 街路をつなぐ並べ方の区域が十分ある")
 
 	for _, r := range sites {
-		lots := lotsOf(raws, zoneCatalogFrom(raws), r, 0, DefaultGenParams().WideArea)
+		lots := lotsOf(raws, zoneCatalogFrom(raws), r, 0, DefaultGenParams(raws).WideArea)
 		s := streetsOf(r, lots)
 		require.False(t, s.all)
 

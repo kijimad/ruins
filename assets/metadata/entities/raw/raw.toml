@@ -22659,6 +22659,19 @@
   id = "cave_noise"
   wallChance = 0.3
 
+[overworldGen]
+  [overworldGen.facility]
+    enemyMultiplier = 1
+    lootMultiplier = 1
+  [overworldGen.wideArea]
+    bigPhaseMod = 3
+    enemyMultiplier = 1
+    forestCell = 4
+    lakeCell = 3
+    lootMultiplier = 1
+    roadsideRange = 1
+    spacingMultiplier = 1
+
 [[pointFeatures]]
   id = "settlement"
   salt = 1

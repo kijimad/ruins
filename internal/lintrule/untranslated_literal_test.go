@@ -29,9 +29,6 @@ var textFields = map[string]string{
 	"Choice": "Label",
 }
 
-// untranslatedExemptFiles は開発者向けで訳さない画面のファイル。
-var untranslatedExemptFiles = []string{"internal/states/debug_menu.go"}
-
 // TestNoUntranslatedLiteral は画面へ描く文字列に英字の直書きを渡すことを禁止する。
 func TestNoUntranslatedLiteral(t *testing.T) {
 	t.Parallel()
@@ -44,9 +41,6 @@ func TestNoUntranslatedLiteral(t *testing.T) {
 			return walkErr
 		}
 		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-			return nil
-		}
-		if rel, relErr := filepath.Rel(root, path); relErr == nil && slices.Contains(untranslatedExemptFiles, rel) {
 			return nil
 		}
 		f, perr := parser.ParseFile(fset, path, nil, 0)

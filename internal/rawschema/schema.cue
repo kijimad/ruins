@@ -444,6 +444,44 @@ import (
 	spanRows!: int & >=1
 }
 
+// 地上の生成の調整値。全体に1つ。新規開始で帯に写す
+#OverworldGen: {
+	wideArea!: #WideAreaGen
+	facility!: #FacilityGen
+}
+
+// 広域の生成の調整値
+#WideAreaGen: {
+	// 屋外に撒く物を置くタイルの数に掛ける倍率
+	lootMultiplier!: #GenAmountMultiplier
+	// 市街地の街路に湧かせる敵の数に掛ける倍率
+	enemyMultiplier!: #GenAmountMultiplier
+	// 道沿いの散布にする半径。道・集落のチャンクと区域からこのチャンク数以内を道沿いにする
+	roadsideRange!: int & >=0
+	// 大物を乗せる位相の法。大物は候補タイルの 1/bigPhaseMod にだけ乗る
+	bigPhaseMod!: int & >=1
+	// 森のノイズの格子の間隔。チャンク数。塊の大きさの目安になる
+	forestCell!: #NoiseCell
+	// 湖のノイズの格子の間隔。チャンク数。塊の大きさの目安になる
+	lakeCell!: #NoiseCell
+	// 集落・名所・区域が出る枠の高さに掛ける倍率
+	spacingMultiplier!: number & >0
+}
+
+// 施設の生成の調整値
+#FacilityGen: {
+	// 収納から引く回数と、床に置く物の山の数に掛ける倍率
+	lootMultiplier!: #GenAmountMultiplier
+	// 絵の敵のマスに敵を置く確率。1マスに1体までなので、1以上はすべてのマスに置く
+	enemyMultiplier!: #GenAmountMultiplier
+}
+
+// 生成で置く量に掛ける倍率。0で何も置かない
+#GenAmountMultiplier: number & >=0
+
+// ノイズの格子の間隔。チャンク数
+#NoiseCell: number & >0
+
 // 道 roads の行の id
 #RoadId: #EntityID @rawgen(defined)
 
@@ -1813,6 +1851,7 @@ import (
 	settlements?:      [...#Settlement]
 	dialogues?:        [...#Dialogue]
 	roadNetwork?:      #RoadNetwork
+	overworldGen?:     #OverworldGen
 	roads?:            [...#Road]
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く

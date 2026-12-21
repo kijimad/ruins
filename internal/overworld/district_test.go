@@ -38,7 +38,7 @@ func TestDistrict_slotIn_大きさの候補から選び自分の枠に収める(
 	d := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{{
 		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
 		Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}, {W: 9, H: 5, Weight: 1}},
-	}}}, DefaultGenParams().WideArea)[0]
+	}}}, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[0]
 	const cols consts.Chunk = 7
 
 	seen := map[[2]consts.Chunk]bool{}
@@ -63,12 +63,12 @@ func TestDistrictAt_チャンクを含む区域を返す(t *testing.T) {
 		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 	}}}
 	const cols consts.Chunk = 7
-	want := districtsFrom(raws, DefaultGenParams().WideArea)[0].slotIn(42, 2, cols)
+	want := districtsFrom(raws, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[0].slotIn(42, 2, cols)
 
 	for y := consts.Chunk(14); y < 21; y++ {
 		for x := range cols {
 			c := plane.Coord[consts.Chunk]{X: x, Y: y}
-			r, ok := districtAt(raws, 42, c, cols, farSpawnRow, DefaultGenParams().WideArea)
+			r, ok := districtAt(raws, 42, c, cols, farSpawnRow, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 			require.Equal(t, want.contains(c), ok, "%v", c)
 			if ok {
 				assert.Equal(t, want, r)
@@ -104,14 +104,14 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 		{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
 	}}
 	const cols consts.Chunk = 7
-	ds := districtsFrom(raws, DefaultGenParams().WideArea)
+	ds := districtsFrom(raws, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 
 	for seed := range uint64(30) {
 		campus := ds[0].slotIn(seed, 0, cols)
 		for y := range consts.Chunk(9) {
 			for x := range cols {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams().WideArea)
+				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 				if campus.contains(c) {
 					require.True(t, ok)
 					assert.Equal(t, rawschema.DistrictId("lab_campus"), r.kind.Id, "seed=%d %v", seed, c)
@@ -176,14 +176,14 @@ func TestDistrictAt_北の端の行が属するリージョンが出さない区
 		},
 	}
 	const cols consts.Chunk = 7
-	d := districtsFrom(raws, DefaultGenParams().WideArea)[0]
+	d := districtsFrom(raws, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[0]
 
 	// 起点の行0の開始チャンクから離れた北の枠だけを見る。浅い区域と深い区域の両方が出てくる
 	seen := map[bool]bool{}
 	for seed := range uint64(20) {
 		for ry := consts.Chunk(-8); ry < 0; ry++ {
 			r := d.slotIn(seed, ry, cols)
-			_, ok := districtAt(raws, seed, r.anchor, cols, 0, DefaultGenParams().WideArea)
+			_, ok := districtAt(raws, seed, r.anchor, cols, 0, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 			assert.Equal(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)) >= 4, ok, "seed=%d ry=%d", seed, ry)
 			seen[ok] = true
 		}
@@ -206,13 +206,13 @@ func TestDistrictAt_リージョンが出さない先の種類の区域は後の
 		},
 	}
 	const cols consts.Chunk = 7
-	town := districtsFrom(raws, DefaultGenParams().WideArea)[1]
+	town := districtsFrom(raws, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[1]
 
 	for seed := range uint64(30) {
 		for y := range consts.Chunk(9) {
 			for x := range cols {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams().WideArea)
+				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 				require.Equal(t, town.slotIn(seed, plane.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
 				if ok {
 					assert.Equal(t, rawschema.DistrictId("town"), r.kind.Id)
@@ -248,7 +248,7 @@ func TestDistricts_seed100個の全てで通信施設が起点から北へ90チ�
 		for depth := consts.Chunk(0); depth <= within && !found; depth++ {
 			for x := range cols {
 				c := plane.Coord[consts.Chunk]{X: x, Y: spawnRow - depth}
-				if r, ok := districtAt(raws, seed, c, cols, spawnRow, DefaultGenParams().WideArea); ok && urbanFacilityAt(raws, cat, r, c, spawnRow, DefaultGenParams().WideArea) == "comms" {
+				if r, ok := districtAt(raws, seed, c, cols, spawnRow, DefaultGenParams(raws).WideArea); ok && urbanFacilityAt(raws, cat, r, c, spawnRow, DefaultGenParams(raws).WideArea) == "comms" {
 					found = true
 					break
 				}
@@ -271,12 +271,12 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 	)
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
-	ds := districtsFrom(raws, DefaultGenParams().WideArea)
+	ds := districtsFrom(raws, DefaultGenParams(raws).WideArea)
 	hits := map[string]int{}
 	tries := map[string]int{}
 	for seed := range uint64(seeds) {
 		plan := query.RegionsOf(raws, seed)
-		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams().WideArea)
+		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		for _, st := range raw.RegionStages(raws) {
 			reg := plan.At(st.MinDanger)
 			from := query.MinDepthForDanger(st.MinDanger)
@@ -313,13 +313,13 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
-	ds := districtsFrom(raws, DefaultGenParams().WideArea)
+	ds := districtsFrom(raws, DefaultGenParams(raws).WideArea)
 	require.Equal(t, rawschema.DistrictId("launch_site"), ds[0].row.Id, "一度だけ出る区域は区域の行の先頭にある")
 	d := ds[0]
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
-		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams().WideArea)
+		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
@@ -340,14 +340,14 @@ func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出
 	// 深い人体改造を得る場所は研究所の敷地だけなので、出ない挑戦を作らない
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
-	ds := districtsFrom(raws, DefaultGenParams().WideArea)
+	ds := districtsFrom(raws, DefaultGenParams(raws).WideArea)
 	i := slices.IndexFunc(ds, func(d district) bool { return d.row.Id == "lab_campus" })
 	require.GreaterOrEqual(t, i, 0)
 	d := ds[i]
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
-		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams().WideArea)
+		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
@@ -375,8 +375,8 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 		for y := consts.Chunk(-150); y < 5; y++ {
 			for x := range cols {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				before, okBefore := districtAt(prefix, seed, c, cols, 0, DefaultGenParams().WideArea)
-				after, okAfter := districtAt(raws, seed, c, cols, 0, DefaultGenParams().WideArea)
+				before, okBefore := districtAt(prefix, seed, c, cols, 0, DefaultGenParams(raws).WideArea)
+				after, okAfter := districtAt(raws, seed, c, cols, 0, DefaultGenParams(raws).WideArea)
 				if okBefore {
 					require.True(t, okAfter, "k=%d %v", k, c)
 					assert.Equal(t, [4]any{before.kind.Id, before.anchor, before.w, before.h}, [4]any{after.kind.Id, after.anchor, after.w, after.h}, "k=%d %v", k, c)
@@ -413,7 +413,7 @@ func TestDistrict_slotIn_実データの全区域で覚えた枠は引いた区�
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	for _, d := range districtsFrom(raws, DefaultGenParams().WideArea) {
+	for _, d := range districtsFrom(raws, DefaultGenParams(raws).WideArea) {
 		for seed := range uint64(3) {
 			for ry := consts.Chunk(-3); ry < 3; ry++ {
 				assert.Equal(t, d.drawSlot(seed, ry, 15), d.slotIn(seed, ry, 15), "%s seed=%d ry=%d", d.row.Id, seed, ry)
@@ -430,13 +430,13 @@ func TestSiteFinder_同じ区域の表でも道の網とリージョンの表が
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
-	ds := districtsFrom(raws, DefaultGenParams().WideArea)
+	ds := districtsFrom(raws, DefaultGenParams(raws).WideArea)
 	withoutNetwork, withoutRegions := raws, raws
 	withoutNetwork.RoadNetwork = nil
 	withoutRegions.Regions = nil
 	var moved, regionsMatter bool
 	for seed := uint64(1000); seed < 1020; seed++ {
-		q, qn, qr := newSiteFinder(raws, seed, cols, 0, DefaultGenParams().WideArea), newSiteFinder(withoutNetwork, seed, cols, 0, DefaultGenParams().WideArea), newSiteFinder(withoutRegions, seed, cols, 0, DefaultGenParams().WideArea)
+		q, qn, qr := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea), newSiteFinder(withoutNetwork, seed, cols, 0, DefaultGenParams(raws).WideArea), newSiteFinder(withoutRegions, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		for i := range ds {
 			for ry := consts.Chunk(-6); ry <= 0; ry++ {
 				placed := q.site(i, ry)
@@ -489,7 +489,7 @@ func TestDistrictsFrom_区域の枠の高さに倍率を掛ける(t *testing.T) 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			wa := DefaultGenParams().WideArea
+			wa := DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea
 			wa.SpacingMultiplier = tt.multiplier
 			assert.Equal(t, tt.want, districtsFrom(raws, wa)[0].spacing)
 		})
@@ -511,7 +511,7 @@ func TestPlacementFrom_地物の枠の高さに倍率を掛ける(t *testing.T) 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			wa := DefaultGenParams().WideArea
+			wa := DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea
 			wa.SpacingMultiplier = tt.multiplier
 			assert.Equal(t, tt.want, placementFrom(row, wa))
 		})

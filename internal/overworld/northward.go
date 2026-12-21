@@ -23,7 +23,7 @@ import (
 // 1タイル tilePx 四方で描いてチャンクの座標を書き込んだ画像にする。生成の自然さや面白さを人が目で確かめるのに使う。
 // world は生成するチャンクを持たない、raw と定義を読んだだけのものを渡す
 func RenderNorthward(world w.World, runSeed uint64, north, south consts.Chunk, tilePx int) (*image.RGBA, error) {
-	if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams()); err != nil {
+	if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams(world.Resources.RawMaster)); err != nil {
 		return nil, err
 	}
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()
@@ -38,7 +38,7 @@ func RenderNorthward(world w.World, runSeed uint64, north, south consts.Chunk, t
 // GenerateBandAt は開始の行から北へ depth 行進んだ所に拠点を置いたときのエリアを、帯と同じ形のチャンクで world に生成する。
 // 帯の真ん中の行が、開始の行から北へ depth 行目になる。生成の調整値は p を使い、使えない値ならエラーを返す
 func GenerateBandAt(world w.World, runSeed uint64, depth consts.Chunk, p gc.GenParams) error {
-	if err := validateGenParams(p); err != nil {
+	if err := ValidateGenParams(p); err != nil {
 		return err
 	}
 	_, _, _, rows := dungeon.DungeonOverworld.BandShape()

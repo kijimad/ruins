@@ -50,7 +50,7 @@ func firstWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for cx := range consts.Chunk(200) {
 		c := plane.Coord[consts.Chunk]{X: cx, Y: 0}
-		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea) == chunkWasteland {
+		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams(raws).WideArea) == chunkWasteland {
 			return c
 		}
 	}
@@ -66,7 +66,7 @@ func firstNonWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	for cy := range consts.Chunk(200) {
 		for cx := range scatterTestRows {
 			c := plane.Coord[consts.Chunk]{X: cx, Y: -cy}
-			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea); k == chunkSettlement || k == chunkLandmark {
+			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams(raws).WideArea); k == chunkSettlement || k == chunkLandmark {
 				return c
 			}
 		}
@@ -128,7 +128,7 @@ func TestScatterFeature_同じseedは同じ配置(t *testing.T) {
 	run := func() []propAt {
 		world := testutil.InitTestWorld(t)
 		g := newDirtChunk(t, world)
-		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
+		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams(world.Resources.RawMaster)))
 		return collectProps(world)
 	}
 
@@ -146,7 +146,7 @@ func TestScatterFeature_土系の空きにだけ置く(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams(world.Resources.RawMaster)))
 
 	tiles := g.tiles.get()
 	seen := make(map[gc.GridElement]bool)
@@ -165,7 +165,7 @@ func TestScatterFeature_草と土の飾りを種類を混ぜて撒く(t *testing
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams(world.Resources.RawMaster)))
 
 	cat, err := scatterCatalogFrom(world.Resources.RawMaster, rawschema.ScatterZoneId(zoneWild))
 	require.NoError(t, err)
@@ -189,7 +189,7 @@ func TestScatterFeature_wasteland以外は置かない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstNonWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams(world.Resources.RawMaster)))
 
 	assert.Empty(t, collectProps(world), "wasteland 以外では散布しない")
 }
@@ -201,7 +201,7 @@ func TestScatterFeature_外周は空けて横断できる(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams(world.Resources.RawMaster)))
 
 	// 壁として扱うのは Passable を持たない地形と置物だけ。草地・plant・moving_stone は歩行可能
 	blocked := collectBlockingTiles(world)
@@ -312,14 +312,14 @@ func TestOnBigPhase_位相0のタイルだけ真(t *testing.T) {
 func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	plan := planAt(raws, scatterTestSeed, 0, scatterTestRows, 0, DefaultGenParams().WideArea)
+	plan := planAt(raws, scatterTestSeed, 0, scatterTestRows, 0, DefaultGenParams(raws).WideArea)
 	require.NotEmpty(t, plan.roads, "前提: 区画に道がある")
 	require.NotEmpty(t, plan.settlements, "前提: 区画に集落がある")
 	for c := range plan.roads {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea), "道のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams(raws).WideArea), "道のチャンクは道沿い %v", c)
 	}
 	for c := range plan.settlements {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea), "集落のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams(raws).WideArea), "集落のチャンクは道沿い %v", c)
 	}
 
 	// 奥地ゾーンのチャンクが少なくとも1つ存在し、関数がゾーンを識別できる。3列の帯はどこも道に近いので、9列で探す
@@ -327,7 +327,7 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	foundWild := false
 	for cy := range consts.Chunk(100) {
 		for cx := range wideCols {
-			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0, DefaultGenParams().WideArea) == zoneWild {
+			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0, DefaultGenParams(raws).WideArea) == zoneWild {
 				foundWild = true
 			}
 		}
@@ -395,15 +395,15 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 	}
 	const cols consts.Chunk = 9
-	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}}, DefaultGenParams().WideArea)[0].slotIn(scatterTestSeed, 2, cols)
+	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}}, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[0].slotIn(scatterTestSeed, 2, cols)
 	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
 	if c.X >= cols {
 		c.X = r.anchor.X - 1
 	}
 
-	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea))
+	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea))
 	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"farm"}}}
-	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea))
+	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea))
 }
 
 func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の索引へ足す(t *testing.T) {
@@ -468,7 +468,7 @@ func TestOutdoorZoneAt_区域から道沿いの半径までを道沿いにする
 	}
 	raws := rawschema.Raws{Districts: &[]rawschema.District{town}}
 	const cols consts.Chunk = 9
-	r := districtsFrom(raws, DefaultGenParams().WideArea)[0].slotIn(scatterTestSeed, 2, cols)
+	r := districtsFrom(raws, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)[0].slotIn(scatterTestSeed, 2, cols)
 	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
 	if c.X >= cols {
 		c.X = r.anchor.X - 1
@@ -484,7 +484,7 @@ func TestOutdoorZoneAt_区域から道沿いの半径までを道沿いにする
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			wa := DefaultGenParams().WideArea
+			wa := DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea
 			wa.RoadsideRange = tt.radius
 			assert.Equal(t, tt.want, outdoorZoneAt(raws, scatterTestSeed, c, cols, farSpawnRow, wa))
 		})

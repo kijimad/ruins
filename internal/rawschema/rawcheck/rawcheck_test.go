@@ -26,6 +26,41 @@ func TestValidate_違反を位置で返す(t *testing.T) {
 	assert.Equal(t, []string{"items.0.spriteKey"}, ce.Paths())
 }
 
+func TestValidate_地上の生成の調整値が生成を壊す値なら位置で返す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		modify func(*rawschema.OverworldGen)
+		want   []string
+	}{
+		{"量の倍率0は通す", func(g *rawschema.OverworldGen) { g.WideArea.LootMultiplier, g.Facility.EnemyMultiplier = 0, 0 }, nil},
+		{"道沿いの半径0は通す", func(g *rawschema.OverworldGen) { g.WideArea.RoadsideRange = 0 }, nil},
+		{"量の倍率が負", func(g *rawschema.OverworldGen) { g.Facility.LootMultiplier = -1 }, []string{"overworldGen.facility.lootMultiplier"}},
+		{"道沿いの半径が負", func(g *rawschema.OverworldGen) { g.WideArea.RoadsideRange = -1 }, []string{"overworldGen.wideArea.roadsideRange"}},
+		{"位相の法0", func(g *rawschema.OverworldGen) { g.WideArea.BigPhaseMod = 0 }, []string{"overworldGen.wideArea.bigPhaseMod"}},
+		{"格子の間隔0", func(g *rawschema.OverworldGen) { g.WideArea.LakeCell = 0 }, []string{"overworldGen.wideArea.lakeCell"}},
+		{"間隔の倍率0", func(g *rawschema.OverworldGen) { g.WideArea.SpacingMultiplier = 0 }, []string{"overworldGen.wideArea.spacingMultiplier"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			g := rawschema.OverworldGen{
+				WideArea: rawschema.WideAreaGen{LootMultiplier: 1, EnemyMultiplier: 1, RoadsideRange: 1, BigPhaseMod: 3, ForestCell: 4, LakeCell: 3, SpacingMultiplier: 1},
+				Facility: rawschema.FacilityGen{LootMultiplier: 1, EnemyMultiplier: 1},
+			}
+			tt.modify(&g)
+			err := rawcheck.Validate(rawschema.Raws{OverworldGen: &g})
+			if tt.want == nil {
+				require.NoError(t, err)
+				return
+			}
+			var ce *rawcheck.Error
+			require.ErrorAs(t, err, &ce)
+			assert.Equal(t, tt.want, ce.Paths())
+		})
+	}
+}
+
 func TestValidate_区域の高さがリージョンに収まらなければ位置で返す(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) { (*r.Districts)[0].Sizes[0].H = 6 })

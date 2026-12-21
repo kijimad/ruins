@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/messagedata"
@@ -72,6 +73,7 @@ var dungeonBindings = []keybind.Binding{
 // 条件が重なれば MustMerge が構築時に拒否する
 var dungeonDebugBindings = []keybind.Binding{
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: ActionOpenDebugMenu},
+	{Key: ebiten.KeyF5, Action: ActionReloadRaws},
 }
 
 // dungeonTable と dungeonDebugTable は合成済みの束縛表。デバッグ設定で使う表ごと分け、
@@ -125,6 +127,9 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDungeonMenuState}}, nil
 	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
+	case ActionReloadRaws:
+		// 帯の座標を作り直すので、UI の一覧に入れずプレイヤーが動けて継続行動の無い安定点でだけ受ける
+		return es.Transition[w.World]{Type: es.TransNone}, st.reloadRaws(world, loader.LoadRawsFromDisk)
 	case ActionOpenInventory:
 		// 所持品は動詞タブ画面の調べるタブで一覧する
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verbExamine)}}, nil
