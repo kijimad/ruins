@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-21 15:30:04</td>
+            <td class="headerValue">2026-12-21 16:01:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -108,7 +108,7 @@
 <span id="L46"><span class="lineNum">      46</span>              : func (st *OverworldMapVisualizerState) OnStart(world w.World) error {</span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         _, _, cols, rows := dungeon.DungeonOverworld.BandShape()</span></span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         st.snapshots = overworld.MapSnapshots(world.Resources.RawMaster, st.Seed, spawnRow, cols, spawnRow, overworld.DefaultGenParams().WideArea)</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         st.snapshots = overworld.MapSnapshots(world.Resources.RawMaster, st.Seed, spawnRow, cols, spawnRow, overworld.DefaultGenParams(world.Resources.RawMaster).WideArea)</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         if st.SnapshotIndex &lt; 0 || st.SnapshotIndex &gt;= len(st.snapshots) {</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;SnapshotIndex %d out of range, snapshot count %d&quot;, st.SnapshotIndex, len(st.snapshots))</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         }</span></span>

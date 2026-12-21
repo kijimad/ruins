@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-21 15:30:04</td>
+            <td class="headerValue">2026-12-21 16:01:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -85,7 +85,7 @@
 <span id="L23"><span class="lineNum">      23</span>              : // 1タイル tilePx 四方で描いてチャンクの座標を書き込んだ画像にする。生成の自然さや面白さを人が目で確かめるのに使う。</span>
 <span id="L24"><span class="lineNum">      24</span>              : // world は生成するチャンクを持たない、raw と定義を読んだだけのものを渡す</span>
 <span id="L25"><span class="lineNum">      25</span>              : func RenderNorthward(world w.World, runSeed uint64, north, south consts.Chunk, tilePx int) (*image.RGBA, error) {</span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams()); err != nil {</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams(world.Resources.RawMaster)); err != nil {</span></span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaUNC">           0 :                 return nil, err</span></span>
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()</span></span>
@@ -100,7 +100,7 @@
 <span id="L38"><span class="lineNum">      38</span>              : // GenerateBandAt は開始の行から北へ depth 行進んだ所に拠点を置いたときのエリアを、帯と同じ形のチャンクで world に生成する。</span>
 <span id="L39"><span class="lineNum">      39</span>              : // 帯の真ん中の行が、開始の行から北へ depth 行目になる。生成の調整値は p を使い、使えない値ならエラーを返す</span>
 <span id="L40"><span class="lineNum">      40</span>              : func GenerateBandAt(world w.World, runSeed uint64, depth consts.Chunk, p gc.GenParams) error {</span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if err := validateGenParams(p); err != nil {</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if err := ValidateGenParams(p); err != nil {</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 return err</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         _, _, _, rows := dungeon.DungeonOverworld.BandShape()</span></span>

@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">10</td>
-            <td class="headerCovTableEntry">10</td>
+            <td class="headerCovTableEntry">12</td>
+            <td class="headerCovTableEntry">12</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-21 15:30:04</td>
+            <td class="headerValue">2026-12-21 16:01:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -78,7 +78,7 @@
 <span id="L16"><span class="lineNum">      16</span>              : }</span>
 <span id="L17"><span class="lineNum">      17</span>              : </span>
 <span id="L18"><span class="lineNum">      18</span>              : // VisionInputs は視界を決める入力。前に計算したときと同じなら計算し直さない。</span>
-<span id="L19"><span class="lineNum">      19</span>              : // タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わる</span>
+<span id="L19"><span class="lineNum">      19</span>              : // タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わるか、変えた側が Invalidate を呼ぶ</span>
 <span id="L20"><span class="lineNum">      20</span>              : type VisionInputs struct {</span>
 <span id="L21"><span class="lineNum">      21</span>              :         Stage        StageKey</span>
 <span id="L22"><span class="lineNum">      22</span>              :         Player       GridElement</span>
@@ -100,15 +100,20 @@
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L39"><span class="lineNum">      39</span>              : }</span>
 <span id="L40"><span class="lineNum">      40</span>              : </span>
-<span id="L41"><span class="lineNum">      41</span>              : // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す</span>
-<span id="L42"><span class="lineNum">      42</span>              : func (vs *VisionState) ChangeInputs(in VisionInputs) bool {</span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         if vs.computed &amp;&amp; vs.inputs == in {</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         vs.inputs = in</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         vs.computed = true</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return true</span></span>
-<span id="L49"><span class="lineNum">      49</span>              : }</span>
+<span id="L41"><span class="lineNum">      41</span>              : // Invalidate は入力が同じでも次に視界を計算し直させる</span>
+<span id="L42"><span class="lineNum">      42</span>              : func (vs *VisionState) Invalidate() {</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         vs.computed = false</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す</span>
+<span id="L47"><span class="lineNum">      47</span>              : func (vs *VisionState) ChangeInputs(in VisionInputs) bool {</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         if vs.computed &amp;&amp; vs.inputs == in {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         vs.inputs = in</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         vs.computed = true</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         return true</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : }</span>
         </pre>
               </td>
             </tr>

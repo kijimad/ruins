@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">86.8&nbsp;%</td>
+            <td class="headerCovTableEntryMed">89.0&nbsp;%</td>
             <td class="headerCovTableEntry">310</td>
-            <td class="headerCovTableEntry">269</td>
+            <td class="headerCovTableEntry">276</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-21 15:30:04</td>
+            <td class="headerValue">2026-12-21 16:01:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -325,10 +325,10 @@
 <span id="L263"><span class="lineNum">     263</span>              : </span>
 <span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :         hit, criticalHit := rollHitCheckWithModifier(actor, target, world, attack, hitRateModifier)</span></span>
 <span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :         if !hit {</span></span>
-<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :                 logAttackResult(actor, target, world, false, false, 0, attackMethodName)</span></span>
-<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :                 lifecycle.SpawnVisualEffect(target, gc.NewMissEffect(), world)</span></span>
-<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :                 return nil</span></span>
-<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :                 logAttackResult(actor, target, world, false, false, 0, attackMethodName)</span></span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaGNC">           1 :                 lifecycle.SpawnVisualEffect(target, gc.NewMissEffect(), world)</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         _, err := applyHit(actor, target, world, attack, attackMethodName, hitOptions{</span></span>
 <span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                 critical:  criticalHit,</span></span>
 <span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                 injury:    true,</span></span>
@@ -536,9 +536,9 @@
 <span id="L474"><span class="lineNum">     474</span>              :         case hit &amp;&amp; attacker == target &amp;&amp; withMethod:</span>
 <span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">           1 :                 logger.Markup(query.T(world, &quot;%s was caught in %s and took %s damage.&quot;, targetMarkup, methodName, damageStr))</span></span>
 <span id="L476"><span class="lineNum">     476</span>              :         case !hit:</span>
-<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :                 if withMethod {</span></span>
-<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 :                         logger.Markup(query.T(world, &quot;%s used %s to attack %s but missed.&quot;, attackerMarkup, methodName, targetMarkup))</span></span>
-<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :                 } else {</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           1 :                 if withMethod {</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :                         logger.Markup(query.T(world, &quot;%s used %s to attack %s but missed.&quot;, attackerMarkup, methodName, targetMarkup))</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :                 } else {</span></span>
 <span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :                         logger.Markup(query.T(world, &quot;%s attacked %s but missed.&quot;, attackerMarkup, targetMarkup))</span></span>
 <span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L482"><span class="lineNum">     482</span>              :         case critical:</span>

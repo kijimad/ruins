@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">16</td>
-            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">22</td>
+            <td class="headerCovTableEntry">22</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-21 15:30:04</td>
+            <td class="headerValue">2026-12-21 16:01:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,36 +68,45 @@
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;math&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              : </span>
 <span id="L8"><span class="lineNum">       8</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              : )</span>
-<span id="L10"><span class="lineNum">      10</span>              : </span>
-<span id="L11"><span class="lineNum">      11</span>              : // errInvalidGenParams は帯の生成の調整値が、生成で割る数や枠の高さに使えない値のときに返す</span>
-<span id="L12"><span class="lineNum">      12</span>              : var errInvalidGenParams = errors.New(&quot;invalid overworld generation params&quot;)</span>
-<span id="L13"><span class="lineNum">      13</span>              : </span>
-<span id="L14"><span class="lineNum">      14</span>              : // DefaultGenParams は遊ぶときの地上の生成の調整値を返す</span>
-<span id="L15"><span class="lineNum">      15</span>              : func DefaultGenParams() gc.GenParams {</span>
-<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :         return gc.GenParams{</span></span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :                 WideArea: gc.WideAreaParams{</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :                         LootMultiplier: 1, EnemyMultiplier: 1, RoadsideRange: 1, BigPhaseMod: 3,</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :                         ForestCell: 4, LakeCell: 3, SpacingMultiplier: 1,</span></span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :                 },</span></span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :                 Facility: gc.FacilityParams{LootMultiplier: 1, EnemyMultiplier: 1},</span></span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : )</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : // errInvalidGenParams は帯の生成の調整値が、生成で割る数や枠の高さに使えない値のときに返す</span>
+<span id="L14"><span class="lineNum">      14</span>              : var errInvalidGenParams = errors.New(&quot;invalid overworld generation params&quot;)</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : // DefaultGenParams は raws の地上の生成の調整値を返す。新規開始で帯に写す。</span>
+<span id="L17"><span class="lineNum">      17</span>              : // raws に表が無ければゼロ値を返し、ValidateGenParams が使えない値として止める</span>
+<span id="L18"><span class="lineNum">      18</span>              : func DefaultGenParams(raws rawschema.Raws) gc.GenParams {</span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         g := raws.OverworldGen</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         if g == nil {</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :                 return gc.GenParams{}</span></span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L23"><span class="lineNum">      23</span>              : }</span>
-<span id="L24"><span class="lineNum">      24</span>              : </span>
-<span id="L25"><span class="lineNum">      25</span>              : // validateGenParams は p の法、格子の間隔、間隔の倍率が有限の正の数で、量の倍率が有限の0以上の数で、道沿いの半径が負でないかを確かめる。</span>
-<span id="L26"><span class="lineNum">      26</span>              : // 法と格子の間隔と間隔の倍率は割る数か枠の高さになるので、0以下や NaN、無限大では生成が壊れる。</span>
-<span id="L27"><span class="lineNum">      27</span>              : // 量の倍率は0で何も置かない意味になるので0を通す。NaN や無限大は整数に直すと値が定まらない</span>
-<span id="L28"><span class="lineNum">      28</span>              : func validateGenParams(p gc.GenParams) error {</span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         wa, fa := p.WideArea, p.Facility</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           2 :         finite := func(x float64) bool { return !math.IsNaN(x) &amp;&amp; !math.IsInf(x, 0) }</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           2 :         positive := func(x float64) bool { return finite(x) &amp;&amp; x &gt; 0 }</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           2 :         amount := func(x float64) bool { return finite(x) &amp;&amp; x &gt;= 0 }</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         if wa.BigPhaseMod &lt;= 0 || wa.RoadsideRange &lt; 0 || !positive(wa.ForestCell) || !positive(wa.LakeCell) || !positive(wa.SpacingMultiplier) ||</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 !amount(wa.LootMultiplier) || !amount(wa.EnemyMultiplier) || !amount(fa.LootMultiplier) || !amount(fa.EnemyMultiplier) {</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %+v&quot;, errInvalidGenParams, p)</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L38"><span class="lineNum">      38</span>              : }</span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         wa, fa := g.WideArea, g.Facility</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         return gc.GenParams{</span></span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :                 WideArea: gc.WideAreaParams{</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                         LootMultiplier: wa.LootMultiplier, EnemyMultiplier: wa.EnemyMultiplier,</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                         RoadsideRange: consts.Chunk(wa.RoadsideRange), BigPhaseMod: consts.Tile(wa.BigPhaseMod),</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                         ForestCell: wa.ForestCell, LakeCell: wa.LakeCell, SpacingMultiplier: wa.SpacingMultiplier,</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :                 },</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :                 Facility: gc.FacilityParams{LootMultiplier: fa.LootMultiplier, EnemyMultiplier: fa.EnemyMultiplier},</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L32"><span class="lineNum">      32</span>              : }</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span>              : // ValidateGenParams は p の法、格子の間隔、間隔の倍率が有限の正の数で、量の倍率が有限の0以上の数で、道沿いの半径が負でないかを確かめる。</span>
+<span id="L35"><span class="lineNum">      35</span>              : // 法と格子の間隔と間隔の倍率は割る数か枠の高さになるので、0以下や NaN、無限大では生成が壊れる。</span>
+<span id="L36"><span class="lineNum">      36</span>              : // 量の倍率は0で何も置かない意味になるので0を通す。NaN や無限大は整数に直すと値が定まらない</span>
+<span id="L37"><span class="lineNum">      37</span>              : func ValidateGenParams(p gc.GenParams) error {</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         wa, fa := p.WideArea, p.Facility</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           2 :         finite := func(x float64) bool { return !math.IsNaN(x) &amp;&amp; !math.IsInf(x, 0) }</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           2 :         positive := func(x float64) bool { return finite(x) &amp;&amp; x &gt; 0 }</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           2 :         amount := func(x float64) bool { return finite(x) &amp;&amp; x &gt;= 0 }</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         if wa.BigPhaseMod &lt;= 0 || wa.RoadsideRange &lt; 0 || !positive(wa.ForestCell) || !positive(wa.LakeCell) || !positive(wa.SpacingMultiplier) ||</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :                 !amount(wa.LootMultiplier) || !amount(wa.EnemyMultiplier) || !amount(fa.LootMultiplier) || !amount(fa.EnemyMultiplier) {</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %+v&quot;, errInvalidGenParams, p)</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L47"><span class="lineNum">      47</span>              : }</span>
         </pre>
               </td>
             </tr>
