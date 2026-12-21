@@ -458,6 +458,90 @@ func TestDescend_訪れの危険度とプランナーで下の階を作る(t *te
 	assert.Equal(t, before, *query.GetDungeonVisit(world), "降りても遺跡の訪れは変わらない")
 }
 
+// TestStart_未登録のダンジョン名はエラー は GetDungeonDefinition の失敗を Start がそのまま返し、
+// 訪れと現ステージを書き換えないことを検証する。
+func TestStart_未登録のダンジョン名はエラー(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	visit := *query.GetDungeonVisit(world)
+	stage := query.GetDungeon(world).CurrentStage
+
+	err := Start(world, Floor{Name: "存在しないダンジョン", Depth: 1})
+
+	require.ErrorIs(t, err, errStageNotFound)
+	assert.Equal(t, visit, *query.GetDungeonVisit(world), "失敗しても訪れは変わらない")
+	assert.Equal(t, stage, query.GetDungeon(world).CurrentStage, "失敗しても現ステージは変わらない")
+}
+
+// TestSpawnFloor_空のプランナープールはエラー は、訪れがプランナーを指定せず定義のプールも
+// 空なら SelectPlanner のエラーをそのまま返すことを検証する。
+func TestSpawnFloor_空のプランナープールはエラー(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	def := &DungeonDefinition{name: "空プール"}
+	key := gc.NewDungeonStage("空プール", 1)
+
+	_, _, err := spawnFloor(world, def, key, gc.DungeonVisit{})
+
+	require.ErrorIs(t, err, errEmptyPlannerPool)
+}
+
+// TestSpawnFloor_未登録のプランナーidはエラー は、訪れが raw に無いプランナーidを指定したら
+// 定義のプールから選ばずにエラーを返すことを検証する。
+func TestSpawnFloor_未登録のプランナーidはエラー(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	def := &DungeonDefinition{
+		name:        DebugID,
+		plannerPool: []PlannerWeight{{PlannerType: mapplanner.LayoutPlannerType("cave"), Weight: 1}},
+	}
+	key := gc.NewDungeonStage(DebugID, 1)
+	v := gc.DungeonVisit{Planner: "存在しないプランナー"}
+
+	_, _, err := spawnFloor(world, def, key, v)
+
+	require.ErrorIs(t, err, errUnknownPlanner)
+}
+
+// TestAscend_上り階段が無ければ何もしない は、現階に上り階段自体が無いとき
+// Ascend が偽と nil を返し、呼び出し側に委ねることを検証する。
+func TestAscend_上り階段が無ければ何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	_, _, found := findPortal(world, gc.InteractionPortalPrev)
+	require.False(t, found, "前提: 上り階段が無い")
+
+	handled, err := Ascend(world)
+
+	require.NoError(t, err)
+	assert.False(t, handled, "上り階段が無ければ何もしない")
+}
+
+// TestAscend_結線の無い上り階段は脱出口として何もしない は、上り階段はあるが行き先が結線
+// されていない最上階の脱出口で、Ascend が偽と nil を返すことを検証する。
+func TestAscend_結線の無い上り階段は脱出口として何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+
+	upStair := world.ECS.NewEntity()
+	world.Components.GridElement.Add(upStair, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.Interactable.Add(upStair, &gc.Interactable{
+		Interactions: []gc.InteractionKind{gc.InteractionPortalPrev},
+	})
+	found, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok, "前提: 手で組んだ上り階段を見つける")
+	require.Equal(t, upStair, found, "前提: 見つけるのは手で組んだ上り階段")
+
+	handled, err := Ascend(world)
+
+	require.NoError(t, err)
+	assert.False(t, handled, "結線が無ければ脱出は呼び出し側に委ねる")
+}
+
 func TestStart_日数から危険度を決めて訪れに書く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

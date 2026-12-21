@@ -1,6 +1,7 @@
 package dungeon
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 
@@ -73,16 +74,23 @@ func (d *DungeonDefinition) ItemCount() rawschema.RandInt { return d.itemCount }
 // PlannerPool は使用するマップ種類と重みの一覧を返す。表示や検証での読み取り用。
 func (d *DungeonDefinition) PlannerPool() []PlannerWeight { return d.plannerPool }
 
+var (
+	// errEmptyPlannerPool は抽選するプランナープールが空のときに返す
+	errEmptyPlannerPool = errors.New("planner pool is empty")
+	// errZeroPlannerWeight はプランナープールの重みの合計が0のときに返す
+	errZeroPlannerWeight = errors.New("planner pool total weight is 0")
+)
+
 // SelectPlanner は PlannerPool から重み付き抽選で PlannerType を選ぶ。
 // プランナー抽選はフロアを生成するダンジョン固有の振る舞いなのでこの型のメソッドにする。
 func (d *DungeonDefinition) SelectPlanner(rng *rand.Rand) (mapplanner.PlannerType, error) {
 	if len(d.plannerPool) == 0 {
-		return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool is empty: %s", d.name)
+		return mapplanner.PlannerType{}, fmt.Errorf("%w: %s", errEmptyPlannerPool, d.name)
 	}
 
 	i, ok := random.Pick(rng, d.plannerPool, func(pw PlannerWeight) float64 { return pw.Weight })
 	if !ok {
-		return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool total weight is 0: %s", d.name)
+		return mapplanner.PlannerType{}, fmt.Errorf("%w: %s", errZeroPlannerWeight, d.name)
 	}
 	return d.plannerPool[i].PlannerType, nil
 }

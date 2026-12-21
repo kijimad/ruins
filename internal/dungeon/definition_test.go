@@ -21,7 +21,7 @@ func TestSelectPlanner(t *testing.T) {
 		}
 		rng := rand.New(rand.NewPCG(12345, 0))
 		_, err := def.SelectPlanner(rng)
-		assert.Error(t, err)
+		require.ErrorIs(t, err, errEmptyPlannerPool)
 	})
 
 	t.Run("単一要素のプールはその要素を返す", func(t *testing.T) {
@@ -75,7 +75,7 @@ func TestSelectPlanner(t *testing.T) {
 		}
 		rng := rand.New(rand.NewPCG(12345, 0))
 		_, err := def.SelectPlanner(rng)
-		assert.Error(t, err)
+		require.ErrorIs(t, err, errZeroPlannerWeight)
 	})
 
 	t.Run("同じシードで生成された初期状態のRNGでは同じ結果を返す", func(t *testing.T) {
