@@ -28,9 +28,6 @@ import (
 
 // 入力・アクション・イベント処理を dungeon.go から分離する。DungeonState のメソッドはこのファイルにも置く。
 
-// errRegenerateRequiresOverworld は地上でないのに帯の作り直しを求められたときに返す
-var errRegenerateRequiresOverworld = errors.New("regenerating the band requires the overworld")
-
 // dungeonBindings はダンジョン操作の束縛表。モーダル開閉・動詞直達・移動・視点回転・待機・武器切替。
 // 全行の条件は互いに素で行順に意味は無い
 var dungeonBindings = []keybind.Binding{
@@ -131,8 +128,8 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
 	case ActionReloadRaws:
-		// UI の一覧に入れず動けるときだけ受け、同じフレームで終わる継続行動が出す状態変更の求めと重ならないようにする
-		return es.Transition[w.World]{Type: es.TransNone}, debugReloadRaws(loader.LoadRawsFromDisk)(world)
+		// 帯の座標を作り直すので、UI の一覧に入れずプレイヤーが動けて継続行動の無い安定点でだけ受ける
+		return es.Transition[w.World]{Type: es.TransNone}, st.reloadRaws(world, loader.LoadRawsFromDisk)
 	case ActionOpenInventory:
 		// 所持品は動詞タブ画面の調べるタブで一覧する
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verbExamine)}}, nil
@@ -311,17 +308,6 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 			return es.Transition[w.World]{}, err
 		}
 		// 帯を進めるとプレイヤーが動くので、視界とカメラを合わせ直す
-		if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case gc.DebugRegenerateBand:
-		if st.driver == nil || !query.IsOnOverworld(world) {
-			return es.Transition[w.World]{}, errRegenerateRequiresOverworld
-		}
-		if err := st.driver.Regenerate(world, p.Params); err != nil {
-			return es.Transition[w.World]{}, err
-		}
 		if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 			return es.Transition[w.World]{}, err
 		}

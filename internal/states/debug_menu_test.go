@@ -1,18 +1,12 @@
 package states
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/dungeon"
-	"github.com/kijimaD/ruins/internal/mapplanner"
-	"github.com/kijimaD/ruins/internal/overworld"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,72 +30,6 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 		if c.Header {
 			assert.Truef(t, i+1 < len(choices) && !choices[i+1].Header, "%s の下に選択肢が無い", c.Label)
 		}
-	}
-}
-
-func TestDebugReloadRaws_読み直したrawに入れ替え帯をその生成の調整値で作り直すよう求める(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &overworld.NewGameParams{RunSeed: 5}).Start(world))
-	rw := world.Resources.RawMaster
-	gen := *rw.OverworldGen
-	gen.WideArea.LakeCell = 6
-	rw.OverworldGen = &gen
-
-	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rw, nil })(world))
-
-	assert.Equal(t, &gen, world.Resources.RawMaster.OverworldGen)
-	want := overworld.DefaultGenParams(rw)
-	assert.Equal(t, &gc.StateChangeRequest{Payload: gc.DebugRegenerateBand{Params: want}}, lifecycle.ConsumeStateChange(world))
-	assert.Equal(t, []string{"Reloaded raw.toml."}, query.GetGameLog(world).GetRecent(1))
-}
-
-func TestDebugReloadRaws_地上でなければrawを入れ替え作り直しは求めず地上で効くと伝える(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	rw := world.Resources.RawMaster
-	gen := *rw.OverworldGen
-	gen.WideArea.LakeCell = 6
-	rw.OverworldGen = &gen
-
-	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rw, nil })(world))
-
-	assert.Equal(t, &gen, world.Resources.RawMaster.OverworldGen)
-	assert.Nil(t, lifecycle.ConsumeStateChange(world))
-	assert.Equal(t, []string{"Reloaded raw.toml.", "Generation params take effect when reloaded on the overworld."}, query.GetGameLog(world).GetRecent(2))
-}
-
-func TestDebugReloadRaws_読めないか生成の調整値が使えなければrawを変えず作り直しも求めない(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name string
-		load func(rawschema.Raws) (rawschema.Raws, error)
-	}{
-		{"読めない", func(rawschema.Raws) (rawschema.Raws, error) { return rawschema.Raws{}, errors.New("broken") }},
-		{"生成の調整値の表が無い", func(rw rawschema.Raws) (rawschema.Raws, error) {
-			rw.OverworldGen = nil
-			return rw, nil
-		}},
-		{"生成の調整値が使えない", func(rw rawschema.Raws) (rawschema.Raws, error) {
-			gen := *rw.OverworldGen
-			gen.WideArea.BigPhaseMod = 0
-			rw.OverworldGen = &gen
-			return rw, nil
-		}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &overworld.NewGameParams{RunSeed: 5}).Start(world))
-			before := world.Resources.RawMaster
-
-			require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return tt.load(before) })(world))
-
-			assert.Equal(t, before, world.Resources.RawMaster)
-			assert.Nil(t, lifecycle.ConsumeStateChange(world))
-			assert.Equal(t, []string{"Failed to reload raw.toml. See the log for the reason."}, query.GetGameLog(world).GetRecent(1))
-		})
 	}
 }
 

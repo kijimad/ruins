@@ -49,11 +49,6 @@ type DebugJumpToDistrict struct {
 	DistrictID rawschema.DistrictId
 }
 
-// DebugRegenerateBand はデバッグで、帯の生成の調整値を Params に変えて今の帯を作り直す
-type DebugRegenerateBand struct {
-	Params GenParams
-}
-
 func (WarpDescend) isStatePayload()         {}
 func (WarpAscend) isStatePayload()          {}
 func (WarpDungeonEnter) isStatePayload()    {}
@@ -62,7 +57,6 @@ func (OpenStorage) isStatePayload()         {}
 func (OpenCubeMenu) isStatePayload()        {}
 func (Escape) isStatePayload()              {}
 func (DebugJumpToDistrict) isStatePayload() {}
-func (DebugRegenerateBand) isStatePayload() {}
 
 // Escape は惑星を脱出してクリアの画面へ移る
 type Escape struct{}
@@ -112,9 +106,4 @@ func OpenCubeMenuEvent(cube ecs.Entity) StateChangeRequest {
 // DebugJumpToDistrictEvent は区域の手前まで帯を進めるデバッグのリクエストを生成する
 func DebugJumpToDistrictEvent(districtID rawschema.DistrictId) StateChangeRequest {
 	return StateChangeRequest{Payload: DebugJumpToDistrict{DistrictID: districtID}}
-}
-
-// DebugRegenerateBandEvent は帯の生成の調整値を変えて作り直すデバッグのリクエストを生成する
-func DebugRegenerateBandEvent(params GenParams) StateChangeRequest {
-	return StateChangeRequest{Payload: DebugRegenerateBand{Params: params}}
 }
