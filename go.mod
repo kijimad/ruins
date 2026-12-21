@@ -3,7 +3,7 @@ module github.com/kijimaD/ruins
 go 1.27.5
 
 require (
-	cuelang.org/go v0.18.0
+	cuelang.org/go v0.18.1
 	github.com/BurntSushi/toml v1.6.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/go-text/typesetting v0.3.5
