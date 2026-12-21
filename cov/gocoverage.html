@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/kijimaD/ruins/internal/activity/activity_manager.go (88.5%)</option>
 				
-				<option value="file2">github.com/kijimaD/ruins/internal/activity/attack.go (91.7%)</option>
+				<option value="file2">github.com/kijimaD/ruins/internal/activity/attack.go (89.3%)</option>
 				
 				<option value="file3">github.com/kijimaD/ruins/internal/activity/busy_status.go (85.7%)</option>
 				
@@ -309,13 +309,13 @@
 				
 				<option value="file126">github.com/kijimaD/ruins/internal/designdoc/readme.go (100.0%)</option>
 				
-				<option value="file127">github.com/kijimaD/ruins/internal/dungeon/definition.go (95.5%)</option>
+				<option value="file127">github.com/kijimaD/ruins/internal/dungeon/definition.go (100.0%)</option>
 				
-				<option value="file128">github.com/kijimaD/ruins/internal/dungeon/floor.go (85.5%)</option>
+				<option value="file128">github.com/kijimaD/ruins/internal/dungeon/floor.go (88.0%)</option>
 				
-				<option value="file129">github.com/kijimaD/ruins/internal/dungeon/plan_snapshot.go (63.6%)</option>
+				<option value="file129">github.com/kijimaD/ruins/internal/dungeon/plan_snapshot.go (93.2%)</option>
 				
-				<option value="file130">github.com/kijimaD/ruins/internal/dungeon/registry.go (93.8%)</option>
+				<option value="file130">github.com/kijimaD/ruins/internal/dungeon/registry.go (100.0%)</option>
 				
 				<option value="file131">github.com/kijimaD/ruins/internal/engine/job/job.go (100.0%)</option>
 				
@@ -1830,7 +1830,7 @@ func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entit
 
         <span class="cov8" title="1">hit, criticalHit := rollHitCheckWithModifier(actor, target, world, attack, hitRateModifier)
         if !hit </span>{
-                <span class="cov8" title="1">logAttackResult(actor, target, world, false, false, 0, attackMethodName)
+                <span class="cov0" title="0">logAttackResult(actor, target, world, false, false, 0, attackMethodName)
                 lifecycle.SpawnVisualEffect(target, gc.NewMissEffect(), world)
                 return nil
 </span>        }
@@ -2041,8 +2041,8 @@ func logAttackResult(attacker, target ecs.Entity, world w.World, hit bool, criti
         case hit &amp;&amp; attacker == target &amp;&amp; withMethod:
                 <span class="cov8" title="1">logger.Markup(query.T(world, "%s was caught in %s and took %s damage.", targetMarkup, methodName, damageStr))</span>
         case !hit:
-                <span class="cov8" title="1">if withMethod </span>{
-                        <span class="cov8" title="1">logger.Markup(query.T(world, "%s used %s to attack %s but missed.", attackerMarkup, methodName, targetMarkup))
+                <span class="cov0" title="0">if withMethod </span>{
+                        <span class="cov0" title="0">logger.Markup(query.T(world, "%s used %s to attack %s but missed.", attackerMarkup, methodName, targetMarkup))
 </span>                } else {
                         <span class="cov0" title="0">logger.Markup(query.T(world, "%s attacked %s but missed.", attackerMarkup, targetMarkup))
 </span>                }
@@ -17540,6 +17540,7 @@ func progressCell(d *Document) string {
 		<pre class="file" id="file127" style="display: none">package dungeon
 
 import (
+        "errors"
         "fmt"
         "math/rand/v2"
 
@@ -17592,7 +17593,7 @@ type DungeonDefinition struct {
 func (d *DungeonDefinition) Name() string { <span class="cov8" title="1">return d.name }</span>
 
 // DisplayName はダンジョンの表示名を返す
-func (d *DungeonDefinition) DisplayName() i18n.Msgid { <span class="cov0" title="0">return d.displayName }</span>
+func (d *DungeonDefinition) DisplayName() i18n.Msgid { <span class="cov8" title="1">return d.displayName }</span>
 
 // BaseTemperature は基本気温を返す
 func (d *DungeonDefinition) BaseTemperature() int { <span class="cov8" title="1">return d.baseTemp }</span>
@@ -17612,16 +17613,23 @@ func (d *DungeonDefinition) ItemCount() rawschema.RandInt { <span class="cov8" t
 // PlannerPool は使用するマップ種類と重みの一覧を返す。表示や検証での読み取り用。
 func (d *DungeonDefinition) PlannerPool() []PlannerWeight { <span class="cov8" title="1">return d.plannerPool }</span>
 
+var (
+        // errEmptyPlannerPool は抽選するプランナープールが空のときに返す
+        errEmptyPlannerPool = errors.New("planner pool is empty")
+        // errZeroPlannerWeight はプランナープールの重みの合計が0のときに返す
+        errZeroPlannerWeight = errors.New("planner pool total weight is 0")
+)
+
 // SelectPlanner は PlannerPool から重み付き抽選で PlannerType を選ぶ。
 // プランナー抽選はフロアを生成するダンジョン固有の振る舞いなのでこの型のメソッドにする。
 func (d *DungeonDefinition) SelectPlanner(rng *rand.Rand) (mapplanner.PlannerType, error) {
         <span class="cov8" title="1">if len(d.plannerPool) == 0 </span>{
-                <span class="cov8" title="1">return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool is empty: %s", d.name)
+                <span class="cov8" title="1">return mapplanner.PlannerType{}, fmt.Errorf("%w: %s", errEmptyPlannerPool, d.name)
 </span>        }
 
         <span class="cov8" title="1">i, ok := random.Pick(rng, d.plannerPool, func(pw PlannerWeight) float64 </span>{ <span class="cov8" title="1">return pw.Weight }</span>)
         <span class="cov8" title="1">if !ok </span>{
-                <span class="cov8" title="1">return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool total weight is 0: %s", d.name)
+                <span class="cov8" title="1">return mapplanner.PlannerType{}, fmt.Errorf("%w: %s", errZeroPlannerWeight, d.name)
 </span>        }
         <span class="cov8" title="1">return d.plannerPool[i].PlannerType, nil</span>
 }
@@ -17670,6 +17678,7 @@ func (o *OverworldDefinition) BandShape() (chunkW, chunkH consts.Tile, cols, row
 		<pre class="file" id="file128" style="display: none">package dungeon
 
 import (
+        "errors"
         "fmt"
         "math/rand/v2"
         "slices"
@@ -17703,7 +17712,7 @@ type Floor struct {
 func Start(world w.World, f Floor) error {
         <span class="cov8" title="1">def, err := GetDungeonDefinition(world.Resources.RawMaster, f.Name)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">v := newVisit(f.Planner, query.DangerLevelAt(world))
         *query.GetDungeonVisit(world) = v
@@ -17719,6 +17728,9 @@ func Start(world w.World, f Floor) error {
         query.GetDungeon(world).CurrentStage = key
         return nil</span>
 }
+
+// errUnknownPlanner は訪れが raw に無いプランナー id を指すときに返す
+var errUnknownPlanner = errors.New("unknown planner id")
 
 // spawnFloor は階 key を、訪れ v の危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
 // プレイヤー開始位置と、開始位置に置いた上り階段エンティティを返す。上り階段には呼び出し側が
@@ -17736,12 +17748,12 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
                 <span class="cov8" title="1">var err error
                 builderType, err = def.SelectPlanner(stageRNG)
                 if err != nil </span>{
-                        <span class="cov0" title="0">return zero, noEntity, err
+                        <span class="cov8" title="1">return zero, noEntity, err
 </span>                }
         } else {
                 <span class="cov8" title="1">p, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, v.Planner)
                 if !ok </span>{
-                        <span class="cov0" title="0">return zero, noEntity, fmt.Errorf("unknown planner id: %s", v.Planner)
+                        <span class="cov8" title="1">return zero, noEntity, fmt.Errorf("%w: %s", errUnknownPlanner, v.Planner)
 </span>                }
                 <span class="cov8" title="1">builderType = p</span>
         }
@@ -17920,11 +17932,11 @@ func Ascend(world w.World) (bool, error) {
         // 現階の上り階段。生成時に戻り先が結線されている
         <span class="cov8" title="1">upStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
         if !ok </span>{
-                <span class="cov0" title="0">return false, nil
+                <span class="cov8" title="1">return false, nil
 </span>        }
         <span class="cov8" title="1">if !world.Components.PortalConnection.Has(upStair) </span>{
                 // 結線なし。最上階の脱出口。呼び出し側が脱出を扱う
-                <span class="cov0" title="0">return false, nil
+                <span class="cov8" title="1">return false, nil
 </span>        }
         // 行き先を値でコピーする。swapTo が Suspended を付けてアーキタイプが変わると
         // コンポーネントポインタは無効化されるため、構造変更の前に取り出す
@@ -18183,26 +18195,26 @@ func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint6
 // SpawnPlanSnapshot が置いた物だけを選ぶのでなく全てを消すので、地図生成の可視化のための world で使う。
 // クエリの反復中は world がロックされるので、集めてから消す
 func ClearPlanSnapshot(world w.World) {
-        <span class="cov0" title="0">var toRemove []ecs.Entity
+        <span class="cov8" title="1">var toRemove []ecs.Entity
         spriteRenderQuery := ecs.NewFilter1[gc.SpriteRender](world.ECS).Query()
         for spriteRenderQuery.Next() </span>{
-                <span class="cov0" title="0">entity := spriteRenderQuery.Entity()
+                <span class="cov8" title="1">entity := spriteRenderQuery.Entity()
                 if !world.Components.Player.Has(entity) &amp;&amp;
                         !world.Components.LocationInBackpack.Has(entity) &amp;&amp;
                         !world.Components.LocationEquipped.Has(entity) </span>{
-                        <span class="cov0" title="0">toRemove = append(toRemove, entity)
+                        <span class="cov8" title="1">toRemove = append(toRemove, entity)
 </span>                }
         }
-        <span class="cov0" title="0">gridElementQuery := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
+        <span class="cov8" title="1">gridElementQuery := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
         for gridElementQuery.Next() </span>{
-                <span class="cov0" title="0">entity := gridElementQuery.Entity()
+                <span class="cov8" title="1">entity := gridElementQuery.Entity()
                 if !world.Components.Player.Has(entity) </span>{
-                        <span class="cov0" title="0">toRemove = append(toRemove, entity)
+                        <span class="cov8" title="1">toRemove = append(toRemove, entity)
 </span>                }
         }
-        <span class="cov0" title="0">lifecycle.Destroy(world, toRemove)
+        <span class="cov8" title="1">lifecycle.Destroy(world, toRemove)
 </span>
-        <span class="cov0" title="0">query.InvalidateSpatialIndex(world)</span>
+        <span class="cov8" title="1">query.InvalidateSpatialIndex(world)</span>
 }
 
 // revealAllTiles は地図の全てのタイルを見える状態にする
@@ -18229,6 +18241,7 @@ func hidePlayer(world w.World) {
 		<pre class="file" id="file130" style="display: none">package dungeon
 
 import (
+        "errors"
         "fmt"
 
         "github.com/kijimaD/ruins/internal/i18n"
@@ -18324,16 +18337,23 @@ func GetStageDefinition(raws rawschema.Raws, name string) (StageDefinition, bool
         <span class="cov8" title="1">return nil, false</span>
 }
 
+var (
+        // errStageNotFound は名前のステージ定義が登録されていないときに返す
+        errStageNotFound = errors.New("stage definition not found")
+        // errNotDungeon は名前の定義が階を生成しない種別のときに返す
+        errNotDungeon = errors.New("stage definition cannot generate a floor")
+)
+
 // GetDungeonDefinition は名前から階を生成する遺跡の定義を引く。未登録、またはオーバーワールドのような
 // 階を生成しない定義なら error を返す
 func GetDungeonDefinition(raws rawschema.Raws, defName string) (*DungeonDefinition, error) {
         <span class="cov8" title="1">def, found := GetStageDefinition(raws, defName)
         if !found </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("stage definition not found: %s", defName)
+                <span class="cov8" title="1">return nil, fmt.Errorf("%w: %s", errStageNotFound, defName)
 </span>        }
         <span class="cov8" title="1">dk, ok := def.(*DungeonDefinition)
         if !ok </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("stage definition cannot generate a floor: %s", defName)
+                <span class="cov8" title="1">return nil, fmt.Errorf("%w: %s", errNotDungeon, defName)
 </span>        }
         <span class="cov8" title="1">return dk, nil</span>
 }
