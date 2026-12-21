@@ -510,6 +510,8 @@ func TestAscend_上り階段が無ければ何もしない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
+	_, _, found := findPortal(world, gc.InteractionPortalPrev)
+	require.False(t, found, "前提: 上り階段が無い")
 
 	handled, err := Ascend(world)
 
@@ -530,6 +532,9 @@ func TestAscend_結線の無い上り階段は脱出口として何もしない(
 	world.Components.Interactable.Add(upStair, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionPortalPrev},
 	})
+	found, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok, "前提: 手で組んだ上り階段を見つける")
+	require.Equal(t, upStair, found, "前提: 見つけるのは手で組んだ上り階段")
 
 	handled, err := Ascend(world)
 
