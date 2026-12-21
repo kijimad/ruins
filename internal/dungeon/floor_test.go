@@ -458,14 +458,19 @@ func TestDescend_訪れの危険度とプランナーで下の階を作る(t *te
 	assert.Equal(t, before, *query.GetDungeonVisit(world), "降りても遺跡の訪れは変わらない")
 }
 
-// TestStart_未登録のダンジョン名はエラー は GetDungeonDefinition の失敗を Start がそのまま返すことを検証する。
+// TestStart_未登録のダンジョン名はエラー は GetDungeonDefinition の失敗を Start がそのまま返し、
+// 訪れと現ステージを書き換えないことを検証する。
 func TestStart_未登録のダンジョン名はエラー(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	visit := *query.GetDungeonVisit(world)
+	stage := query.GetDungeon(world).CurrentStage
 
 	err := Start(world, Floor{Name: "存在しないダンジョン", Depth: 1})
 
 	require.ErrorIs(t, err, errStageNotFound)
+	assert.Equal(t, visit, *query.GetDungeonVisit(world), "失敗しても訪れは変わらない")
+	assert.Equal(t, stage, query.GetDungeon(world).CurrentStage, "失敗しても現ステージは変わらない")
 }
 
 // TestSpawnFloor_空のプランナープールはエラー は、訪れがプランナーを指定せず定義のプールも

@@ -148,7 +148,7 @@ func TestGetDungeonDefinition(t *testing.T) {
 
 	t.Run("階を生成しない定義ならエラーを返す", func(t *testing.T) {
 		t.Parallel()
-		_, err := GetDungeonDefinition(raws, "Overworld")
+		_, err := GetDungeonDefinition(raws, DungeonOverworld.Name())
 		require.ErrorIs(t, err, errNotDungeon)
 	})
 }
