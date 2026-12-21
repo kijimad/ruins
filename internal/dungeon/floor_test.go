@@ -487,11 +487,14 @@ func TestSpawnFloor_空のプランナープールはエラー(t *testing.T) {
 }
 
 // TestSpawnFloor_未登録のプランナーidはエラー は、訪れが raw に無いプランナーidを指定したら
-// 定義のプールを見ずにエラーを返すことを検証する。
+// 定義のプールから選ばずにエラーを返すことを検証する。
 func TestSpawnFloor_未登録のプランナーidはエラー(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	def := &DungeonDefinition{name: DebugID}
+	def := &DungeonDefinition{
+		name:        DebugID,
+		plannerPool: []PlannerWeight{{PlannerType: mapplanner.LayoutPlannerType("cave"), Weight: 1}},
+	}
 	key := gc.NewDungeonStage(DebugID, 1)
 	v := gc.DungeonVisit{Planner: "存在しないプランナー"}
 

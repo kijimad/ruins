@@ -70,6 +70,8 @@ func TestClearPlanSnapshot_プレイヤーと持ち物以外を消す(t *testing
 
 	fieldItem, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
+	require.True(t, world.Components.SpriteRender.Has(backpackItem), "前提: 持ち物は SpriteRender を持ち、除外の分岐を通る")
+	require.True(t, world.Components.SpriteRender.Has(weapon), "前提: 装備品は SpriteRender を持ち、除外の分岐を通る")
 
 	query.GetSpatialIndex(world)
 	si := query.GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)
