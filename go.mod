@@ -17,7 +17,7 @@ require (
 	github.com/pkg/profile v1.7.0
 	github.com/sebdah/goldie/v2 v2.8.0
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.16.0
 	github.com/yohamta/furex/v2 v2.7.0
 	golang.org/x/image v0.49.0
 	golang.org/x/perf v0.0.0-20260709024250-82a0b07e230d
