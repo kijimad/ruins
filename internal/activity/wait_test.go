@@ -200,3 +200,26 @@ func TestWaitBehavior_1ターンの待機は敵が隣接していても完結す
 	assert.Equal(t, gc.ActivityStateCompleted, comp.State,
 		"ターン送りやAIの手番調整は中断の対象外にするべき")
 }
+
+func TestNewWaitActivity(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		duration consts.Turn
+		wantMax  int
+	}{
+		{name: "0ターンは1ターンに丸める", duration: 0, wantMax: 1},
+		{name: "負のターンは1ターンに丸める", duration: -3, wantMax: 1},
+		{name: "指定したターン数をそのまま上限にする", duration: 5, wantMax: 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			comp := NewWaitActivity(tt.duration)
+			assert.Equal(t, gc.BehaviorWait, comp.BehaviorName)
+			assert.Equal(t, tt.wantMax, comp.Progress.Max)
+			assert.Equal(t, 0, comp.Progress.Current)
+		})
+	}
+}
