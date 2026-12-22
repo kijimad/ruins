@@ -336,7 +336,7 @@ func TestSleepBehavior_Validate(t *testing.T) {
 			world.Components.Fatigue.Get(player).Current = 0
 		}, wantMsg: "Not tired enough to sleep."},
 		{name: "寒すぎれば気温を理由に断る", setup: func(_ *testing.T, world w.World, player ecs.Entity) {
-			world.Components.Fatigue.Get(player).Current = 1200
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 1200, Max: 2000}
 			query.GetGameTime(world).TotalTurns = 0
 			query.EnsureStageField(world, query.GetDungeon(world).CurrentStage).BaseTemp = -60
 		}, wantMsg: "Too cold or hot to sleep."},
@@ -347,11 +347,19 @@ func TestSleepBehavior_Validate(t *testing.T) {
 		}, wantMsg: "Not tired enough to sleep."},
 		{name: "敵が近ければ安全を理由に断る", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
-			world.Components.Fatigue.Get(player).Current = 1200
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 1200, Max: 2000}
 			makeSleepableWarm(world)
 			_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 			require.NoError(t, err)
 		}, wantMsg: "Cannot sleep because enemies are nearby."},
+		{name: "寒くて敵も近ければ気温を先に理由にする", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+			t.Helper()
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 1200, Max: 2000}
+			query.GetGameTime(world).TotalTurns = 0
+			query.EnsureStageField(world, query.GetDungeon(world).CurrentStage).BaseTemp = -60
+			_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+			require.NoError(t, err)
+		}, wantMsg: "Too cold or hot to sleep."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -374,7 +382,7 @@ func TestSleepBehavior_Validate_疲れていて適温で安全なら眠れる(t 
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	world.Components.Fatigue.Get(player).Current = 1200
+	*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 1200, Max: 2000}
 	makeSleepableWarm(world)
 
 	assert.NoError(t, (&SleepBehavior{}).Validate(NewSleepActivity(), player, world))
