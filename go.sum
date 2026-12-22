@@ -1,7 +1,7 @@
 cuelabs.dev/go/oci/ociregistry v0.0.0-20261026160121-545c0455168d h1:VQJY+iqMtWilYwcSgEPqBrwqtb01z3n+w7ALc/xmQvk=
 cuelabs.dev/go/oci/ociregistry v0.0.0-20261026160121-545c0455168d/go.mod h1:ETJsQ880PrjcDPD/fN5ovoVEMYd6IzcWAuAESTZXLnU=
-cuelang.org/go v0.18.0 h1:iVbhmJbtt8cSwOabtdE4wW+BeupAxaPGaNblzRikQxI=
-cuelang.org/go v0.18.0/go.mod h1:9SkZwNtgzQ8wqecf7CK5ik7+IJ4kYWqrZj4qp6CUgqM=
+cuelang.org/go v0.18.1 h1:Podsr/afFN+cPJCZO3zRgoCaoG/c5yGy2DzKve8H1uA=
+cuelang.org/go v0.18.1/go.mod h1:81LJSWawnRlHvOhFrp/3NWtBfiSh7IXrx27qWPO1uoA=
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/PuerkitoBio/goquery v1.5.1/go.mod h1:GsLWisAFVj4WgDibEWF4pvYnkVQBpKBKeU+7zCJoLcc=
