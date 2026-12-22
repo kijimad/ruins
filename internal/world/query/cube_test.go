@@ -394,3 +394,104 @@ func TestCanOpenCubeMenu_CanStartDriving_弾く理由を返す(t *testing.T) {
 		})
 	}
 }
+
+func TestBackpackFrames_バックパックの枠だけ返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	// 車体に置いた枠と、枠でない装着アイテムは除く
+	placed, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.PlaceFrame(world, cube, placed, plane.Coord[consts.Tile]{X: 11, Y: 10}))
+	_, err = lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	frame, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	require.NoError(t, err)
+
+	assert.Equal(t, []ecs.Entity{frame}, query.BackpackFrames(world, player))
+	assert.Empty(t, query.BackpackFrames(world, cube), "持ち主が違えば返さない")
+}
+
+func TestCubesOnStage_退避中のステージのキューブは集めない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	require.Empty(t, query.CubesOnStage(world), "キューブが無ければ空")
+	active, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+	require.NoError(t, err)
+	suspended, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 3})
+	require.NoError(t, err)
+	world.Components.Suspended.Add(suspended, &gc.Suspended{})
+
+	assert.Equal(t, []ecs.Entity{active}, query.CubesOnStage(world))
+}
+
+func TestCubeHoldsBand(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		setup func(t *testing.T, world w.World)
+		want  bool
+	}{
+		{"キューブが無ければ止めない", func(*testing.T, w.World) {}, false},
+		{"停めたキューブだけなら止める", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+			require.NoError(t, err)
+		}, true},
+		{"運転しているキューブだけなら止めない", func(t *testing.T, world w.World) {
+			t.Helper()
+			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, cube)
+		}, false},
+		{"停めたキューブがあっても運転しているキューブがあれば止めない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+			require.NoError(t, err)
+			driven, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 3})
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, driven)
+		}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			tt.setup(t, world)
+
+			assert.Equal(t, tt.want, query.CubeHoldsBand(world))
+		})
+	}
+}
+
+func TestPlayerOnCubeControls(t *testing.T) {
+	t.Parallel()
+	seat := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	tests := []struct {
+		name   string
+		player *plane.Coord[consts.Tile]
+		want   bool
+	}{
+		{"プレイヤーがいなければ偽", nil, false},
+		{"操縦盤の上なら真", &seat, true},
+		{"車体の操縦盤でないマスなら偽", &plane.Coord[consts.Tile]{X: 9, Y: 10}, false},
+		{"車体の外なら偽", &plane.Coord[consts.Tile]{X: 11, Y: 10}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			if tt.player != nil {
+				_, err := lifecycle.SpawnPlayer(world, *tt.player, "ash")
+				require.NoError(t, err)
+			}
+			cube, err := lifecycle.SpawnCube(world, "cube", seat)
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.want, query.PlayerOnCubeControls(world, cube))
+		})
+	}
+}
