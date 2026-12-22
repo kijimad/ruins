@@ -43,6 +43,11 @@ func TestBusyStatus(t *testing.T) {
 			f.Current = f.Max * 3 / 4
 			require.NoError(t, query.SetActivity(world, player, NewSleepActivity()))
 		}, wantLabel: "Asleep", wantRatio: 0.25, wantOK: true},
+		{name: "疲労が上限を超えた眠りは0に収める", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+			t.Helper()
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 3000, Max: 2000}
+			require.NoError(t, query.SetActivity(world, player, NewSleepActivity()))
+		}, wantLabel: "Asleep", wantRatio: 0, wantOK: true},
 		{name: "溜まった量が上限を超えても1に収める", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
 			comp := NewWaitActivity(4)

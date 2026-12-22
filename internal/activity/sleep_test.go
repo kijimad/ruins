@@ -333,7 +333,7 @@ func TestSleepBehavior_Validate(t *testing.T) {
 	}{
 		{name: "疲れていなければ疲労を理由に断る", setup: func(_ *testing.T, world w.World, player ecs.Entity) {
 			makeSleepableWarm(world)
-			world.Components.Fatigue.Get(player).Current = 0
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 0, Max: 2000}
 		}, wantMsg: "Not tired enough to sleep."},
 		{name: "寒すぎれば気温を理由に断る", setup: func(_ *testing.T, world w.World, player ecs.Entity) {
 			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 1200, Max: 2000}
@@ -343,7 +343,7 @@ func TestSleepBehavior_Validate(t *testing.T) {
 		{name: "寒くて疲れてもいなければ疲労を先に理由にする", setup: func(_ *testing.T, world w.World, player ecs.Entity) {
 			query.GetGameTime(world).TotalTurns = 0
 			query.EnsureStageField(world, query.GetDungeon(world).CurrentStage).BaseTemp = -60
-			world.Components.Fatigue.Get(player).Current = 0
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 0, Max: 2000}
 		}, wantMsg: "Not tired enough to sleep."},
 		{name: "敵が近ければ安全を理由に断る", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
