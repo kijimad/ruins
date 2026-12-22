@@ -689,7 +689,7 @@
 				
 				<option value="file316">github.com/kijimaD/ruins/internal/systems/decoration.go (35.5%)</option>
 				
-				<option value="file317">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.2%)</option>
+				<option value="file317">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.7%)</option>
 				
 				<option value="file318">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -53057,7 +53057,7 @@ func isOpenGround(world w.World, c plane.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
