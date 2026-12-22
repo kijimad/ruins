@@ -61,7 +61,7 @@
 				
 				<option value="file2">github.com/kijimaD/ruins/internal/activity/attack.go (91.7%)</option>
 				
-				<option value="file3">github.com/kijimaD/ruins/internal/activity/busy_status.go (85.7%)</option>
+				<option value="file3">github.com/kijimaD/ruins/internal/activity/busy_status.go (92.9%)</option>
 				
 				<option value="file4">github.com/kijimaD/ruins/internal/activity/disassemble.go (80.0%)</option>
 				
@@ -95,7 +95,7 @@
 				
 				<option value="file19">github.com/kijimaD/ruins/internal/activity/shoot.go (92.9%)</option>
 				
-				<option value="file20">github.com/kijimaD/ruins/internal/activity/sleep.go (90.9%)</option>
+				<option value="file20">github.com/kijimaD/ruins/internal/activity/sleep.go (97.0%)</option>
 				
 				<option value="file21">github.com/kijimaD/ruins/internal/activity/sleep_conditions.go (100.0%)</option>
 				
@@ -109,7 +109,7 @@
 				
 				<option value="file26">github.com/kijimaD/ruins/internal/activity/use_item.go (96.2%)</option>
 				
-				<option value="file27">github.com/kijimaD/ruins/internal/activity/wait.go (92.3%)</option>
+				<option value="file27">github.com/kijimaD/ruins/internal/activity/wait.go (100.0%)</option>
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
@@ -2105,7 +2105,7 @@ func BusyStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio float6
 // progressRatio は Progress を Max まで溜めると終わる作業の、溜まった割合を返す
 func progressRatio(comp *gc.Activity) float64 {
         <span class="cov8" title="1">if comp.Progress.Max &lt;= 0 </span>{
-                <span class="cov0" title="0">return 0
+                <span class="cov8" title="1">return 0
 </span>        }
         <span class="cov8" title="1">return float64(comp.Progress.Current) / float64(comp.Progress.Max)</span>
 }
@@ -4962,9 +4962,9 @@ func (sb *SleepBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Worl
         case sc.TooTired():
                 <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "Not tired enough to sleep.")}</span>
         case !sc.TemperatureOK:
-                <span class="cov0" title="0">return &amp;UserError{Msg: query.T(world, "Too cold or hot to sleep.")}</span>
+                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "Too cold or hot to sleep.")}</span>
         case !sc.AreaSafe:
-                <span class="cov0" title="0">return &amp;UserError{Msg: query.T(world, "Cannot sleep because enemies are nearby.")}</span>
+                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "Cannot sleep because enemies are nearby.")}</span>
         }
         <span class="cov8" title="1">return nil</span>
 }
@@ -4973,11 +4973,11 @@ func (sb *SleepBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Worl
 // 少しだけ疲れて眠るとバーは1に近いところから始まる
 func restedRatio(actor ecs.Entity, world w.World) float64 {
         <span class="cov8" title="1">if !world.Components.Fatigue.Has(actor) </span>{
-                <span class="cov0" title="0">return 0
+                <span class="cov8" title="1">return 0
 </span>        }
         <span class="cov8" title="1">f := world.Components.Fatigue.Get(actor)
         if f.Max &lt;= 0 </span>{
-                <span class="cov0" title="0">return 1
+                <span class="cov8" title="1">return 1
 </span>        }
         <span class="cov8" title="1">return 1 - float64(f.Current)/float64(f.Max)</span>
 }
@@ -6161,7 +6161,7 @@ func (wb *WaitBehavior) Validate(comp *gc.Activity, _ ecs.Entity, _ w.World) err
 func NewWaitActivity(duration consts.Turn) *gc.Activity {
         <span class="cov8" title="1">turns := int(duration)
         if turns &lt;= 0 </span>{
-                <span class="cov0" title="0">turns = 1
+                <span class="cov8" title="1">turns = 1
 </span>        }
         <span class="cov8" title="1">return NewActivity(gc.BehaviorWait, turns)</span>
 }
@@ -6215,7 +6215,7 @@ func (wb *WaitBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, _ w.World)
 
 // busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
 func (wb *WaitBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-        <span class="cov0" title="0">return "Waiting", progressRatio(comp)
+        <span class="cov8" title="1">return "Waiting", progressRatio(comp)
 </span>}
 </pre>
 		

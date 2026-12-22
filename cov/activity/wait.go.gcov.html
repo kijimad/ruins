@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">91.1&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">45</td>
-            <td class="headerCovTableEntry">41</td>
+            <td class="headerCovTableEntry">45</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-22 11:48:17</td>
+            <td class="headerValue">2026-12-22 12:24:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -109,8 +109,8 @@
 <span id="L47"><span class="lineNum">      47</span>              : func NewWaitActivity(duration consts.Turn) *gc.Activity {</span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         turns := int(duration)</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if turns &lt;= 0 {</span></span>
-<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :                 turns = 1</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 turns = 1</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         return NewActivity(gc.BehaviorWait, turns)</span></span>
 <span id="L53"><span class="lineNum">      53</span>              : }</span>
 <span id="L54"><span class="lineNum">      54</span>              : </span>
@@ -163,8 +163,8 @@
 <span id="L101"><span class="lineNum">     101</span>              : </span>
 <span id="L102"><span class="lineNum">     102</span>              : // busy は待ちの表示に出す文言と、Progress の溜まった割合を返す</span>
 <span id="L103"><span class="lineNum">     103</span>              : func (wb *WaitBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {</span>
-<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :         return &quot;Waiting&quot;, progressRatio(comp)</span></span>
-<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :         return &quot;Waiting&quot;, progressRatio(comp)</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

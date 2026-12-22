@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">88.0&nbsp;%</td>
+            <td class="headerCovTableEntryHi">94.0&nbsp;%</td>
             <td class="headerCovTableEntry">100</td>
-            <td class="headerCovTableEntry">88</td>
+            <td class="headerCovTableEntry">94</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-22 11:48:17</td>
+            <td class="headerValue">2026-12-22 12:24:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -105,9 +105,9 @@
 <span id="L43"><span class="lineNum">      43</span>              :         case sc.TooTired():</span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 return &amp;UserError{Msg: query.T(world, &quot;Not tired enough to sleep.&quot;)}</span></span>
 <span id="L45"><span class="lineNum">      45</span>              :         case !sc.TemperatureOK:</span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :                 return &amp;UserError{Msg: query.T(world, &quot;Too cold or hot to sleep.&quot;)}</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 return &amp;UserError{Msg: query.T(world, &quot;Too cold or hot to sleep.&quot;)}</span></span>
 <span id="L47"><span class="lineNum">      47</span>              :         case !sc.AreaSafe:</span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 :                 return &amp;UserError{Msg: query.T(world, &quot;Cannot sleep because enemies are nearby.&quot;)}</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                 return &amp;UserError{Msg: query.T(world, &quot;Cannot sleep because enemies are nearby.&quot;)}</span></span>
 <span id="L49"><span class="lineNum">      49</span>              :         }</span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L51"><span class="lineNum">      51</span>              : }</span>
@@ -116,12 +116,12 @@
 <span id="L54"><span class="lineNum">      54</span>              : // 少しだけ疲れて眠るとバーは1に近いところから始まる</span>
 <span id="L55"><span class="lineNum">      55</span>              : func restedRatio(actor ecs.Entity, world w.World) float64 {</span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if !world.Components.Fatigue.Has(actor) {</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :                 return 0</span></span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         f := world.Components.Fatigue.Get(actor)</span></span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         if f.Max &lt;= 0 {</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :                 return 1</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 return 1</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         return 1 - float64(f.Current)/float64(f.Max)</span></span>
 <span id="L64"><span class="lineNum">      64</span>              : }</span>
 <span id="L65"><span class="lineNum">      65</span>              : </span>
