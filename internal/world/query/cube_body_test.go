@@ -236,8 +236,9 @@ func TestIsInstalledFacility(t *testing.T) {
 func TestBodySets_キューブごとに車体のマスを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	// 車体は a が X=8..10、b が X=12..14 を占め、X=11 の1マスだけ空く
 	a := spawnTestCube(t, world, at(10, 10))
-	b := spawnTestCube(t, world, at(20, 10))
+	b := spawnTestCube(t, world, at(14, 10))
 	noCoord := world.ECS.NewEntity()
 
 	got := query.BodySets(world, []ecs.Entity{a, b, noCoord})
@@ -247,7 +248,7 @@ func TestBodySets_キューブごとに車体のマスを返す(t *testing.T) {
 		b:       query.BodySet(world, b),
 		noCoord: {},
 	}, got, "1台ずつ求めた車体と同じで、位置の無い実体は空")
-	assert.Len(t, got[a], 12, "隣のキューブの枠を取り込まない")
+	assert.Len(t, got[a], 12, "1マスの隙間を越えて隣のキューブの枠を取り込まない")
 }
 
 func TestBodyShape_キューブの位置からの相対位置を返す(t *testing.T) {
@@ -347,7 +348,10 @@ func TestCubeBodyOverlapsRect(t *testing.T) {
 		{"左から伸びて車体の左端で止まる幅は重ならない", 5, 10, 3, 1, false},
 		{"左から伸びて車体の左端に届く幅は重なる", 5, 10, 4, 1, true},
 		{"車体を包む矩形は重なる", 0, 0, 30, 30, true},
+		{"上から伸びて車体の上端で止まる高さは重ならない", 8, 7, 1, 3, false},
+		{"上から伸びて車体の上端に届く高さは重なる", 8, 7, 1, 4, true},
 		{"幅が0なら重ならない", 8, 10, 0, 1, false},
+		{"高さが0なら重ならない", 8, 10, 1, 0, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -410,9 +410,11 @@ func TestBackpackFrames_バックパックの枠だけ返す(t *testing.T) {
 	require.NoError(t, err)
 	frame, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
 	require.NoError(t, err)
+	othersFrame, err := lifecycle.SpawnItemInBackpack(world, "cube_frame", 1, cube)
+	require.NoError(t, err)
 
-	assert.Equal(t, []ecs.Entity{frame}, query.BackpackFrames(world, player))
-	assert.Empty(t, query.BackpackFrames(world, cube), "持ち主が違えば返さない")
+	assert.Equal(t, []ecs.Entity{frame}, query.BackpackFrames(world, player), "別の持ち主の枠は返さない")
+	assert.Equal(t, []ecs.Entity{othersFrame}, query.BackpackFrames(world, cube))
 }
 
 func TestCubesOnStage_退避中のステージのキューブは集めない(t *testing.T) {
