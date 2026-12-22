@@ -43,6 +43,23 @@ func TestBusyStatus(t *testing.T) {
 			f.Current = f.Max * 3 / 4
 			require.NoError(t, query.SetActivity(world, player, NewSleepActivity()))
 		}, wantLabel: "Asleep", wantRatio: 0.25, wantOK: true},
+		{name: "疲労が上限を超えた眠りは0に収める", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+			t.Helper()
+			*world.Components.Fatigue.Get(player) = gc.Fatigue{Current: 3000, Max: 2000}
+			require.NoError(t, query.SetActivity(world, player, NewSleepActivity()))
+		}, wantLabel: "Asleep", wantRatio: 0, wantOK: true},
+		{name: "溜まった量が上限を超えても1に収める", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+			t.Helper()
+			comp := NewWaitActivity(4)
+			comp.Progress.Current = 10
+			require.NoError(t, query.SetActivity(world, player, comp))
+		}, wantLabel: "Waiting", wantRatio: 1, wantOK: true},
+		{name: "終わった作業は出さない", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+			t.Helper()
+			comp := NewWaitActivity(4)
+			Complete(comp)
+			require.NoError(t, query.SetActivity(world, player, comp))
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -56,6 +73,27 @@ func TestBusyStatus(t *testing.T) {
 			assert.Equal(t, tt.wantOK, ok)
 			assert.Equal(t, tt.wantLabel, label)
 			assert.InDelta(t, tt.wantRatio, ratio, 1e-9)
+		})
+	}
+}
+
+func TestProgressRatio(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		progress gc.IntPool
+		want     float64
+	}{
+		{name: "上限が0なら0", progress: gc.IntPool{Current: 5, Max: 0}, want: 0},
+		{name: "上限が負なら0", progress: gc.IntPool{Current: 5, Max: -1}, want: 0},
+		{name: "溜まっていなければ0", progress: gc.IntPool{Current: 0, Max: 4}, want: 0},
+		{name: "溜まった割合を返す", progress: gc.IntPool{Current: 3, Max: 4}, want: 0.75},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.InDelta(t, tt.want, progressRatio(&gc.Activity{Progress: tt.progress}), 1e-9)
 		})
 	}
 }
