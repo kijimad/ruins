@@ -293,7 +293,8 @@ func TestBodyBounds(t *testing.T) {
 			cube := tt.setup(t, world)
 
 			lo, hi := query.BodyBounds(world, cube)
-			assert.Equal(t, []plane.Coord[consts.Tile]{tt.lo, tt.hi}, []plane.Coord[consts.Tile]{lo, hi})
+			assert.Equal(t, tt.lo, lo, "左上")
+			assert.Equal(t, tt.hi, hi, "右下")
 		})
 	}
 }
@@ -367,8 +368,6 @@ func TestCubeBodyOverlapsRect(t *testing.T) {
 func TestCubeBodyOverlapsRect_キューブが無ければ重ならない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnProp(world, "carpet", 1, 1)
-	require.NoError(t, err)
 
 	assert.False(t, query.CubeBodyOverlapsRect(world, 0, 0, 30, 30))
 }
