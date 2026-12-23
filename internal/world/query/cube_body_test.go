@@ -248,7 +248,7 @@ func TestBodySets_キューブごとに車体のマスを返す(t *testing.T) {
 		b:       query.BodySet(world, b),
 		noCoord: {},
 	}, got, "1台ずつ求めた車体と同じで、位置の無い実体は空")
-	assert.Len(t, got[a], len(query.DefaultBodyShape()), "1マスの隙間を越えて隣のキューブの枠を取り込まない")
+	assert.Len(t, got[a], len(query.DefaultBodyShape()), "各キューブの車体が隣の車体と混ざらない")
 }
 
 func TestBodyShape_キューブの位置からの相対位置を返す(t *testing.T) {
@@ -270,7 +270,7 @@ func TestBodyBounds(t *testing.T) {
 			t.Helper()
 			return spawnTestCube(t, world, at(10, 10))
 		}, at(8, 10), at(10, 13)},
-		{"置き足した枠まで広がる", func(t *testing.T, world w.World) ecs.Entity {
+		{"下に置き足した枠まで右下が広がる", func(t *testing.T, world w.World) ecs.Entity {
 			t.Helper()
 			_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 			require.NoError(t, err)
@@ -280,6 +280,16 @@ func TestBodyBounds(t *testing.T) {
 			require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(10, 14)))
 			return cube
 		}, at(8, 10), at(10, 14)},
+		{"左に置き足した枠まで左上が広がる", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+			require.NoError(t, err)
+			cube := spawnTestCube(t, world, at(10, 10))
+			item, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(7, 10)))
+			return cube
+		}, at(7, 10), at(10, 13)},
 		{"車体の無い位置だけの実体はその1マスを返す", func(_ *testing.T, world w.World) ecs.Entity {
 			e := world.ECS.NewEntity()
 			world.Components.GridElement.Add(e, &gc.GridElement{Coord: at(3, 4)})
