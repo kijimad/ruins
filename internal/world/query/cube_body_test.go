@@ -381,3 +381,18 @@ func TestCubeBodyOverlapsRect_キューブが無ければ重ならない(t *test
 
 	assert.False(t, query.CubeBodyOverlapsRect(world, 0, 0, 30, 30))
 }
+
+func TestCubeBodyOverlapsRect_ステージのキューブすべての車体と比べる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	// 車体は a が X=8..10、b が X=18..20、退避中の c が X=28..30 を占める
+	spawnTestCube(t, world, at(10, 10))
+	spawnTestCube(t, world, at(20, 10))
+	suspended := spawnTestCube(t, world, at(30, 10))
+	world.Components.Suspended.Add(suspended, &gc.Suspended{})
+
+	assert.Equal(t, []bool{true, false}, []bool{
+		query.CubeBodyOverlapsRect(world, 18, 10, 3, 4),
+		query.CubeBodyOverlapsRect(world, 28, 10, 3, 4),
+	}, "2台目の車体に重なり、退避中のキューブの車体には重ならない")
+}
