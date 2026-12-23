@@ -314,7 +314,7 @@ func TestGenerate_扱えない書き方はerrUnsupportedで止める(t *testing.
 		{"フィールドの型が食い違う", "#Row: {\n\tv: int & string\n}"},
 		{"リストに要素が複数ある", "#Pair: [int, int]"},
 		{"リストに省略記号の型が無い", "#Any: [...]"},
-		{"フィールドのリストが扱えない", "#Row: {\n\tv: [int]\n}"},
+		{"フィールドのリストが省略記号でない", "#Row: {\n\tv: [int]\n}"},
 		{"未知の識別子", "#Bad: bytes"},
 		{"definedの型が扱えない", "#Bad: bytes @rawgen(defined)"},
 		{"選択肢に文字列と整数が混ざる", "#Mixed: \"a\" | 1"},
