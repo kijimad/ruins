@@ -35,12 +35,14 @@ func TestGenerate_構造体はGoの名前順に並べ省略できるフィール
 
 	got, err := generateFrom(t, `package rawschema
 
-// は道具
+// 道具
 #Item: {
+	id!: string
 	// 名前
+	// 表示に使う
 	name: string
 	"max-count"?: int & >=0
-	weight_kg: float
+	weight_kg: float // 補足
 	tags: [...string]
 	kind: #Kind
 	ref: string @rawgen(-)
@@ -48,13 +50,16 @@ func TestGenerate_構造体はGoの名前順に並べ省略できるフィール
 `)
 	require.NoError(t, err)
 	assert.Equal(t, generatedHeader+`
-// Item は道具
+// Item 道具
 type Item struct {
+	Id string `+"`json:\"id\"`"+`
+
 	Kind Kind `+"`json:\"kind\"`"+`
 
 	MaxCount *int `+"`json:\"max-count,omitempty\"`"+`
 
 	// Name 名前
+	// 表示に使う
 	Name string `+"`json:\"name\"`"+`
 
 	Tags []string `+"`json:\"tags\"`"+`
@@ -167,7 +172,7 @@ func TestGenerate_属性prefixは定数の名前の前に型の名前を付け�
 
 	got, err := generateFrom(t, `package rawschema
 
-#Side: "left" | "right" @rawgen(prefix)
+#Side: "left" | "right" | "1st" @rawgen(prefix)
 `)
 	require.NoError(t, err)
 	assert.Equal(t, generatedHeader+`
@@ -176,6 +181,7 @@ type Side string
 // Defines values for Side.
 const (
 	SideLeft  Side = "left"
+	SideN1st  Side = "1st"
 	SideRight Side = "right"
 )
 
@@ -183,6 +189,8 @@ const (
 func (e Side) Valid() bool {
 	switch e {
 	case SideLeft:
+		return true
+	case SideN1st:
 		return true
 	case SideRight:
 		return true
@@ -193,7 +201,7 @@ func (e Side) Valid() bool {
 
 // SideValues は Side の値を、スキーマに書いた順に返す。
 func SideValues() []Side {
-	return []Side{SideLeft, SideRight}
+	return []Side{SideLeft, SideRight, SideN1st}
 }
 `, got)
 }
