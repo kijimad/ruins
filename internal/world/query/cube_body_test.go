@@ -248,7 +248,7 @@ func TestBodySets_キューブごとに車体のマスを返す(t *testing.T) {
 		b:       query.BodySet(world, b),
 		noCoord: {},
 	}, got, "1台ずつ求めた車体と同じで、位置の無い実体は空")
-	assert.Len(t, got[a], 12, "1マスの隙間を越えて隣のキューブの枠を取り込まない")
+	assert.Len(t, got[a], len(query.DefaultBodyShape()), "1マスの隙間を越えて隣のキューブの枠を取り込まない")
 }
 
 func TestBodyShape_キューブの位置からの相対位置を返す(t *testing.T) {
