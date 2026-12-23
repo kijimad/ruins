@@ -11,6 +11,7 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -423,13 +424,17 @@ func TestCubesOnStage_退避中のステージのキューブは集めない(t *
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	require.Empty(t, query.CubesOnStage(world), "キューブが無ければ空")
-	active, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
-	suspended, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 3})
-	require.NoError(t, err)
-	world.Components.Suspended.Add(suspended, &gc.Suspended{})
+	assert.Equal(t, []ecs.Entity{cube}, query.CubesOnStage(world))
 
-	assert.Equal(t, []ecs.Entity{active}, query.CubesOnStage(world))
+	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(world w.World, key gc.StageKey) error {
+		stage.Bind(world, key)
+		return nil
+	}))
+
+	assert.Empty(t, query.CubesOnStage(world), "遺跡へ移ると地上のキューブは退避する")
 }
 
 func TestCubeHoldsBand(t *testing.T) {
