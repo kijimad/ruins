@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	cueerrors "cuelang.org/go/cue/errors"
@@ -12,12 +11,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// generateFrom は CUE のソースを1つのファイルとして run に通し、書いた models_gen.go の中身を返す。
+// generateFrom は CUE のソースを1つのファイルとして run に通し、書いた models_gen.go の中身を返す。run がエラーなら models_gen.go を書いていないことも確かめる。
 func generateFrom(t *testing.T, src string) (string, error) {
 	t.Helper()
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "schema.cue"), []byte(src), 0o644))
 	if err := run(dir); err != nil {
+		assert.NoFileExists(t, filepath.Join(dir, outputFile))
 		return "", err
 	}
 	out, err := os.ReadFile(filepath.Join(dir, outputFile))
@@ -87,23 +87,21 @@ func TestGenerate_definedを付けた定義だけを新しい型にする(t *tes
 #Plain: #EntityID
 #Label: #EntityID & =~"^a"
 `
-	out, err := generateFrom(t, src)
+	got, err := generateFrom(t, src)
 	require.NoError(t, err)
+	assert.Equal(t, generatedHeader+`
+type EntityID = string
 
-	var types []string
-	for line := range strings.Lines(out) {
-		if strings.HasPrefix(line, "type ") {
-			types = append(types, strings.TrimSpace(line))
-		}
-	}
-	assert.Equal(t, []string{
-		"type EntityID = string",
-		"type Label = EntityID",
-		"type Plain = EntityID",
-		"type PropId EntityID",
-		"type SkillId TableId",
-		"type TableId = string",
-	}, types)
+type Label = EntityID
+
+type Plain = EntityID
+
+type PropId EntityID
+
+type SkillId TableId
+
+type TableId = string
+`, got)
 }
 
 func TestGenerate_definedを文字列の選択肢に付けるとエラーにする(t *testing.T) {
@@ -404,6 +402,7 @@ func TestGenerate_扱えない書き方はerrUnsupportedで止める(t *testing.
 		{"未知の識別子", "#Bad: unknownType"},
 		{"definedを付けた定義の型が未知の識別子", "#Bad: unknownType @rawgen(defined)"},
 		{"選択肢に文字列と整数が混ざる", "#Mixed: \"a\" | 1"},
+		{"選択肢に整数と文字列が混ざる", "#Mixed: 1 | \"a\""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -465,17 +464,5 @@ func TestRun_CUEの構文の誤りはエラーにして書かない(t *testing.T
 	var cueErr cueerrors.Error
 	require.ErrorAs(t, err, &cueErr)
 	assert.Equal(t, "a.cue", filepath.Base(cueErr.Position().Filename()))
-	assert.NoFileExists(t, filepath.Join(dir, outputFile))
-}
-
-func TestRun_写せない定義があればエラーにして書かない(t *testing.T) {
-	t.Parallel()
-
-	dir := t.TempDir()
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.cue"), []byte("package rawschema\n\n#Bad: unknownType\n"), 0o644))
-
-	err := run(dir)
-
-	require.ErrorIs(t, err, errUnsupported)
 	assert.NoFileExists(t, filepath.Join(dir, outputFile))
 }
