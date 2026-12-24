@@ -491,7 +491,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 	t.Run("枠でないアイテム", func(t *testing.T) {
 		t.Parallel()
 		f := newFrameFixture(t)
-		world, cube := f.world, f.cube
+		world, cube, player := f.world, f.cube, f.player
 		sword, err := SpawnBackpackItem(world, "wooden_sword", 1)
 		require.NoError(t, err)
 		tiles := len(query.BodyTiles(world, cube))
@@ -504,6 +504,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 			world.Components.LocationInBackpack.Has(sword),
 			world.Components.Prop.Has(sword),
 		}, "バックパックに残り、造作にならない")
+		assert.Equal(t, player, world.Components.LocationInBackpack.Get(sword).Owner)
 		assert.Len(t, query.BodyTiles(world, cube), tiles)
 	})
 
