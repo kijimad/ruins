@@ -386,16 +386,12 @@ func TestCubeBodyOverlapsRect_キューブが無ければ重ならない(t *test
 func TestCubeBodyOverlapsRect_稼働中のキューブすべての車体と比べる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	// 車体は1台目が X=8..10、2台目が X=18..20 を占める
 	spawnTestCube(t, world, at(10, 10))
 	spawnTestCube(t, world, at(20, 10))
 	assert.True(t, query.CubeBodyOverlapsRect(world, 18, 10, 3, 4), "2台目の車体にも重なる")
 
-	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(world w.World, key gc.StageKey) error {
-		stage.Bind(world, key)
-		return nil
-	}))
+	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(w.World, gc.StageKey) error { return nil }))
 
 	assert.False(t, query.CubeBodyOverlapsRect(world, 18, 10, 3, 4), "遺跡へ移ると地上のキューブは枠ごと退避して重ならない")
 }

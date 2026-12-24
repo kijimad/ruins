@@ -424,15 +424,11 @@ func TestCubesOnStage_退避中のステージのキューブは集めない(t *
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	require.Empty(t, query.CubesOnStage(world), "キューブが無ければ空")
-	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	assert.Equal(t, []ecs.Entity{cube}, query.CubesOnStage(world))
 
-	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(world w.World, key gc.StageKey) error {
-		stage.Bind(world, key)
-		return nil
-	}))
+	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(w.World, gc.StageKey) error { return nil }))
 
 	assert.Empty(t, query.CubesOnStage(world), "遺跡へ移ると地上のキューブは退避する")
 }
