@@ -545,6 +545,30 @@ func TestRemoveFrame_外せないマスの枠は外さない(t *testing.T) {
 	}
 }
 
+func TestRemoveFrame_外すと車体が分かれる枠は外さない(t *testing.T) {
+	t.Parallel()
+	f := newFrameFixture(t)
+	world, cube, frame, player := f.world, f.cube, f.frame, f.player
+	bridge := plane.Coord[consts.Tile]{X: 11, Y: 10}
+	tip := plane.Coord[consts.Tile]{X: 12, Y: 10}
+	require.NoError(t, PlaceFrame(world, cube, frame, bridge))
+	second, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
+	require.NoError(t, err)
+	require.NoError(t, PlaceFrame(world, cube, second, tip))
+	tiles := len(query.BodyTiles(world, cube))
+
+	err = RemoveFrame(world, cube, bridge, player)
+
+	require.ErrorIs(t, err, ErrFrameNotRemovable)
+	assert.Equal(t, []bool{true, false, true, true}, []bool{
+		query.IsPlacedFrame(world, frame),
+		world.Components.LocationInBackpack.Has(frame),
+		query.InCubeBody(world, cube, bridge),
+		query.InCubeBody(world, cube, tip),
+	}, "つなぎの枠は置かれたまま残り、先の枠も車体から離れない")
+	assert.Len(t, query.BodyTiles(world, cube), tiles, "車体は変わらない")
+}
+
 func TestRemoveFrame_置き足した枠を外すとアイテムに戻ってバックパックへ入る(t *testing.T) {
 	t.Parallel()
 	f := newFrameFixture(t)
