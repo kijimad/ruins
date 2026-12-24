@@ -521,7 +521,11 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 		require.Error(t, err)
 		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "置くマスを見る前に、ロケーションで断る")
 		assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 3}, world.Components.GridElement.Get(dropped).Coord, "落ちていた場所に残る")
-		assert.False(t, query.IsPlacedFrame(world, dropped))
+		assert.Equal(t, []bool{true, true, false}, []bool{
+			world.Components.LocationOnField.Has(dropped),
+			world.Components.Item.Has(dropped),
+			query.IsPlacedFrame(world, dropped),
+		}, "フィールドのアイテムのままで、車体の枠にならない")
 		assert.Len(t, query.BodyTiles(world, cube), tiles)
 	})
 }
@@ -565,9 +569,10 @@ func TestRemoveFrame_外すと車体が分かれる枠は外さない(t *testing
 	err = RemoveFrame(world, cube, bridge, player)
 
 	require.ErrorIs(t, err, ErrFrameNotRemovable)
-	assert.Equal(t, []bool{true, false, true, true}, []bool{
+	assert.Equal(t, []bool{true, false, true, true, true}, []bool{
 		query.IsPlacedFrame(world, frame),
 		world.Components.LocationInBackpack.Has(frame),
+		query.IsPlacedFrame(world, second),
 		query.InCubeBody(world, cube, bridge),
 		query.InCubeBody(world, cube, tip),
 	}, "つなぎの枠は置かれたまま残り、先の枠も車体から離れない")
