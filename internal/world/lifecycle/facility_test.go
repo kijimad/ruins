@@ -409,7 +409,6 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 }
 
 // frameFixture は停めたキューブと、枠のアイテムを1つバックパックに持つプレイヤーの組。
-// 車体は X 8〜10、Y 10〜13 の12マスで、キューブの位置は (10,10) になる。
 type frameFixture struct {
 	world  w.World
 	cube   ecs.Entity
@@ -427,6 +426,12 @@ func newFrameFixture(t *testing.T) frameFixture {
 	frame, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
+	require.ElementsMatch(t, []plane.Coord[consts.Tile]{
+		{X: 8, Y: 10}, {X: 9, Y: 10}, {X: 10, Y: 10},
+		{X: 8, Y: 11}, {X: 9, Y: 11}, {X: 10, Y: 11},
+		{X: 8, Y: 12}, {X: 9, Y: 12}, {X: 10, Y: 12},
+		{X: 8, Y: 13}, {X: 9, Y: 13}, {X: 10, Y: 13},
+	}, query.BodyTiles(world, cube), "各テストが選ぶマスは、この車体の形を前提にする")
 	return frameFixture{world: world, cube: cube, frame: frame, player: player}
 }
 
