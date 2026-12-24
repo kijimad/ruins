@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">79.9&nbsp;%</td>
+            <td class="headerCovTableEntryHi">92.5&nbsp;%</td>
             <td class="headerCovTableEntry">174</td>
-            <td class="headerCovTableEntry">139</td>
+            <td class="headerCovTableEntry">161</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-22 12:24:58</td>
+            <td class="headerValue">2026-12-24 15:07:40</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -143,15 +143,15 @@
 <span id="L81"><span class="lineNum">      81</span>              : // BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。</span>
 <span id="L82"><span class="lineNum">      82</span>              : // 反復中に return するとロックが残るので、対象を集めてから返す。</span>
 <span id="L83"><span class="lineNum">      83</span>              : func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {</span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 :         var items []ecs.Entity</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :         q := ecs.NewFilter2[gc.LocationInBackpack, gc.CubeFrame](world.ECS).Query()</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :         for q.Next() {</span></span>
-<span id="L87"><span class="lineNum">      87</span> <span class="tlaUNC">           0 :                 e := q.Entity()</span></span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 :                 if world.Components.LocationInBackpack.Get(e).Owner == player {</span></span>
-<span id="L89"><span class="lineNum">      89</span> <span class="tlaUNC">           0 :                         items = append(items, e)</span></span>
-<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         var items []ecs.Entity</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         q := ecs.NewFilter2[gc.LocationInBackpack, gc.CubeFrame](world.ECS).Query()</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :                 if world.Components.LocationInBackpack.Get(e).Owner == player {</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :                         items = append(items, e)</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L91"><span class="lineNum">      91</span>              :         }</span>
-<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :         return items</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :         return items</span></span>
 <span id="L93"><span class="lineNum">      93</span>              : }</span>
 <span id="L94"><span class="lineNum">      94</span>              : </span>
 <span id="L95"><span class="lineNum">      95</span>              : // BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。</span>
@@ -245,12 +245,12 @@
 <span id="L183"><span class="lineNum">     183</span>              : </span>
 <span id="L184"><span class="lineNum">     184</span>              : // CubesOnStage は現ステージのキューブを集めて返す。集めてから使うので、呼び手はクエリの反復の外で構造を変えられる</span>
 <span id="L185"><span class="lineNum">     185</span>              : func CubesOnStage(world w.World) []ecs.Entity {</span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :         var out []ecs.Entity</span></span>
-<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :         q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()</span></span>
-<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :         for q.Next() {</span></span>
-<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :                 out = append(out, q.Entity())</span></span>
-<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :         return out</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :         var out []ecs.Entity</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :                 out = append(out, q.Entity())</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :         return out</span></span>
 <span id="L192"><span class="lineNum">     192</span>              : }</span>
 <span id="L193"><span class="lineNum">     193</span>              : </span>
 <span id="L194"><span class="lineNum">     194</span>              : // CubeFuelTotal はキューブにためた熱量を返す。キューブでなければ0。</span>
@@ -314,9 +314,9 @@
 <span id="L252"><span class="lineNum">     252</span>              : // CubeHoldsBand は帯をずらさずに止めるかを返す。停めたキューブがあり、運転しているキューブが無いときに止める。</span>
 <span id="L253"><span class="lineNum">     253</span>              : // 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる</span>
 <span id="L254"><span class="lineNum">     254</span>              : func CubeHoldsBand(world w.World) bool {</span>
-<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         _, driven := DrivenCube(world)</span></span>
-<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         return HasParkedCube(world) &amp;&amp; !driven</span></span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :         _, driven := DrivenCube(world)</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :         return HasParkedCube(world) &amp;&amp; !driven</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L258"><span class="lineNum">     258</span>              : </span>
 <span id="L259"><span class="lineNum">     259</span>              : // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false</span>
 <span id="L260"><span class="lineNum">     260</span>              : func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {</span>
@@ -377,11 +377,11 @@
 <span id="L315"><span class="lineNum">     315</span>              : // PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを</span>
 <span id="L316"><span class="lineNum">     316</span>              : // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす</span>
 <span id="L317"><span class="lineNum">     317</span>              : func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {</span>
-<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :         player, err := GetPlayerEntity(world)</span></span>
-<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :         if err != nil || !world.Components.GridElement.Has(player) {</span></span>
-<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :                 return false</span></span>
-<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         return OnCubeControls(world, cube, world.Components.GridElement.Get(player).Coord)</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         player, err := GetPlayerEntity(world)</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :         if err != nil || !world.Components.GridElement.Has(player) {</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :         return OnCubeControls(world, cube, world.Components.GridElement.Get(player).Coord)</span></span>
 <span id="L323"><span class="lineNum">     323</span>              : }</span>
         </pre>
               </td>

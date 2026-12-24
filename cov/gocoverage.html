@@ -887,9 +887,9 @@
 				
 				<option value="file415">github.com/kijimaD/ruins/internal/world/query/body_funcs.go (100.0%)</option>
 				
-				<option value="file416">github.com/kijimaD/ruins/internal/world/query/cube.go (80.0%)</option>
+				<option value="file416">github.com/kijimaD/ruins/internal/world/query/cube.go (92.9%)</option>
 				
-				<option value="file417">github.com/kijimaD/ruins/internal/world/query/cube_body.go (76.7%)</option>
+				<option value="file417">github.com/kijimaD/ruins/internal/world/query/cube_body.go (95.6%)</option>
 				
 				<option value="file418">github.com/kijimaD/ruins/internal/world/query/currency.go (100.0%)</option>
 				
@@ -65855,15 +65855,15 @@ func BackpackCubeModules(world w.World, player ecs.Entity) []ecs.Entity {
 // BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
 func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
-        <span class="cov0" title="0">var items []ecs.Entity
+        <span class="cov8" title="1">var items []ecs.Entity
         q := ecs.NewFilter2[gc.LocationInBackpack, gc.CubeFrame](world.ECS).Query()
         for q.Next() </span>{
-                <span class="cov0" title="0">e := q.Entity()
+                <span class="cov8" title="1">e := q.Entity()
                 if world.Components.LocationInBackpack.Get(e).Owner == player </span>{
-                        <span class="cov0" title="0">items = append(items, e)
+                        <span class="cov8" title="1">items = append(items, e)
 </span>                }
         }
-        <span class="cov0" title="0">return items</span>
+        <span class="cov8" title="1">return items</span>
 }
 
 // BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
@@ -65957,12 +65957,12 @@ func DriveFuelCost(total consts.Milligram) consts.Heat {
 
 // CubesOnStage は現ステージのキューブを集めて返す。集めてから使うので、呼び手はクエリの反復の外で構造を変えられる
 func CubesOnStage(world w.World) []ecs.Entity {
-        <span class="cov0" title="0">var out []ecs.Entity
+        <span class="cov8" title="1">var out []ecs.Entity
         q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
         for q.Next() </span>{
-                <span class="cov0" title="0">out = append(out, q.Entity())
+                <span class="cov8" title="1">out = append(out, q.Entity())
 </span>        }
-        <span class="cov0" title="0">return out</span>
+        <span class="cov8" title="1">return out</span>
 }
 
 // CubeFuelTotal はキューブにためた熱量を返す。キューブでなければ0。
@@ -66026,7 +66026,7 @@ func DrivenCube(world w.World) (ecs.Entity, bool) {
 // CubeHoldsBand は帯をずらさずに止めるかを返す。停めたキューブがあり、運転しているキューブが無いときに止める。
 // 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる
 func CubeHoldsBand(world w.World) bool {
-        <span class="cov0" title="0">_, driven := DrivenCube(world)
+        <span class="cov8" title="1">_, driven := DrivenCube(world)
         return HasParkedCube(world) &amp;&amp; !driven
 </span>}
 
@@ -66089,11 +66089,11 @@ func OnCubeControls(world w.World, cube ecs.Entity, coord plane.Coord[consts.Til
 // PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを
 // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
 func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {
-        <span class="cov0" title="0">player, err := GetPlayerEntity(world)
+        <span class="cov8" title="1">player, err := GetPlayerEntity(world)
         if err != nil || !world.Components.GridElement.Has(player) </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
-        <span class="cov0" title="0">return OnCubeControls(world, cube, world.Components.GridElement.Get(player).Coord)</span>
+        <span class="cov8" title="1">return OnCubeControls(world, cube, world.Components.GridElement.Get(player).Coord)</span>
 }
 </pre>
 		
@@ -66137,16 +66137,16 @@ func IsPlacedFrame(world w.World, e ecs.Entity) bool {
 
 // BodySets は cubes の車体のマスの集まりを、キューブごとに返す。枠を集めるのは1回で済ませる
 func BodySets(world w.World, cubes []ecs.Entity) map[ecs.Entity]TileSet {
-        <span class="cov0" title="0">frames := frameTiles(world)
+        <span class="cov8" title="1">frames := frameTiles(world)
         out := make(map[ecs.Entity]TileSet, len(cubes))
         for _, cube := range cubes </span>{
-                <span class="cov0" title="0">if !world.Components.GridElement.Has(cube) </span>{
-                        <span class="cov0" title="0">out[cube] = TileSet{}
+                <span class="cov8" title="1">if !world.Components.GridElement.Has(cube) </span>{
+                        <span class="cov8" title="1">out[cube] = TileSet{}
                         continue</span>
                 }
-                <span class="cov0" title="0">out[cube] = connectedFrom(frames, world.Components.GridElement.Get(cube).Coord, nil)</span>
+                <span class="cov8" title="1">out[cube] = connectedFrom(frames, world.Components.GridElement.Get(cube).Coord, nil)</span>
         }
-        <span class="cov0" title="0">return out</span>
+        <span class="cov8" title="1">return out</span>
 }
 
 // frameTiles は現ステージの置いた枠のマスを集めて返す。置いた枠は Prop になる。枠のアイテムを床に落としただけの物は
@@ -66166,7 +66166,7 @@ func frameTiles(world w.World) TileSet {
 func connectedFrom(frames TileSet, start plane.Coord[consts.Tile], skip *plane.Coord[consts.Tile]) TileSet {
         <span class="cov8" title="1">out := TileSet{}
         if !frames[start] || (skip != nil &amp;&amp; *skip == start) </span>{
-                <span class="cov0" title="0">return out
+                <span class="cov8" title="1">return out
 </span>        }
         <span class="cov8" title="1">stack := []plane.Coord[consts.Tile]{start}
         out[start] = true
@@ -66205,27 +66205,27 @@ func BodyTiles(world w.World, cube ecs.Entity) []plane.Coord[consts.Tile] {
 
 // BodyShape は cube の車体の形を、キューブの位置からの相対位置で返す
 func BodyShape(world w.World, cube ecs.Entity) []plane.Coord[consts.Tile] {
-        <span class="cov0" title="0">tiles := BodyTiles(world, cube)
+        <span class="cov8" title="1">tiles := BodyTiles(world, cube)
         at := world.Components.GridElement.Get(cube).Coord
         for i := range tiles </span>{
-                <span class="cov0" title="0">tiles[i] = tiles[i].Sub(at)
+                <span class="cov8" title="1">tiles[i] = tiles[i].Sub(at)
 </span>        }
-        <span class="cov0" title="0">return tiles</span>
+        <span class="cov8" title="1">return tiles</span>
 }
 
 // BodyBounds は cube の車体を囲む長方形の左上と右下のマスを返す
 func BodyBounds(world w.World, cube ecs.Entity) (lo, hi plane.Coord[consts.Tile]) {
-        <span class="cov0" title="0">tiles := BodyTiles(world, cube)
+        <span class="cov8" title="1">tiles := BodyTiles(world, cube)
         if len(tiles) == 0 </span>{
-                <span class="cov0" title="0">at := world.Components.GridElement.Get(cube).Coord
+                <span class="cov8" title="1">at := world.Components.GridElement.Get(cube).Coord
                 return at, at
 </span>        }
-        <span class="cov0" title="0">lo, hi = tiles[0], tiles[0]
+        <span class="cov8" title="1">lo, hi = tiles[0], tiles[0]
         for _, t := range tiles[1:] </span>{
-                <span class="cov0" title="0">lo.X, lo.Y = min(lo.X, t.X), min(lo.Y, t.Y)
+                <span class="cov8" title="1">lo.X, lo.Y = min(lo.X, t.X), min(lo.Y, t.Y)
                 hi.X, hi.Y = max(hi.X, t.X), max(hi.Y, t.Y)
 </span>        }
-        <span class="cov0" title="0">return lo, hi</span>
+        <span class="cov8" title="1">return lo, hi</span>
 }
 
 // InCubeBody は coord が cube の車体のマスかを返す
@@ -66451,15 +66451,15 @@ func NewBodyView(world w.World, cube ecs.Entity) BodyView {
 
 // InBody は coord が車体のマスかを返す
 func (v BodyView) InBody(coord plane.Coord[consts.Tile]) bool {
-        <span class="cov0" title="0">return v.body[coord]
+        <span class="cov8" title="1">return v.body[coord]
 </span>}
 
 // FacilityAt は車体の coord に置いた設備を返す。枠は設備として返さない
 func (v BodyView) FacilityAt(coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
-        <span class="cov0" title="0">if !v.body[coord] </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, false
+        <span class="cov8" title="1">if !v.body[coord] </span>{
+                <span class="cov8" title="1">return gc.InvalidEntity, false
 </span>        }
-        <span class="cov0" title="0">e, ok := v.facilities[coord]
+        <span class="cov8" title="1">e, ok := v.facilities[coord]
         return e, ok</span>
 }
 
@@ -66520,21 +66520,21 @@ func CanRemoveFrame(world w.World, cube ecs.Entity, coord plane.Coord[consts.Til
 
 // CubeBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかのキューブの車体と重なるかを返す
 func CubeBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
-        <span class="cov0" title="0">frames := frameTiles(world)
+        <span class="cov8" title="1">frames := frameTiles(world)
         bodies := TileSet{}
         q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
         for q.Next() </span>{
-                <span class="cov0" title="0">_, g := q.Get()
+                <span class="cov8" title="1">_, g := q.Get()
                 for c := range connectedFrom(frames, g.Coord, nil) </span>{
-                        <span class="cov0" title="0">bodies[c] = true
+                        <span class="cov8" title="1">bodies[c] = true
 </span>                }
         }
-        <span class="cov0" title="0">for c := range bodies </span>{
-                <span class="cov0" title="0">if c.X &gt;= ox &amp;&amp; c.X &lt; ox+width &amp;&amp; c.Y &gt;= oy &amp;&amp; c.Y &lt; oy+height </span>{
-                        <span class="cov0" title="0">return true
+        <span class="cov8" title="1">for c := range bodies </span>{
+                <span class="cov8" title="1">if c.X &gt;= ox &amp;&amp; c.X &lt; ox+width &amp;&amp; c.Y &gt;= oy &amp;&amp; c.Y &lt; oy+height </span>{
+                        <span class="cov8" title="1">return true
 </span>                }
         }
-        <span class="cov0" title="0">return false</span>
+        <span class="cov8" title="1">return false</span>
 }
 </pre>
 		
