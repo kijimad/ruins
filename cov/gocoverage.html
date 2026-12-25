@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
+				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
 				
 				<option value="file30">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (91.8%)</option>
 				
@@ -689,7 +689,7 @@
 				
 				<option value="file316">github.com/kijimaD/ruins/internal/systems/decoration.go (35.5%)</option>
 				
-				<option value="file317">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.7%)</option>
+				<option value="file317">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.2%)</option>
 				
 				<option value="file318">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -861,7 +861,7 @@
 				
 				<option value="file402">github.com/kijimaD/ruins/internal/world/lifecycle/energy.go (96.8%)</option>
 				
-				<option value="file403">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (78.7%)</option>
+				<option value="file403">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (96.7%)</option>
 				
 				<option value="file404">github.com/kijimaD/ruins/internal/world/lifecycle/inventory.go (87.8%)</option>
 				
@@ -6353,7 +6353,7 @@ func calculateMoveCandidates(delta plane.Coord[consts.Tile]) []plane.Coord[const
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov8" title="1">moveY = -1
+                        <span class="cov0" title="0">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, plane.Coord[consts.Tile]{X: 1, Y: 0})
@@ -53057,7 +53057,7 @@ func isOpenGround(world w.World, c plane.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
@@ -64211,13 +64211,13 @@ var ErrFrameNotRemovable = errors.New("frame is not removable")
 
 // PlaceFrame はバックパックの枠のアイテムを、cube の車体の隣の coord へ置き足す。置けないマスなら置かず error を返す
 func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
-        <span class="cov0" title="0">if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) </span>{
-                <span class="cov0" title="0">return errors.New("place frame: item is not a frame in backpack")
+        <span class="cov8" title="1">if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) </span>{
+                <span class="cov8" title="1">return errors.New("place frame: item is not a frame in backpack")
 </span>        }
-        <span class="cov0" title="0">if !query.CanAddFrame(world, cube, coord) </span>{
-                <span class="cov0" title="0">return ErrFrameNotPlaceable
+        <span class="cov8" title="1">if !query.CanAddFrame(world, cube, coord) </span>{
+                <span class="cov8" title="1">return ErrFrameNotPlaceable
 </span>        }
-        <span class="cov0" title="0">owner := world.Components.LocationInBackpack.Get(item).Owner
+        <span class="cov8" title="1">owner := world.Components.LocationInBackpack.Get(item).Owner
         ensureRemoved(world.Components.Item, item)
         EnsureMarker(world, world.Components.Prop, item, &amp;gc.Prop{})
         MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
@@ -64228,7 +64228,7 @@ func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coo
 // RemoveFrame は cube の車体の coord の枠を、プレイヤーのバックパックへ戻す。外せない枠なら戻さず error を返す
 func RemoveFrame(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile], player ecs.Entity) error {
         <span class="cov8" title="1">if !query.CanRemoveFrame(world, cube, coord) </span>{
-                <span class="cov0" title="0">return ErrFrameNotRemovable
+                <span class="cov8" title="1">return ErrFrameNotRemovable
 </span>        }
         <span class="cov8" title="1">for _, e := range query.GetEntitiesAt(world, coord.X, coord.Y) </span>{
                 <span class="cov8" title="1">if query.IsPlacedFrame(world, e) </span>{
