@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| accepted | [イベントを raw の会話の行で書く](docs/design/261222231750.md) | 0/11 (1 skipped) | narrative, refactor |
 
 
 ## References
