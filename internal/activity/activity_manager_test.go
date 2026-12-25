@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -583,10 +584,12 @@ func TestExecute_初回のターンで中断すると中断の結果を返し次
 	stored := query.GetActivity(world, player)
 	require.NotNil(t, stored, "中断したアクティビティは Execute の直後には残る")
 	assert.Equal(t, gc.ActivityStateCanceled, stored.State)
-	last := GetLastResult(player, world)
-	require.NotNil(t, last)
-	assert.Equal(t, gc.ActivityStateCanceled, last.State)
-	assert.False(t, last.Success)
+	assert.Equal(t, &gc.LastActivity{
+		BehaviorName: gc.BehaviorWait,
+		State:        gc.ActivityStateCanceled,
+		Success:      false,
+		Message:      want.Message,
+	}, GetLastResult(player, world), "直近の結果は訳したメッセージで上書きされる")
 
 	require.NoError(t, ProcessContinuousActivities(world))
 	assert.Nil(t, query.GetActivity(world, player), "中断済みのアクティビティは次の巡回で除去される")
@@ -607,6 +610,7 @@ func TestProcessContinuousActivities_一時停止中のアクティビティは�
 	require.NotNil(t, stored, "一時停止中のアクティビティは除去しない")
 	assert.Equal(t, gc.ActivityStatePaused, stored.State)
 	assert.Equal(t, 0, stored.Progress.Current, "一時停止中は進めない")
+	assert.Equal(t, i18n.Msgid("テスト中断"), stored.CancelReason, "一時停止中は中断理由を保つ")
 	assert.Nil(t, GetLastResult(player, world), "進めていないので結果も記録しない")
 }
 
@@ -628,4 +632,5 @@ func TestStartActivity_中断できない進行中のアクティビティも新
 	assert.Equal(t, gc.BehaviorWait, stored.BehaviorName)
 	assert.Equal(t, gc.ActivityStateRunning, stored.State)
 	assert.Equal(t, 5, stored.Progress.Max)
+	assert.Empty(t, stored.CancelReason, "古いアクティビティの状態を持ち越さない")
 }
