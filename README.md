@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [企画の芯を、仮拠点を転々とする一巡に置き直す](docs/design/261222230147.md) | 1/9 | gamedesign |
 
 
 ## References
