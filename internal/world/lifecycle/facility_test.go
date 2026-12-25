@@ -500,7 +500,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 		err = PlaceFrame(world, cube, sword, at)
 
 		require.Error(t, err)
-		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "置くマスを見る前に、アイテムの種類で断る")
+		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "枠でないアイテムは、置けるマスでも断る")
 		require.Equal(t, []bool{true, false}, []bool{
 			world.Components.LocationInBackpack.Has(sword),
 			world.Components.Prop.Has(sword),
@@ -521,7 +521,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 		err = PlaceFrame(world, cube, dropped, at)
 
 		require.Error(t, err)
-		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "置くマスを見る前に、ロケーションで断る")
+		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "バックパックの外の枠は、置けるマスでも断る")
 		require.True(t, world.Components.GridElement.Has(dropped))
 		assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 3}, world.Components.GridElement.Get(dropped).Coord, "落ちていた場所に残る")
 		assert.Equal(t, []bool{true, true, false}, []bool{
