@@ -444,6 +444,7 @@ func TestPlaceFrame_車体の隣へ置いた枠は車体の床になる(t *testi
 
 	require.NoError(t, PlaceFrame(world, cube, frame, at))
 
+	require.True(t, world.Components.GridElement.Has(frame))
 	assert.Equal(t, at, world.Components.GridElement.Get(frame).Coord)
 	assert.Equal(t, []bool{true, false, true, false, true, true}, []bool{
 		world.Components.Prop.Has(frame),
@@ -476,7 +477,7 @@ func TestPlaceFrame_置けないマスには置かずバックパックに残す
 			err := PlaceFrame(world, cube, frame, tt.coord)
 
 			require.ErrorIs(t, err, ErrFrameNotPlaceable)
-			assert.True(t, world.Components.LocationInBackpack.Has(frame), "置けなければバックパックに残る")
+			require.True(t, world.Components.LocationInBackpack.Has(frame), "置けなければバックパックに残る")
 			assert.Equal(t, player, world.Components.LocationInBackpack.Get(frame).Owner)
 			assert.True(t, world.Components.Item.Has(frame), "アイテムのまま")
 			assert.Len(t, query.BodyTiles(world, cube), tiles, "車体は変わらない")
@@ -500,7 +501,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 
 		require.Error(t, err)
 		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "置くマスを見る前に、アイテムの種類で断る")
-		assert.Equal(t, []bool{true, false}, []bool{
+		require.Equal(t, []bool{true, false}, []bool{
 			world.Components.LocationInBackpack.Has(sword),
 			world.Components.Prop.Has(sword),
 		}, "バックパックに残り、造作にならない")
