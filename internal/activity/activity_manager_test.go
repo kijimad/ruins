@@ -556,3 +556,76 @@ func TestExecute_DoTurnが失敗するとエラーを返す(t *testing.T) {
 	require.ErrorIs(t, err, ErrTalkTargetNoName)
 	assert.Nil(t, query.GetActivity(world, player), "失敗したアクティビティは除去される")
 }
+
+func TestExecute_初回のターンで中断すると中断の結果を返し次の巡回で除去する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	require.NoError(t, err)
+	apBefore := world.Components.TurnBased.Get(player).AP.Current
+
+	// 長い待機は Validate を通り、初回の DoTurn で敵の接近に気づいて中断する
+	result, err := Execute(NewWaitActivity(5), player, world)
+	require.NoError(t, err)
+
+	want := &ActionResult{
+		Success:      false,
+		State:        gc.ActivityStateCanceled,
+		ActivityName: gc.BehaviorWait,
+		Message:      query.T(world, "wait interrupted because enemies are nearby"),
+	}
+	assert.Equal(t, want, result)
+	assert.Equal(t, apBefore-consts.StandardActionCost, world.Components.TurnBased.Get(player).AP.Current,
+		"初回で解決した行動として1回分のコストを消費する")
+
+	stored := query.GetActivity(world, player)
+	require.NotNil(t, stored, "中断したアクティビティは Execute の直後には残る")
+	assert.Equal(t, gc.ActivityStateCanceled, stored.State)
+	last := GetLastResult(player, world)
+	require.NotNil(t, last)
+	assert.Equal(t, gc.ActivityStateCanceled, last.State)
+	assert.False(t, last.Success)
+
+	require.NoError(t, ProcessContinuousActivities(world))
+	assert.Nil(t, query.GetActivity(world, player), "中断済みのアクティビティは次の巡回で除去される")
+}
+
+func TestProcessContinuousActivities_一時停止中のアクティビティは進めず残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+
+	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
+	require.NoError(t, InterruptActivity(player, "テスト中断", world))
+
+	require.NoError(t, ProcessContinuousActivities(world))
+
+	stored := query.GetActivity(world, player)
+	require.NotNil(t, stored, "一時停止中のアクティビティは除去しない")
+	assert.Equal(t, gc.ActivityStatePaused, stored.State)
+	assert.Equal(t, 0, stored.Progress.Current, "一時停止中は進めない")
+	assert.Nil(t, GetLastResult(player, world), "進めていないので結果も記録しない")
+}
+
+func TestStartActivity_中断できない進行中のアクティビティも新しいもので置き換える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+
+	// 投げは中断できない。中断に失敗しても新しいアクティビティの開始は止めない
+	old := NewThrowActivity(gc.InvalidEntity, gc.InvalidEntity)
+	require.False(t, CanInterrupt(old), "前提: 進行中の投げは中断できない")
+	require.NoError(t, query.SetActivity(world, player, old))
+
+	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
+
+	stored := query.GetActivity(world, player)
+	require.NotNil(t, stored)
+	assert.Equal(t, gc.BehaviorWait, stored.BehaviorName)
+	assert.Equal(t, gc.ActivityStateRunning, stored.State)
+	assert.Equal(t, 5, stored.Progress.Max)
+}
