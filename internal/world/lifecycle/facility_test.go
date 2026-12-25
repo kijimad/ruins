@@ -522,6 +522,7 @@ func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は
 
 		require.Error(t, err)
 		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "置くマスを見る前に、ロケーションで断る")
+		require.True(t, world.Components.GridElement.Has(dropped))
 		assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 3}, world.Components.GridElement.Get(dropped).Coord, "落ちていた場所に残る")
 		assert.Equal(t, []bool{true, true, false}, []bool{
 			world.Components.LocationOnField.Has(dropped),
