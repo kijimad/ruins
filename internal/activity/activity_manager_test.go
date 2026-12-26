@@ -583,7 +583,7 @@ func TestExecute_初回のターンで中断すると中断の結果を返し次
 	behavior, err := GetBehavior(gc.BehaviorWait)
 	require.NoError(t, err)
 	assert.Equal(t, apBefore-behavior.Info().ActionPointCost, world.Components.TurnBased.Get(player).AP.Current,
-		"初回で解決した行動として待機に固有のコストを消費する")
+		"待機のコストを消費する")
 
 	stored := query.GetActivity(world, player)
 	require.NotNil(t, stored, "中断したアクティビティは Execute の直後には残る")
