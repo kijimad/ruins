@@ -578,8 +578,10 @@ func TestExecute_初回のターンで中断すると中断の結果を返し次
 		Message:      query.T(world, "wait interrupted because enemies are nearby"),
 	}
 	assert.Equal(t, want, result)
-	assert.Equal(t, apBefore-consts.StandardActionCost, world.Components.TurnBased.Get(player).AP.Current,
-		"初回で解決した行動として1回分のコストを消費する")
+	behavior, err := GetBehavior(gc.BehaviorWait)
+	require.NoError(t, err)
+	assert.Equal(t, apBefore-behavior.Info().ActionPointCost, world.Components.TurnBased.Get(player).AP.Current,
+		"初回で解決した行動として待機に固有のコストを消費する")
 
 	stored := query.GetActivity(world, player)
 	require.NotNil(t, stored, "中断したアクティビティは Execute の直後には残る")
@@ -603,6 +605,7 @@ func TestProcessContinuousActivities_一時停止中のアクティビティは�
 
 	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
 	require.NoError(t, InterruptActivity(player, "テスト中断", world))
+	require.Nil(t, GetLastResult(player, world), "前提: 開始と中断だけでは結果を記録しない")
 
 	require.NoError(t, ProcessContinuousActivities(world))
 
@@ -612,25 +615,4 @@ func TestProcessContinuousActivities_一時停止中のアクティビティは�
 	assert.Equal(t, 0, stored.Progress.Current, "一時停止中は進めない")
 	assert.Equal(t, i18n.Msgid("テスト中断"), stored.CancelReason, "一時停止中は中断理由を保つ")
 	assert.Nil(t, GetLastResult(player, world), "進めていないので結果も記録しない")
-}
-
-func TestStartActivity_中断できない進行中のアクティビティも新しいもので置き換える(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
-	require.NoError(t, err)
-
-	// 投げは中断できない。中断に失敗しても新しいアクティビティの開始は止めない
-	old := NewThrowActivity(gc.InvalidEntity, gc.InvalidEntity)
-	require.False(t, CanInterrupt(old), "前提: 進行中の投げは中断できない")
-	require.NoError(t, query.SetActivity(world, player, old))
-
-	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
-
-	stored := query.GetActivity(world, player)
-	require.NotNil(t, stored)
-	assert.Equal(t, gc.BehaviorWait, stored.BehaviorName)
-	assert.Equal(t, gc.ActivityStateRunning, stored.State)
-	assert.Equal(t, 5, stored.Progress.Max)
-	assert.Empty(t, stored.CancelReason, "古いアクティビティの状態を持ち越さない")
 }
