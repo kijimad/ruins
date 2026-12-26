@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -555,4 +556,63 @@ func TestExecute_DoTurnが失敗するとエラーを返す(t *testing.T) {
 
 	require.ErrorIs(t, err, ErrTalkTargetNoName)
 	assert.Nil(t, query.GetActivity(world, player), "失敗したアクティビティは除去される")
+}
+
+func TestExecute_初回のターンで中断すると中断の結果を返し次の巡回で除去する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	require.NoError(t, err)
+	apBefore := world.Components.TurnBased.Get(player).AP.Current
+
+	// 長い待機は Validate を通り、初回の DoTurn で敵の接近に気づいて中断する
+	result, err := Execute(NewWaitActivity(5), player, world)
+	require.NoError(t, err)
+
+	want := &ActionResult{
+		Success:      false,
+		State:        gc.ActivityStateCanceled,
+		ActivityName: gc.BehaviorWait,
+		Message:      query.T(world, "wait interrupted because enemies are nearby"),
+	}
+	assert.Equal(t, want, result)
+	behavior, err := GetBehavior(gc.BehaviorWait)
+	require.NoError(t, err)
+	assert.Equal(t, apBefore-behavior.Info().ActionPointCost, world.Components.TurnBased.Get(player).AP.Current,
+		"初回で解決した行動として待機に固有のコストを消費する")
+
+	stored := query.GetActivity(world, player)
+	require.NotNil(t, stored, "中断したアクティビティは Execute の直後には残る")
+	assert.Equal(t, gc.ActivityStateCanceled, stored.State)
+	assert.Equal(t, &gc.LastActivity{
+		BehaviorName: gc.BehaviorWait,
+		State:        gc.ActivityStateCanceled,
+		Success:      false,
+		Message:      want.Message,
+	}, GetLastResult(player, world), "直近の結果は訳したメッセージで上書きされる")
+
+	require.NoError(t, ProcessContinuousActivities(world))
+	assert.Nil(t, query.GetActivity(world, player), "中断済みのアクティビティは次の巡回で除去される")
+}
+
+func TestProcessContinuousActivities_一時停止中のアクティビティは進めず残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+
+	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
+	require.NoError(t, InterruptActivity(player, "テスト中断", world))
+	require.Nil(t, GetLastResult(player, world), "前提: 開始と中断だけでは結果を記録しない")
+
+	require.NoError(t, ProcessContinuousActivities(world))
+
+	stored := query.GetActivity(world, player)
+	require.NotNil(t, stored, "一時停止中のアクティビティは除去しない")
+	assert.Equal(t, gc.ActivityStatePaused, stored.State)
+	assert.Equal(t, 0, stored.Progress.Current, "一時停止中は進めない")
+	assert.Equal(t, i18n.Msgid("テスト中断"), stored.CancelReason, "一時停止中は中断理由を保つ")
+	assert.Nil(t, GetLastResult(player, world), "進めていないので結果も記録しない")
 }
