@@ -561,6 +561,8 @@ func TestExecute_DoTurnが失敗するとエラーを返す(t *testing.T) {
 func TestExecute_初回のターンで中断すると中断の結果を返し次の巡回で除去する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	// 既定の英語では訳文が msgid と同じになり、訳したメッセージで上書きしたかを見分けられない
+	query.GetUserSettings(world).Language = "ja"
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
@@ -575,7 +577,7 @@ func TestExecute_初回のターンで中断すると中断の結果を返し次
 		Success:      false,
 		State:        gc.ActivityStateCanceled,
 		ActivityName: gc.BehaviorWait,
-		Message:      query.T(world, "wait interrupted because enemies are nearby"),
+		Message:      "周囲に敵がいるため待機を中断",
 	}
 	assert.Equal(t, want, result)
 	behavior, err := GetBehavior(gc.BehaviorWait)
@@ -602,6 +604,10 @@ func TestProcessContinuousActivities_一時停止中のアクティビティは�
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
+
+	b, err := GetBehavior(gc.BehaviorWait)
+	require.NoError(t, err)
+	require.True(t, b.Info().Interruptible, "前提: 待機は中断できる")
 
 	require.NoError(t, StartActivity(NewWaitActivity(5), player, world))
 	require.NoError(t, InterruptActivity(player, "テスト中断", world))
