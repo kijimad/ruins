@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"math"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -151,6 +152,7 @@ func TestCollectDecorations(t *testing.T) {
 		require.NoError(t, err)
 	}
 	pc := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	all := func(plane.Coord[consts.Tile]) bool { return true }
 
 	t.Run("プレイヤーがいなければ渡した列をそのまま返す", func(t *testing.T) {
 		t.Parallel()
@@ -168,7 +170,10 @@ func TestCollectDecorations(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, pc, "ash")
 		require.NoError(t, err)
-		spawnMixedStack(t, world, plane.Coord[consts.Tile]{X: 11, Y: 10})
+		c := plane.Coord[consts.Tile]{X: 11, Y: 10}
+		spawnMixedStack(t, world, c)
+		// 印の条件は満たしていて、視界で弾いたことを前提に置く
+		require.True(t, itemMarkerTiles(world, all)[c])
 
 		sys := &RenderSpriteSystem{}
 		assert.Empty(t, sys.collectDecorations(world, nil))
@@ -187,6 +192,8 @@ func TestCollectDecorations(t *testing.T) {
 		vs := query.GetVisionState(world)
 		vs.VisibleTiles[gc.GridElement{Coord: near}] = true
 		vs.VisibleTiles[gc.GridElement{Coord: far}] = true
+		// far が描かれないのは距離で弾いたためで、印の条件は満たしていることを前提に置く
+		require.True(t, itemMarkerTiles(world, all)[far])
 
 		sys := &RenderSpriteSystem{}
 		draws := sys.collectDecorations(world, nil)
@@ -198,6 +205,47 @@ func TestCollectDecorations(t *testing.T) {
 		assert.Equal(t, itemMarkerGeoM(d.src.Dx(), d.src.Dy(), near), d.geo)
 		assert.Equal(t, drawLayerMarker, d.layer)
 		assert.Equal(t, [3]float64{1, 1, 1}, d.tint)
-		assert.InDelta(t, 1.0, d.alpha, 0)
+		assert.Equal(t, 1.0, d.alpha)
+	})
+
+	t.Run("設備のマスの印は車体の回し方を重ねる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		_, err := lifecycle.SpawnPlayer(world, pc, "ash")
+		require.NoError(t, err)
+		c := plane.Coord[consts.Tile]{X: 11, Y: 10}
+		spawnMixedStack(t, world, c)
+		vs := query.GetVisionState(world)
+		vs.VisibleTiles[gc.GridElement{Coord: c}] = true
+		xf := bodyXform{cx: 10.5, cz: 10.5, sin: math.Sin(math.Pi / 2), cos: math.Cos(math.Pi / 2), facility: true}
+
+		sys := &RenderSpriteSystem{cube: cubeView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
+		draws := sys.collectDecorations(world, nil)
+
+		require.Len(t, draws, 1)
+		d := draws[0]
+		want := itemMarkerGeoM(d.src.Dx(), d.src.Dy(), c)
+		want.Concat(xf.geoM())
+		assert.Equal(t, want, d.geo)
+		assert.NotEqual(t, itemMarkerGeoM(d.src.Dx(), d.src.Dy(), c), d.geo)
+	})
+
+	t.Run("設備でない車体のマスの印は回さない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		_, err := lifecycle.SpawnPlayer(world, pc, "ash")
+		require.NoError(t, err)
+		c := plane.Coord[consts.Tile]{X: 11, Y: 10}
+		spawnMixedStack(t, world, c)
+		vs := query.GetVisionState(world)
+		vs.VisibleTiles[gc.GridElement{Coord: c}] = true
+		xf := bodyXform{cx: 10.5, cz: 10.5, sin: 1, cos: 0}
+
+		sys := &RenderSpriteSystem{cube: cubeView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
+		draws := sys.collectDecorations(world, nil)
+
+		require.Len(t, draws, 1)
+		d := draws[0]
+		assert.Equal(t, itemMarkerGeoM(d.src.Dx(), d.src.Dy(), c), d.geo)
 	})
 }
