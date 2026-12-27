@@ -322,3 +322,36 @@ func TestRequireDestination(t *testing.T) {
 		assert.ErrorIs(t, err, ErrParamsTypeMismatch)
 	})
 }
+
+func TestResume(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		comp    *gc.Activity
+		wantErr string
+	}{
+		{
+			name:    "再開できない振る舞いは一時停止中でもエラーを返す",
+			comp:    &gc.Activity{BehaviorName: gc.BehaviorDisassemble, State: gc.ActivityStatePaused, CancelReason: "テスト中断"},
+			wantErr: "activity 'Disassemble' cannot be resumed",
+		},
+		{
+			name:    "再開できる振る舞いでも一時停止中でなければエラーを返す",
+			comp:    &gc.Activity{BehaviorName: gc.BehaviorRest, State: gc.ActivityStateRunning, CancelReason: "テスト中断"},
+			wantErr: "activity 'Rest' cannot be resumed",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			before := *tt.comp
+
+			err := Resume(tt.comp)
+
+			require.Error(t, err)
+			assert.Equal(t, tt.wantErr, err.Error())
+			assert.Equal(t, before, *tt.comp, "再開できなければ状態も中断理由も変えない")
+		})
+	}
+}
