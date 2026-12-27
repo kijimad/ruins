@@ -28,10 +28,6 @@ jobs:
 
       - name: Set up Go with X11 dependencies
         uses: ./.github/actions/setup-go-with-x
-        with:
-          # make report は test ジョブと同じ make test を走らせる
-          cache-name: test
-          cache-save: 'false'
 
       - name: Build
         run: make build

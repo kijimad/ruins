@@ -32,8 +32,6 @@ jobs:
           context: .
           target: release
           push: false
-          cache-from: type=gha,scope=measure-min
-          cache-to: type=gha,scope=measure-min,mode=min
 
   crosscompile:
     permissions:
@@ -44,35 +42,10 @@ jobs:
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      - name: date for go cache key
-        id: date
-        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       # build.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: go cache
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: go-crosscompile-${{ runner.os }}-${{ steps.date.outputs.date }}
-          restore-keys: go-crosscompile-${{ runner.os }}-
-      - name: go cache restore
-        if: github.ref != 'refs/heads/main'
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: go-crosscompile-${{ runner.os }}-${{ steps.date.outputs.date }}
-          restore-keys: go-crosscompile-${{ runner.os }}-
+      - uses: ./.github/actions/setup-go-with-x
       - name: build
         run: make build
-      - name: measure cache size
-        if: always()
-        run: |
-          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
-          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
 
   build-steam:
     if: github.ref == 'refs/heads/main'
@@ -84,18 +57,8 @@ jobs:
         with:
           fetch-depth: 0   # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      - name: date for go cache key
-        id: date
-        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       # build_steam.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: go cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: go-build-steam-${{ runner.os }}-${{ steps.date.outputs.date }}
-          restore-keys: go-build-steam-${{ runner.os }}-
+      - uses: ./.github/actions/setup-go-with-x
       - name: build-steam
         run: make build-steam
 
@@ -112,63 +75,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: test
       - name: test
         # カバレッジは make test が coverage.out に出力し octocov が読む。
         # テストの別実行を挟まないことで xvfb セッションを1本に保つ
         run: make test
-      - name: measure cache size
-        if: always()
-        run: |
-          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
-          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
       - uses: k1LoW/octocov-action@v1
 
-  race-all:
-    # 全テストを -race で1回実行する。PR では race-changed が変えたテストを繰り返すので、main への push だけで実行する
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: race
-      - name: race all tests
-        run: make test RACE=-race
-        env:
-          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
-          GOMEMLIMIT: 3GiB
-
-  race-changed:
-    # ブランチで変えたテストを -race で繰り返し、フレーキーテストをマージ前に炙り出す。
-    # main への push では diff が常に空なので、PR のときだけ動かして全履歴 fetch を省く
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+  race:
+    # main では全テストを1回、PR ではブランチで変えたテストを繰り返して -race で実行し、フレーキーテストをマージ前に炙り出す。
     # 重いテストを30回実行すると6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     permissions:
       contents: read
+    env:
+      # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
+      GOMEMLIMIT: 3GiB
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # origin/main との diff に履歴が要る
+          fetch-depth: 0 # PR で origin/main との diff に履歴が要る
           filter: blob:none # 使うのは commit と tree だけ
       - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: race
+      - name: race all tests
+        if: github.event_name != 'pull_request'
+        run: make test RACE=-race
       - name: race changed tests
+        if: github.event_name == 'pull_request'
         run: make grill-branch
-      - name: measure cache size
-        if: always()
-        run: |
-          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
-          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
-        env:
-          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
-          GOMEMLIMIT: 3GiB
 
   bench-compare:
     # main と PR のベンチを同一 runner で順に走らせて比較する。結果を sticky コメントへ出し、sec/op の
@@ -188,8 +122,6 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref }}
           path: _base
       - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: test
       - name: run benchmarks (PR and base)
         # 6サンプルで benchstat が信頼区間を出す。各100ms に絞ると全ベンチ×6でも OOM せず数分に収まる。
         env:
@@ -270,22 +202,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: lint
       - name: lint
         run: make toolsinstall lint
-      - name: measure cache size
-        if: always()
-        run: |
-          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
-          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
-      - name: measure golangci-lint cache
-        run: |
-          rm -rf ~/.cache/golangci-lint
-          s=$(date +%s); golangci-lint run ./... > /dev/null; echo "golangci cold: $(( $(date +%s)-s ))s"
-          du -sh ~/.cache/golangci-lint
-          echo "golangci zstd bytes: $(tar -cf - -C ~/.cache golangci-lint | zstd -T0 -q | wc -c)"
-          s=$(date +%s); golangci-lint run ./... > /dev/null; echo "golangci warm: $(( $(date +%s)-s ))s"
 
   generate-check:
     runs-on: ubuntu-24.04
@@ -294,15 +212,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
-        with:
-          cache-name: generate
       - name: generate
         run: make generate
-      - name: measure cache size
-        if: always()
-        run: |
-          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
-          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
       - name: check diff
         run: |
           git status # ジョブが失敗したとき、どこで失敗したか人が確認する用
@@ -342,5 +253,3 @@ jobs:
           target: release
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ steps.git-tag.outputs.git-tag }},ghcr.io/${{ github.repository }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
