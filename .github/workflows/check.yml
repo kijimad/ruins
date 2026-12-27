@@ -32,7 +32,8 @@ jobs:
           context: .
           target: release
           push: false
-          cache-from: type=gha
+          cache-from: type=gha,scope=measure-min
+          cache-to: type=gha,scope=measure-min,mode=min
 
   crosscompile:
     permissions:
@@ -67,6 +68,11 @@ jobs:
           restore-keys: go-crosscompile-${{ runner.os }}-
       - name: build
         run: make build
+      - name: measure cache size
+        if: always()
+        run: |
+          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
+          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
 
   build-steam:
     if: github.ref == 'refs/heads/main'
@@ -112,6 +118,11 @@ jobs:
         # カバレッジは make test が coverage.out に出力し octocov が読む。
         # テストの別実行を挟まないことで xvfb セッションを1本に保つ
         run: make test
+      - name: measure cache size
+        if: always()
+        run: |
+          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
+          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
       - uses: k1LoW/octocov-action@v1
 
   race-all:
@@ -150,6 +161,11 @@ jobs:
           cache-name: race
       - name: race changed tests
         run: make grill-branch
+      - name: measure cache size
+        if: always()
+        run: |
+          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
+          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
         env:
           # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
           GOMEMLIMIT: 3GiB
@@ -258,6 +274,18 @@ jobs:
           cache-name: lint
       - name: lint
         run: make toolsinstall lint
+      - name: measure cache size
+        if: always()
+        run: |
+          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
+          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
+      - name: measure golangci-lint cache
+        run: |
+          rm -rf ~/.cache/golangci-lint
+          s=$(date +%s); golangci-lint run ./... > /dev/null; echo "golangci cold: $(( $(date +%s)-s ))s"
+          du -sh ~/.cache/golangci-lint
+          echo "golangci zstd bytes: $(tar -cf - -C ~/.cache golangci-lint | zstd -T0 -q | wc -c)"
+          s=$(date +%s); golangci-lint run ./... > /dev/null; echo "golangci warm: $(( $(date +%s)-s ))s"
 
   generate-check:
     runs-on: ubuntu-24.04
@@ -270,6 +298,11 @@ jobs:
           cache-name: generate
       - name: generate
         run: make generate
+      - name: measure cache size
+        if: always()
+        run: |
+          du -sh ~/go/pkg/mod ~/.cache/go-build ~/.cache/golangci-lint 2>/dev/null || true
+          echo "zstd bytes: $(tar -cf - -C ~ go/pkg/mod .cache/go-build 2>/dev/null | zstd -T0 -q | wc -c)"
       - name: check diff
         run: |
           git status # ジョブが失敗したとき、どこで失敗したか人が確認する用
