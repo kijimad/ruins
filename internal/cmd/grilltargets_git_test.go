@@ -11,6 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/urfave/cli/v3"
 )
 
 func TestGitOutput_成功時はコマンドの出力を返す(t *testing.T) {
@@ -182,4 +183,37 @@ ls-tree -z --name-only HEAD -- internal/q/
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+// grillTargetsApp は既定の回数を持つ grilltargets のコマンドを返す。cli.Command は Run で状態を持つので、テストごとに作る
+func grillTargetsApp(out *bytes.Buffer) *cli.Command {
+	return &cli.Command{
+		Name:   "grilltargets",
+		Writer: out,
+		// git の失敗の *exec.ExitError は ExitCode を持つので、既定の処理だと cli がテストのプロセスを終了させる
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
+		Flags: []cli.Flag{
+			&cli.IntFlag{Name: grillCountFlag, Value: 3},
+			&cli.IntFlag{Name: grillNamedCountFlag, Value: 30},
+		},
+		Action: runGrillTargets,
+	}
+}
+
+func TestRunGrillTargets_基点がHEADなら変えたテストが無く何も出さない(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	require.NoError(t, grillTargetsApp(&out).Run(t.Context(), []string{"grilltargets", "HEAD"}))
+	assert.Empty(t, out.String())
+}
+
+func TestRunGrillTargets_存在しない基点はgitの失敗を返す(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	err := grillTargetsApp(&out).Run(t.Context(), []string{"grilltargets", "refs/heads/no-such-branch-for-test"})
+	var exitErr *exec.ExitError
+	require.ErrorAs(t, err, &exitErr)
+	assert.Empty(t, out.String())
 }

@@ -275,3 +275,15 @@ func TestGrillPlan(t *testing.T) {
 		})
 	}
 }
+
+func TestGrillTargets_HEADの版だけパースできなければエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	_, err := grillTargets([]grillFile{{
+		path: "internal/p/a_test.go",
+		base: []byte("package p\n"),
+		head: []byte("package p\n\nfunc {"),
+	}})
+	var syntaxErr scanner.ErrorList
+	require.ErrorAs(t, err, &syntaxErr)
+}
