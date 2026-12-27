@@ -1,7 +1,6 @@
 package systems
 
 import (
-	"math"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -174,6 +173,7 @@ func TestCollectDecorations(t *testing.T) {
 		spawnMixedStack(t, world, c)
 		// 印の条件は満たしていて、視界で弾いたことを前提に置く
 		require.True(t, itemMarkerTiles(world, all)[c])
+		require.False(t, query.IsInVision(world, pc, c))
 
 		sys := &RenderSpriteSystem{}
 		assert.Empty(t, sys.collectDecorations(world, nil))
@@ -192,8 +192,9 @@ func TestCollectDecorations(t *testing.T) {
 		vs := query.GetVisionState(world)
 		vs.VisibleTiles[gc.GridElement{Coord: near}] = true
 		vs.VisibleTiles[gc.GridElement{Coord: far}] = true
-		// far が描かれないのは距離で弾いたためで、印の条件は満たしていることを前提に置く
+		// far が描かれないのは距離で弾いたためで、印の条件と視界は満たしていることを前提に置く
 		require.True(t, itemMarkerTiles(world, all)[far])
+		require.True(t, query.IsInVision(world, pc, far))
 
 		sys := &RenderSpriteSystem{}
 		draws := sys.collectDecorations(world, nil)
@@ -217,7 +218,7 @@ func TestCollectDecorations(t *testing.T) {
 		spawnMixedStack(t, world, c)
 		vs := query.GetVisionState(world)
 		vs.VisibleTiles[gc.GridElement{Coord: c}] = true
-		xf := bodyXform{cx: 10.5, cz: 10.5, sin: math.Sin(math.Pi / 2), cos: math.Cos(math.Pi / 2), facility: true}
+		xf := bodyXform{cx: 10.5, cz: 10.5, sin: 1, cos: 0, facility: true}
 
 		sys := &RenderSpriteSystem{cube: cubeView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
 		draws := sys.collectDecorations(world, nil)
