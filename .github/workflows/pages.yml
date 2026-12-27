@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
+          filter: blob:none # 使うのは commit と tree だけ
 
       - name: Set up Go with X11 dependencies
         uses: ./.github/actions/setup-go-with-x
