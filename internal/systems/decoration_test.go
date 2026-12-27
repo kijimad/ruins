@@ -153,9 +153,22 @@ func TestCollectDecorations(t *testing.T) {
 	pc := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	all := func(plane.Coord[consts.Tile]) bool { return true }
 
-	t.Run("プレイヤーがいなければ渡した列をそのまま返す", func(t *testing.T) {
+	t.Run("プレイヤーがいなければ列に何も足さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
+		spawnMixedStack(t, world, pc)
+		prev := []spriteDraw{{layer: drawLayerGround}}
+
+		sys := &RenderSpriteSystem{}
+		assert.Equal(t, prev, sys.collectDecorations(world, prev))
+	})
+
+	t.Run("プレイヤーがマスに居なければ列に何も足さない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player, err := lifecycle.SpawnPlayer(world, pc, "ash")
+		require.NoError(t, err)
+		world.Components.GridElement.Remove(player)
 		spawnMixedStack(t, world, pc)
 		prev := []spriteDraw{{layer: drawLayerGround}}
 
