@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
+          filter: blob:none # 使うのは commit と tree だけ
       # build.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
       - name: Cache Go modules & build cache
         uses: actions/cache@v6
@@ -63,6 +64,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # タグ情報を取得するために全履歴を取得
+          filter: blob:none # 使うのは commit と tree だけ
       # build_steam.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
       - name: Cache Go modules & build cache (build_steam.sh の docker マウント用)
         uses: actions/cache@v6
@@ -123,6 +125,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # origin/main との diff に履歴が要る
+          filter: blob:none # 使うのは commit と tree だけ
       - uses: ./.github/actions/setup-go-with-x
       - name: race changed tests
         run: make grill-branch
