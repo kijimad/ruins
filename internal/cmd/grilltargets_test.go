@@ -2,12 +2,14 @@ package cmd
 
 import (
 	"bytes"
+	"context"
 	"go/scanner"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/urfave/cli/v3"
 )
 
 func TestGrillTargets(t *testing.T) {
@@ -209,6 +211,22 @@ func TestGrillTargets_パースできないファイルはエラーを返す(t *
 	_, err := grillTargets([]grillFile{{path: "internal/p/a_test.go", head: []byte("package p\n\nfunc {")}})
 	var syntaxErr scanner.ErrorList
 	require.ErrorAs(t, err, &syntaxErr)
+}
+
+// grillTargetsApp は既定の回数を持つ grilltargets のコマンドを返す。cli.Command は Run で状態を持つので、テストごとに作る
+func grillTargetsApp(out *bytes.Buffer) *cli.Command {
+	return &cli.Command{
+		Name:   "grilltargets",
+		Writer: out,
+		// git の失敗の *exec.ExitError は ExitCode を持つので、既定の処理だと cli がテストのプロセスを終了させる
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
+		// 本体の CmdGrillTargets と同じ既定の回数を写す。GRILL_COUNT などの環境変数で既定が変わらないよう Sources は付けない
+		Flags: []cli.Flag{
+			&cli.IntFlag{Name: grillCountFlag, Value: 3},
+			&cli.IntFlag{Name: grillNamedCountFlag, Value: 30},
+		},
+		Action: runGrillTargets,
+	}
 }
 
 func TestRunGrillTargets_使い方のエラーを返す(t *testing.T) {

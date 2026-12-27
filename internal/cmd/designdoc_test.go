@@ -179,13 +179,14 @@ func TestDesignDocList_進捗は見送りを除いた完了数と総数で表し
 	var buf bytes.Buffer
 	require.NoError(t, designDocList(&buf, dir, designDocFilter{}))
 
+	// 一時ディレクトリが空白を含んでも列が割れないよう、置き換えてから空白で区切る
 	var rows [][]string
-	for line := range strings.Lines(buf.String()) {
+	for line := range strings.Lines(strings.ReplaceAll(buf.String(), dir, "DIR")) {
 		rows = append(rows, strings.Fields(line))
 	}
 	assert.Equal(t, [][]string{
 		{"PATH", "STATUS", "AUTO", "PROGRESS", "TAGS"},
-		{filepath.Join(dir, "a.md"), "in-progress", "mechanical", "2/3", "ci,ui"},
-		{filepath.Join(dir, "b.md"), "draft", "needs-decision", "-"},
+		{filepath.Join("DIR", "a.md"), "in-progress", "mechanical", "2/3", "ci,ui"},
+		{filepath.Join("DIR", "b.md"), "draft", "needs-decision", "-"},
 	}, rows)
 }
