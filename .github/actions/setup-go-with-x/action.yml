@@ -1,5 +1,12 @@
 name: 'Setup Go for Ebiten'
 description: 'Ebiten のビルドとテストに使う Go と画面まわりを整える'
+inputs:
+  cache-name:
+    description: 'Go のキャッシュの鍵の名前。ビルドの中身が同じジョブは同じ名前にする'
+    required: true
+  cache-save:
+    description: 'main で保存するか。同じ名前を保存するジョブは1つにする'
+    default: 'true'
 runs:
   using: "composite"
   steps:
@@ -22,3 +29,27 @@ runs:
         # go.mod に自動追従する
         # デフォルトでは go.mod を読まない
         go-version-file: 'go.mod'
+        # 既定のキャッシュは当たると保存し直さず、Go が5日使っていない項目を消して空になる
+        cache: false
+    - name: date for go cache key
+      id: date
+      shell: bash
+      run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+    - name: go cache
+      if: github.ref == 'refs/heads/main' && inputs.cache-save == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/go/pkg/mod
+          ~/.cache/go-build
+        key: go-${{ inputs.cache-name }}-${{ runner.os }}-${{ steps.date.outputs.date }}
+        restore-keys: go-${{ inputs.cache-name }}-${{ runner.os }}-
+    - name: go cache restore
+      if: github.ref != 'refs/heads/main' || inputs.cache-save != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/go/pkg/mod
+          ~/.cache/go-build
+        key: go-${{ inputs.cache-name }}-${{ runner.os }}-${{ steps.date.outputs.date }}
+        restore-keys: go-${{ inputs.cache-name }}-${{ runner.os }}-

@@ -15,6 +15,8 @@ concurrency:
 # Mesa は apt で入れるので同じイメージでも上がりうる。版を上げるときは golden を撮り直す
 jobs:
   build:
+    # main では image が同じ target をビルドする
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -31,7 +33,6 @@ jobs:
           target: release
           push: false
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   crosscompile:
     permissions:
@@ -42,16 +43,28 @@ jobs:
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
+      - name: date for go cache key
+        id: date
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       # build.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: Cache Go modules & build cache
+      - name: go cache
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: ${{ runner.os }}-crosscompile-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-crosscompile-
+          key: go-crosscompile-${{ runner.os }}-${{ steps.date.outputs.date }}
+          restore-keys: go-crosscompile-${{ runner.os }}-
+      - name: go cache restore
+        if: github.ref != 'refs/heads/main'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-crosscompile-${{ runner.os }}-${{ steps.date.outputs.date }}
+          restore-keys: go-crosscompile-${{ runner.os }}-
       - name: build
         run: make build
 
@@ -65,16 +78,18 @@ jobs:
         with:
           fetch-depth: 0   # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
+      - name: date for go cache key
+        id: date
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       # build_steam.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: Cache Go modules & build cache (build_steam.sh の docker マウント用)
+      - name: go cache
         uses: actions/cache@v6
         with:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: ${{ runner.os }}-build-steam-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-build-steam-
+          key: go-build-steam-${{ runner.os }}-${{ steps.date.outputs.date }}
+          restore-keys: go-build-steam-${{ runner.os }}-
       - name: build-steam
         run: make build-steam
 
@@ -91,6 +106,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: test
       - name: test
         # カバレッジは make test が coverage.out に出力し octocov が読む。
         # テストの別実行を挟まないことで xvfb セッションを1本に保つ
@@ -106,6 +123,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: race
       - name: race all tests
         run: make test RACE=-race
         env:
@@ -127,6 +146,8 @@ jobs:
           fetch-depth: 0 # origin/main との diff に履歴が要る
           filter: blob:none # 使うのは commit と tree だけ
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: race
       - name: race changed tests
         run: make grill-branch
         env:
@@ -151,6 +172,8 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref }}
           path: _base
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: test
       - name: run benchmarks (PR and base)
         # 6サンプルで benchstat が信頼区間を出す。各100ms に絞ると全ベンチ×6でも OOM せず数分に収まる。
         env:
@@ -231,6 +254,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: lint
       - name: lint
         run: make toolsinstall lint
 
@@ -241,6 +266,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
+        with:
+          cache-name: generate
       - name: generate
         run: make generate
       - name: check diff
@@ -249,6 +276,7 @@ jobs:
           test -z "$(git status -s)"
 
   image:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -274,7 +302,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build image for release
-        if: github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v7
         with:
           context: .
