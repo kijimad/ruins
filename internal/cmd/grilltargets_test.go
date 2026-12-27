@@ -213,6 +213,18 @@ func TestGrillTargets_パースできないファイルはエラーを返す(t *
 	require.ErrorAs(t, err, &syntaxErr)
 }
 
+func TestGrillTargets_baseの版だけパースできなければエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	_, err := grillTargets([]grillFile{{
+		path: "internal/p/a_test.go",
+		base: []byte("package p\n\nfunc {"),
+		head: []byte("package p\n"),
+	}})
+	var syntaxErr scanner.ErrorList
+	require.ErrorAs(t, err, &syntaxErr)
+}
+
 // grillTargetsApp は既定の回数を持つ grilltargets のコマンドを返す。cli.Command は Run で状態を持つので、テストごとに作る
 func grillTargetsApp(out *bytes.Buffer) *cli.Command {
 	return &cli.Command{
@@ -283,16 +295,4 @@ func TestGrillPlan(t *testing.T) {
 			assert.Equal(t, tt.want, grillPlan(tt.targets, 2, 4, 8))
 		})
 	}
-}
-
-func TestGrillTargets_baseの版だけパースできなければエラーを返す(t *testing.T) {
-	t.Parallel()
-
-	_, err := grillTargets([]grillFile{{
-		path: "internal/p/a_test.go",
-		base: []byte("package p\n\nfunc {"),
-		head: []byte("package p\n"),
-	}})
-	var syntaxErr scanner.ErrorList
-	require.ErrorAs(t, err, &syntaxErr)
 }
