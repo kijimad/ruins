@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [コード監査: 継続行動の初回ターン・名前のマークアップ・持ち物のステージ所属・廊下の回り込み・選択画面のページ送り 2026-12-28](docs/design/261228001815.md) | 0/8 | ecs, worldgen, ui, item |
+| draft | [コード監査: 継続行動の初回ターン・名前のマークアップ・持ち物のステージ所属・廊下の回り込み・選択画面のページ送り 2026-12-28](docs/design/261228001815.md) | 0/9 | ecs, worldgen, ui, item |
 
 
 ## References
