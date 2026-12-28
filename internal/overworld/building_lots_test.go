@@ -87,7 +87,8 @@ func TestBuildSet_門から同じ近さのチャンクは区域のseedで選び�
 				picked[c] = true
 			}
 		}
-		assert.Equal(t, got, sortedChunks(r.buildSet()), "同じ seed なら同じ選び方になる。seed %d", seed)
+		again := districtSite{kind: rowsDistrict(1, 2), w: 5, h: 1, seed: seed}
+		assert.Equal(t, got, sortedChunks(again.buildSet()), "同じ seed で作り直した区域は同じ選び方になる。seed %d", seed)
 	}
 	assert.Len(t, picked, 2, "seed によって門の隣のどちらも選ばれる")
 }
