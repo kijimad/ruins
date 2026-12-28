@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -151,4 +152,41 @@ func TestDesignDocList_フィルタで絞り込む(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDesignDocGen_ディレクトリが無ければエラーを返す(t *testing.T) {
+	t.Parallel()
+	var buf bytes.Buffer
+	err := designDocGen(&buf, filepath.Join(t.TempDir(), "nonexistent"))
+	require.ErrorIs(t, err, os.ErrNotExist)
+	assert.Empty(t, buf.String(), "失敗したら付与先も件数も書かない")
+}
+
+func TestDesignDocList_ディレクトリが無ければエラーを返す(t *testing.T) {
+	t.Parallel()
+	var buf bytes.Buffer
+	err := designDocList(&buf, filepath.Join(t.TempDir(), "nonexistent"), designDocFilter{})
+	require.ErrorIs(t, err, os.ErrNotExist)
+	assert.Empty(t, buf.String(), "失敗したら見出しも書かない")
+}
+
+func TestDesignDocList_進捗は見送りを除いた完了数と総数で表しタグはカンマでつなぐ(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeDoc(t, dir, "a.md", "---\nstatus: in-progress\ntags: [ci, ui]\nauto: mechanical\n---\n\n# A\n\n## 進捗\n\n- [x] 済み\n- [ ] 未完\n- [~] 見送り\n- [x] 済み2\n")
+	writeDoc(t, dir, "b.md", "---\nstatus: draft\ntags: []\nauto: needs-decision\n---\n\n# B\n")
+
+	var buf bytes.Buffer
+	require.NoError(t, designDocList(&buf, dir, designDocFilter{}))
+
+	// 一時ディレクトリが空白を含んでも列が割れないよう、置き換えてから空白で区切る
+	var rows [][]string
+	for line := range strings.Lines(strings.ReplaceAll(buf.String(), dir, "DIR")) {
+		rows = append(rows, strings.Fields(line))
+	}
+	assert.Equal(t, [][]string{
+		{"PATH", "STATUS", "AUTO", "PROGRESS", "TAGS"},
+		{filepath.Join("DIR", "a.md"), "in-progress", "mechanical", "2/3", "ci,ui"},
+		{filepath.Join("DIR", "b.md"), "draft", "needs-decision", "-"},
+	}, rows)
 }

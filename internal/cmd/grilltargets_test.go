@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"bytes"
+	"context"
 	"go/scanner"
 	"strings"
 	"testing"
@@ -211,6 +213,34 @@ func TestGrillTargets_パースできないファイルはエラーを返す(t *
 	require.ErrorAs(t, err, &syntaxErr)
 }
 
+func TestGrillTargets_baseの版だけパースできなければエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	_, err := grillTargets([]grillFile{{
+		path: "internal/p/a_test.go",
+		base: []byte("package p\n\nfunc {"),
+		head: []byte("package p\n"),
+	}})
+	var syntaxErr scanner.ErrorList
+	require.ErrorAs(t, err, &syntaxErr)
+}
+
+// grillTargetsApp は既定の回数を持つ grilltargets のコマンドを返す。cli.Command は Run で状態を持つので、テストごとに作る
+func grillTargetsApp(out *bytes.Buffer) *cli.Command {
+	return &cli.Command{
+		Name:   "grilltargets",
+		Writer: out,
+		// git の失敗の *exec.ExitError は ExitCode を持つので、既定の処理だと cli がテストのプロセスを終了させる
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
+		// 本体の CmdGrillTargets と同じ既定の回数を写す。GRILL_COUNT などの環境変数で既定が変わらないよう Sources は付けない
+		Flags: []cli.Flag{
+			&cli.IntFlag{Name: grillCountFlag, Value: 3},
+			&cli.IntFlag{Name: grillNamedCountFlag, Value: 30},
+		},
+		Action: runGrillTargets,
+	}
+}
+
 func TestRunGrillTargets_使い方のエラーを返す(t *testing.T) {
 	t.Parallel()
 
@@ -225,16 +255,7 @@ func TestRunGrillTargets_使い方のエラーを返す(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			// cli.Command は Run で状態を持つので、並列のサブテストで共有しない
-			app := &cli.Command{
-				Name: "grilltargets",
-				Flags: []cli.Flag{
-					&cli.IntFlag{Name: grillCountFlag, Value: 3},
-					&cli.IntFlag{Name: grillNamedCountFlag, Value: 30},
-				},
-				Action: runGrillTargets,
-			}
-			require.ErrorIs(t, app.Run(t.Context(), tt.args), errGrillTargetsUsage)
+			require.ErrorIs(t, grillTargetsApp(&bytes.Buffer{}).Run(t.Context(), tt.args), errGrillTargetsUsage)
 		})
 	}
 }
