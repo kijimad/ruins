@@ -15,8 +15,6 @@ concurrency:
 # Mesa は apt で入れるので同じイメージでも上がりうる。版を上げるときは golden を撮り直す
 jobs:
   build:
-    # main では image が同じ target をビルドする
-    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -42,8 +40,6 @@ jobs:
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      # build.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - uses: ./.github/actions/setup-go-with-x
       - name: build
         run: make build
 
@@ -57,8 +53,6 @@ jobs:
         with:
           fetch-depth: 0   # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      # build_steam.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - uses: ./.github/actions/setup-go-with-x
       - name: build-steam
         run: make build-steam
 
@@ -81,28 +75,41 @@ jobs:
         run: make test
       - uses: k1LoW/octocov-action@v1
 
-  race:
-    # main では全テストを1回、PR ではブランチで変えたテストを繰り返して -race で実行し、フレーキーテストをマージ前に炙り出す。
-    # 重いテストを30回実行すると6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
+  race-all:
+    # 全テストを -race で1回実行する。PR では race-changed が変えたテストを繰り返すので、main への push だけで実行する
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-go-with-x
+      - name: race all tests
+        run: make test RACE=-race
+        env:
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
+          GOMEMLIMIT: 3GiB
+
+  race-changed:
+    # ブランチで変えたテストを -race で繰り返し、フレーキーテストをマージ前に炙り出す。
+    # main への push では diff が常に空なので、PR のときだけ動かして全履歴 fetch を省く
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    # 重いテストを30回実行すると6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
     timeout-minutes: 180
     permissions:
       contents: read
-    env:
-      # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
-      GOMEMLIMIT: 3GiB
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # PR で origin/main との diff に履歴が要る
+          fetch-depth: 0 # origin/main との diff に履歴が要る
           filter: blob:none # 使うのは commit と tree だけ
       - uses: ./.github/actions/setup-go-with-x
-      - name: race all tests
-        if: github.event_name != 'pull_request'
-        run: make test RACE=-race
       - name: race changed tests
-        if: github.event_name == 'pull_request'
         run: make grill-branch
+        env:
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
+          GOMEMLIMIT: 3GiB
 
   bench-compare:
     # main と PR のベンチを同一 runner で順に走らせて比較する。結果を sticky コメントへ出し、sec/op の

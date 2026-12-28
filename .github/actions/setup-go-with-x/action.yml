@@ -24,11 +24,7 @@ runs:
         go-version-file: 'go.mod'
         # 既定のキャッシュは鍵が外れると PR でも保存し、保存する ref を選べない
         cache: false
-    - name: date for go cache key
-      id: date
-      shell: bash
-      run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
-    # 中身はジョブごとに違うので鍵をジョブで分ける。日付を入れて main が毎日保存し直す
+    # 中身はジョブごとに違うので鍵をジョブで分ける。main は push のたびに保存し直す
     - name: go cache
       if: github.ref == 'refs/heads/main'
       uses: actions/cache@v6
@@ -37,7 +33,7 @@ runs:
           ~/go/pkg/mod
           ~/.cache/go-build
           ~/.cache/golangci-lint
-        key: go-${{ github.job }}-${{ runner.os }}-${{ steps.date.outputs.date }}
+        key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
         restore-keys: go-${{ github.job }}-${{ runner.os }}-
     - name: go cache restore
       if: github.ref != 'refs/heads/main'
@@ -47,5 +43,5 @@ runs:
           ~/go/pkg/mod
           ~/.cache/go-build
           ~/.cache/golangci-lint
-        key: go-${{ github.job }}-${{ runner.os }}-${{ steps.date.outputs.date }}
+        key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
         restore-keys: go-${{ github.job }}-${{ runner.os }}-
