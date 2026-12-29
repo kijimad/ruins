@@ -338,7 +338,7 @@ type litLight struct {
 // collectLitLights は照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
 // 持たれている灯りは位置を持たないので、持ち主ごとに最も明るいものを持ち主の位置に置く。
 // 持ち主が自分の灯りも持てば、それと比べて最も明るいもの1つだけを残し、同じ位置で明るさを足さない。
-// 持たれている灯りは拾ったステージの StageBound を持ったまま退避されうるので、退避で絞らず持ち主が現ステージにいるかで絞る
+// 持たれている灯りは拾ったステージの StageBound を持ったまま退避されうるので、query.InActiveStage で持ち主が現ステージにいるかで絞る
 func collectLitLights(world w.World) []litLight {
 	var lights []litLight
 	positioned := map[ecs.Entity]int{}
@@ -347,20 +347,17 @@ func collectLitLights(world w.World) []litLight {
 	lightQuery := ecs.NewFilter1[gc.LightSource](world.ECS).Query()
 	for lightQuery.Next() {
 		e := lightQuery.Entity()
-		if !query.LightLit(world, e) {
+		if !query.LightLit(world, e) || !query.InActiveStage(world, e) {
 			continue
 		}
 		ls := lightQuery.Get()
 		if world.Components.GridElement.Has(e) {
-			if world.Components.Suspended.Has(e) {
-				continue
-			}
 			positioned[e] = len(lights)
 			lights = append(lights, litLight{pos: *world.Components.GridElement.Get(e), light: *ls})
 			continue
 		}
 		owner, ok := query.Carrier(world, e)
-		if !ok || !world.ECS.Alive(owner) || world.Components.Suspended.Has(owner) {
+		if !ok {
 			continue
 		}
 		best, seen := carried[owner]

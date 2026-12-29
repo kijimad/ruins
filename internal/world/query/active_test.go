@@ -158,6 +158,56 @@ func TestInActiveStage(t *testing.T) {
 			world.Components.Suspended.Add(chest, &gc.Suspended{})
 			return item
 		}, false},
+		{"自分が退避していても装備している者が現ステージにいれば真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, owner)
+			require.NoError(t, err)
+			lifecycle.MoveToEquip(world, item, owner, gc.SlotHand1)
+			world.Components.Suspended.Add(item, &gc.Suspended{})
+			return item
+		}, true},
+		{"装備している者が退避していれば偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, owner)
+			require.NoError(t, err)
+			lifecycle.MoveToEquip(world, item, owner, gc.SlotHand1)
+			world.Components.Suspended.Add(owner, &gc.Suspended{})
+			return item
+		}, false},
+		{"持ち物の収納の中身は持ち主が現ステージにいれば真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			box, err := lifecycle.SpawnItemInBackpack(world, "deployable_storage", 1, owner)
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnStorageItem(world, "bread", 1, box)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(item, &gc.Suspended{})
+			world.Components.Suspended.Add(box, &gc.Suspended{})
+			return item
+		}, true},
+		{"持ち物の収納の中身は持ち主が退避していれば偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			box, err := lifecycle.SpawnItemInBackpack(world, "deployable_storage", 1, owner)
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnStorageItem(world, "bread", 1, box)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(owner, &gc.Suspended{})
+			return item
+		}, false},
+		{"持ち主が循環して上限に達すれば偽", func(_ *testing.T, world w.World) ecs.Entity {
+			a := world.ECS.NewEntity()
+			b := world.ECS.NewEntity()
+			world.Components.LocationInStorage.Add(a, &gc.LocationInStorage{Owner: b})
+			world.Components.LocationInStorage.Add(b, &gc.LocationInStorage{Owner: a})
+			return a
+		}, false},
 		{"死んだ持ち主の持ち物は偽", func(t *testing.T, world w.World) ecs.Entity {
 			t.Helper()
 			owner := world.ECS.NewEntity()

@@ -12,6 +12,8 @@ import (
 // 退避中ステージのエンティティを巻き込むと、描画・視界・AI・座標索引が混ざる。
 // この関数群は Suspended の除外を1箇所に集約し、各システムが付け忘れないようにする。
 // 生の ecs.NewFilterN でなくこれを使う。付け忘れは silent な leak になる。
+// ただし持ち物や収納の中身になりうる物は、生のフィルタで引いて InActiveStage で絞る。
+// 拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移るので、自分の Suspended は所属を表さない。
 //
 // 追加の除外は返り値へ Without を重ねればよい。ark の Without は除外を累積するので、
 // Suspended に上乗せされる。例: ActiveFilter2[A, B](world).Without(ecs.C[gc.Dead]())。

@@ -287,11 +287,16 @@ func TestEnergyUseSystem_拾った灯りは拾ったステージを離れても�
 		world.Components.Switch.Get(e).On = true
 		require.True(t, world.Components.EnergyStore.Has(e))
 	}
+	require.True(t, world.Components.EnergyConsumer.Has(carried))
+	perMinute := world.Components.EnergyConsumer.Get(carried).PerMinute
+	before := world.Components.EnergyStore.Get(carried).Amount
+	require.Greater(t, before, perMinute, "1分で尽きない量から減らす")
+	require.Equal(t, before, world.Components.EnergyStore.Get(left).Amount, "2つが同じ量から始まる状態で比べる")
 	query.GetGameTime(world).TotalTurns = consts.Minute
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, []gc.EnergyAmount{1499, 1500}, []gc.EnergyAmount{
+	assert.Equal(t, []gc.EnergyAmount{before - perMinute, before}, []gc.EnergyAmount{
 		world.Components.EnergyStore.Get(carried).Amount,
 		world.Components.EnergyStore.Get(left).Amount,
-	}, "持っている灯りは減り、前のステージの床に残した灯りは減らない")
+	}, "持っている灯りは1分の分だけ減り、前のステージの床に残した灯りは減らない")
 }
