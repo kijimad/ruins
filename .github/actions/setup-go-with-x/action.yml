@@ -24,7 +24,8 @@ runs:
         go-version-file: 'go.mod'
         # 既定のキャッシュは鍵が外れると PR でも保存し、保存する ref を選べない
         cache: false
-    # 中身はジョブごとに違うので鍵をジョブで分ける。main は push のたびに保存し直す
+    # 中身はジョブごとに違うので鍵をジョブで分ける。main は push のたびに保存し直す。
+    # PR だけのジョブは main に鍵が無いので、ほかのジョブの最新を読む
     - name: go cache
       if: github.ref == 'refs/heads/main'
       uses: actions/cache@v6
@@ -34,7 +35,9 @@ runs:
           ~/.cache/go-build
           ~/.cache/golangci-lint
         key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
-        restore-keys: go-${{ github.job }}-${{ runner.os }}-
+        restore-keys: |
+          go-${{ github.job }}-${{ runner.os }}-
+          go-
     - name: go cache restore
       if: github.ref != 'refs/heads/main'
       uses: actions/cache/restore@v6
@@ -44,4 +47,6 @@ runs:
           ~/.cache/go-build
           ~/.cache/golangci-lint
         key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
-        restore-keys: go-${{ github.job }}-${{ runner.os }}-
+        restore-keys: |
+          go-${{ github.job }}-${{ runner.os }}-
+          go-
