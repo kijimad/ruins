@@ -125,6 +125,46 @@ func TestLineCorridorPlanner_Width(t *testing.T) {
 	}
 }
 
+func TestLineCorridorPlanner_EdgeRoomsDoNotWrap(t *testing.T) {
+	t.Parallel()
+
+	const width, height = 20, 20
+	tiles := make([]rawschema.Tile, width*height)
+	for i := range tiles {
+		tiles[i] = rawschema.Tile{Id: "wall", Name: "wall"}
+	}
+	// 中心が左端の列に来る部屋を縦に2つ置く。幅3の廊下の X=-1 の側は地図の外になる
+	rooms := []gc.Rect{
+		{Min: plane.Coord[consts.Tile]{X: 0, Y: 2}, Max: plane.Coord[consts.Tile]{X: 0, Y: 5}},
+		{Min: plane.Coord[consts.Tile]{X: 0, Y: 12}, Max: plane.Coord[consts.Tile]{X: 0, Y: 15}},
+	}
+	mp := &MetaPlan{
+		Level:     gc.Level{TileWidth: width, TileHeight: height},
+		Tiles:     tiles,
+		Rooms:     rooms,
+		RNG:       rand.New(rand.NewPCG(42, 43)),
+		RawMaster: CreateTestRawMaster(),
+	}
+
+	LineCorridorPlanner{FloorTile: consts.TileNameFloor, WallTile: "wall", Width: 3}.BuildCorridors(mp)
+
+	floorColumns := map[consts.Tile]bool{}
+	for i, tile := range mp.Tiles {
+		if tile.Passable != nil {
+			floorColumns[mp.Level.IndexToCoord(gc.TileIdx(i)).X] = true
+		}
+	}
+	assert.Equal(t, map[consts.Tile]bool{0: true, 1: true}, floorColumns, "廊下は左端の2列だけを掘り、右端の列へ回り込まない")
+
+	var corridorColumns []consts.Tile
+	for _, corridor := range mp.Corridors {
+		for _, idx := range corridor {
+			corridorColumns = append(corridorColumns, mp.Level.IndexToCoord(idx).X)
+		}
+	}
+	assert.Subset(t, []consts.Tile{0, 1}, corridorColumns, "Corridors には地図の中のマスだけが入る")
+}
+
 func TestIsAdjacentToRoom(t *testing.T) {
 	t.Parallel()
 

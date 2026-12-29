@@ -27,9 +27,9 @@ func (b RoomDraw) build(planData *MetaPlan) {
 func (b RoomDraw) rectangle(planData *MetaPlan, room gc.Rect) {
 	for x := room.Min.X; x <= room.Max.X; x++ {
 		for y := room.Min.Y; y <= room.Max.Y; y++ {
-			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
-			if isValidTileIdx(planData, idx) {
-				planData.Tiles[idx] = planData.GetTile(b.FloorTile)
+			p := plane.Coord[consts.Tile]{X: x, Y: y}
+			if planData.Level.Contains(p) {
+				planData.Tiles[planData.Level.CoordToIndex(p)] = planData.GetTile(b.FloorTile)
 			}
 		}
 	}
