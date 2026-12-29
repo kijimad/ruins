@@ -7,8 +7,7 @@ import (
 )
 
 // AbilitiesOf は entity の能力値に、装備している物の補正を足して導く。Abilities を持たなければ ok は偽。
-// 退避中のステージに束縛された装備も数える。拾った物は拾ったステージの StageBound を持ったままなので、
-// 現ステージだけを数えると別のステージへ移ったとたんに補正が消える。持ち主で絞るので、ほかの体の装備は混ざらない
+// 持ち主で絞るので、ほかの体の装備は混ざらない
 func AbilitiesOf(world w.World, entity ecs.Entity) (gc.AbilityTotals, bool) {
 	if !world.Components.Abilities.Has(entity) {
 		return gc.AbilityTotals{}, false

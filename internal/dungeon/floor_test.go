@@ -552,3 +552,20 @@ func TestStart_日数から危険度を決めて訪れに書く(t *testing.T) {
 
 	assert.Equal(t, gc.DungeonVisit{Danger: query.DangerLevelAt(world), Planner: "small_room"}, *query.GetDungeonVisit(world))
 }
+
+func TestRebuild_その場で作り直しても拾った物は持ったまま残る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Enter(world, DebugID))
+	picked, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 5, 5, 1)
+	require.NoError(t, err)
+	stage.Bind(world, query.GetDungeon(world).CurrentStage)
+	require.NoError(t, lifecycle.MoveToBackpack(world, picked, player))
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.True(t, query.CarriedBy(world, picked, player))
+}

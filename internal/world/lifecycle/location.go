@@ -17,7 +17,7 @@ import (
 func MoveToBackpack(world w.World, entity ecs.Entity, owner ecs.Entity) error {
 	clearLocation(world, entity)
 	world.Components.LocationInBackpack.Add(entity, &gc.LocationInBackpack{Owner: owner})
-	ensureRemoved(world.Components.GridElement, entity)
+	leaveField(world, entity)
 	return nil
 }
 
@@ -87,7 +87,7 @@ func MoveToEquip(world w.World, entity ecs.Entity, owner ecs.Entity, slot gc.Equ
 		Owner:         owner,
 		EquipmentSlot: slot,
 	})
-	ensureRemoved(world.Components.GridElement, entity)
+	leaveField(world, entity)
 	refitOwner(world, owner)
 }
 
@@ -134,7 +134,7 @@ func SpillStorageItems(world w.World, storage ecs.Entity, x consts.Tile, y const
 func MoveToStorage(world w.World, entity ecs.Entity, storage ecs.Entity) error {
 	clearLocation(world, entity)
 	world.Components.LocationInStorage.Add(entity, &gc.LocationInStorage{Owner: storage})
-	ensureRemoved(world.Components.GridElement, entity)
+	leaveField(world, entity)
 	return nil
 }
 
@@ -168,6 +168,13 @@ func EnsureMarker[T any](world w.World, comp *ecs.Map[T], entity ecs.Entity, dat
 	if !comp.Has(entity) {
 		comp.Add(entity, data)
 	}
+}
+
+// leaveField は持ち主か収納へ移る entity から、地面の座標とステージの所属を外す。
+// 持つ物の所属は持ち主の根から導き、退避は stage が根からたどって付け外しする
+func leaveField(world w.World, entity ecs.Entity) {
+	ensureRemoved(world.Components.GridElement, entity)
+	ensureRemoved(world.Components.StageBound, entity)
 }
 
 // ensureRemoved はコンポーネントを保持している場合のみ取り除く。
@@ -204,7 +211,7 @@ func clearLocation(world w.World, entity ecs.Entity) {
 func MoveToInstalled(world w.World, entity ecs.Entity, cube ecs.Entity, slot int) {
 	clearLocation(world, entity)
 	world.Components.LocationInstalled.Add(entity, &gc.LocationInstalled{Owner: cube, Slot: slot})
-	ensureRemoved(world.Components.GridElement, entity)
+	leaveField(world, entity)
 	refitOwner(world, cube)
 }
 
@@ -287,55 +294,13 @@ func clampEnergyStore(world w.World, owner ecs.Entity) {
 	}
 }
 
-// Destroy は entities と、それらが持つ物を world から消す。持つ物は収納の中身・装着したモジュール・バックパックの中身・
-// 装備で、持つ物がさらに持つ物もたどって消す。持つ物は GridElement を持たず、座標やステージで集める走査に載らないので、
+// Destroy は entities と、それらが持つ物を world から消す。持つ物の集め方は query.WithBelongings に従う。
 // 持ち主だけを消すと死んだ持ち主を指す孤児として world に残り、セーブに溜まる。足元へ出したい物は、呼ぶ前に移しておく。
 // 生きていない実体は飛ばす
 func Destroy(world w.World, entities []ecs.Entity) {
-	if len(entities) == 0 {
-		return
-	}
-	doomed := make(map[ecs.Entity]bool, len(entities))
-	order := make([]ecs.Entity, 0, len(entities))
-	for _, e := range entities {
-		if !doomed[e] {
-			doomed[e] = true
-			order = append(order, e)
-		}
-	}
-	for grew := true; grew; {
-		grew = false
-		for _, e := range ownedBy(world, doomed) {
-			if !doomed[e] {
-				doomed[e] = true
-				order = append(order, e)
-				grew = true
-			}
-		}
-	}
-	for _, e := range order {
+	for _, e := range query.WithBelongings(world, entities) {
 		if world.ECS.Alive(e) {
 			world.ECS.RemoveEntity(e)
 		}
 	}
-}
-
-// ownedBy は owners のどれかを持ち主とする物を返す
-func ownedBy(world w.World, owners map[ecs.Entity]bool) []ecs.Entity {
-	var out []ecs.Entity
-	out = appendOwned(world, owners, out, func(l *gc.LocationInStorage) ecs.Entity { return l.Owner })
-	out = appendOwned(world, owners, out, func(l *gc.LocationInstalled) ecs.Entity { return l.Owner })
-	out = appendOwned(world, owners, out, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner })
-	out = appendOwned(world, owners, out, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner })
-	return out
-}
-
-func appendOwned[L any](world w.World, owners map[ecs.Entity]bool, out []ecs.Entity, owner func(*L) ecs.Entity) []ecs.Entity {
-	q := ecs.NewFilter1[L](world.ECS).Query()
-	for q.Next() {
-		if owners[owner(q.Get())] {
-			out = append(out, q.Entity())
-		}
-	}
-	return out
 }

@@ -229,3 +229,41 @@ func TestSwapTo_探索履歴をリセットする(t *testing.T) {
 	}))
 	assert.Empty(t, query.GetCurrentStageField(world).ExploredTiles, "swap で現ステージの探索履歴は空になる")
 }
+
+func TestSuspendResume_持つ物は根と一緒に退避し再稼働する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	npc := addStageEntity(t, world, stageA)
+	carried := world.ECS.NewEntity()
+	world.Components.LocationInBackpack.Add(carried, &gc.LocationInBackpack{Owner: npc})
+	worn := world.ECS.NewEntity()
+	world.Components.LocationEquipped.Add(worn, &gc.LocationEquipped{Owner: npc, EquipmentSlot: gc.SlotHand1})
+	chest := addStageEntity(t, world, stageA)
+	bag := world.ECS.NewEntity()
+	world.Components.LocationInStorage.Add(bag, &gc.LocationInStorage{Owner: chest})
+	inBag := world.ECS.NewEntity()
+	world.Components.LocationInStorage.Add(inBag, &gc.LocationInStorage{Owner: bag})
+	cube := addStageEntity(t, world, stageB)
+	module := world.ECS.NewEntity()
+	world.Components.LocationInstalled.Add(module, &gc.LocationInstalled{Owner: cube})
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	playerCarried := world.ECS.NewEntity()
+	world.Components.LocationInBackpack.Add(playerCarried, &gc.LocationInBackpack{Owner: player})
+
+	suspended := func() []ecs.Entity {
+		var out []ecs.Entity
+		q := ecs.NewFilter1[gc.Suspended](world.ECS).Query()
+		for q.Next() {
+			out = append(out, q.Entity())
+		}
+		return out
+	}
+
+	suspend(world, stageA)
+	assert.ElementsMatch(t, []ecs.Entity{npc, carried, worn, chest, bag, inBag}, suspended(),
+		"根と、根が持つ物と、持つ物がさらに持つ物を退避する。別のステージとプレイヤーの持ち物は残す")
+
+	resume(world, stageA)
+	assert.Empty(t, suspended())
+}

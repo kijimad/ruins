@@ -465,3 +465,30 @@ func TestRemoveItem(t *testing.T) {
 		})
 	}
 }
+
+func TestMoveTo_持ち主か収納へ移すと地面の座標とステージの所属を外す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		move func(world w.World, item, holder ecs.Entity)
+	}{
+		{"バックパック", func(world w.World, item, holder ecs.Entity) { require.NoError(t, MoveToBackpack(world, item, holder)) }},
+		{"装備", func(world w.World, item, holder ecs.Entity) { MoveToEquip(world, item, holder, gc.SlotHand1) }},
+		{"収納", func(world w.World, item, holder ecs.Entity) { require.NoError(t, MoveToStorage(world, item, holder)) }},
+		{"装着", func(world w.World, item, holder ecs.Entity) { MoveToInstalled(world, item, holder, 0) }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			holder := world.ECS.NewEntity()
+			item, err := SpawnFieldItem(world, "wooden_sword", 3, 3, 1)
+			require.NoError(t, err)
+			world.Components.StageBound.Add(item, &gc.StageBound{Key: gc.NewDungeonStage("テスト遺跡", 1)})
+
+			tt.move(world, item, holder)
+
+			assert.Equal(t, []bool{false, false}, []bool{world.Components.GridElement.Has(item), world.Components.StageBound.Has(item)})
+		})
+	}
+}

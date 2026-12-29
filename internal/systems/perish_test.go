@@ -6,9 +6,12 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -87,6 +90,48 @@ func TestPerishSystem_退避中のステージの食料は書き換えない(t *
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
 	world.Components.Suspended.Add(bread, &gc.Suspended{})
+	query.GetGameTime(world).TotalTurns += perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
+}
+
+func TestPerishSystem_拾った食料はステージを移っても置き場所の気温で速さを決め直す(t *testing.T) {
+	t.Parallel()
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(first))
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Perishable.Get(bread).Rate = 0.5
+	stage.Bind(world, first)
+	require.NoError(t, lifecycle.MoveToBackpack(world, bread, player))
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	temp, err := query.AmbientTemperatureAt(world, 5, 5)
+	require.NoError(t, err)
+	now := query.GetGameTime(world).TotalTurns + perishUpdateInterval
+	query.GetGameTime(world).TotalTurns = now
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	p := world.Components.Perishable.Get(bread)
+	assert.Equal(t, now, p.RotUpdatedTurn)
+	assert.InDelta(t, query.PerishRateAt(temp), p.Rate, 1e-9)
+}
+
+func TestPerishSystem_退避したステージの収納の中の食料は書き換えない(t *testing.T) {
+	t.Parallel()
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(first))
+	chest, err := lifecycle.SpawnProp(world, "wood_chest", 5, 5)
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, chest)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
 	query.GetGameTime(world).TotalTurns += perishUpdateInterval
 	before := *world.Components.Perishable.Get(bread)
 
