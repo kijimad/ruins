@@ -316,10 +316,11 @@ func ProcessContinuousActivities(world w.World) error {
 			continue
 		}
 
+		// ステップの中でアクター自身が消えうるので、生存を確かめた直後のここで払う
+		query.ConsumeActionPoints(world, entity, consts.StandardActionCost)
 		if err := stepActivity(entity, world); err != nil {
 			return err
 		}
-		query.ConsumeActionPoints(world, entity, consts.StandardActionCost)
 	}
 	return nil
 }
