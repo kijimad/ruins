@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestLineCorridorPlanner_NarrowAtRoomBoundary(t *testing.T) {
@@ -162,6 +163,7 @@ func TestLineCorridorPlanner_EdgeRoomsDoNotWrap(t *testing.T) {
 			corridorColumns = append(corridorColumns, mp.Level.IndexToCoord(idx).X)
 		}
 	}
+	require.NotEmpty(t, corridorColumns)
 	assert.Subset(t, []consts.Tile{0, 1}, corridorColumns, "Corridors には地図の中のマスだけが入る")
 }
 

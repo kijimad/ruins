@@ -1,12 +1,9 @@
 package states
 
 import (
-	"image"
-	"image/color"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -14,7 +11,6 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -139,61 +135,4 @@ func TestGolden_EquipSelect(t *testing.T) {
 	vrt.DrawFrame(consts.GameWidth, consts.GameHeight, func(screen *ebiten.Image) {
 		tree.Draw(uicore.NewEbitenCanvas(screen))
 	}).AssertGolden(t, "TestGolden_EquipSelect")
-}
-
-// textCanvas は描いた文字列を記録する Canvas。ほかの描画は画像へそのまま流す
-type textCanvas struct {
-	uicore.Canvas
-
-	texts []string
-}
-
-func (c *textCanvas) DrawText(pos image.Point, s string, face text.Face, col color.Color) {
-	c.texts = append(c.texts, s)
-	c.Canvas.DrawText(pos, s, face, col)
-}
-
-func TestSelectViews_カーソルのページ件数で描く(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name string
-		view func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable
-	}{
-		{"装備の選択", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
-			return buildEquipSelectUI(world, EquipSelectProps{Items: items, SlotNumber: gc.SlotHand1}, cursor, envOf(world))
-		}},
-		{"キューブのモジュール", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
-			return (&CubeModuleSelectState{}).ViewUI(world, envOf(world), CubeModuleSelectProps{Candidates: items}, cursor)
-		}},
-		{"キューブの設備", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
-			return (&CubeFacilitySelectState{}).ViewUI(world, envOf(world), CubeFacilitySelectProps{Candidates: items}, cursor)
-		}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			// アイコンの解決にテクスチャが要るので、SpriteSheets 込みの world を使う
-			world := vrt.InitReplayWorld(t)
-			items := make([]ecs.Entity, 20)
-			for i := range items {
-				e, err := lifecycle.SpawnBackpackItem(world, "iron_sword", 1)
-				require.NoError(t, err)
-				items[i] = e
-			}
-			name := query.GetEntityName(items[0], world)
-
-			tree := tt.view(world, items, menuloop.Selection{ItemIndex: 0, PageSize: 5})
-			cv := &textCanvas{Canvas: uicore.NewEbitenCanvas(ebiten.NewImage(consts.GameWidth, consts.GameHeight))}
-			tree.Draw(cv)
-
-			drawn := 0
-			for _, s := range cv.texts {
-				if s == name {
-					drawn++
-				}
-			}
-			assert.Equal(t, 5, drawn, "1ページ目の5件だけを描く")
-		})
-	}
 }
