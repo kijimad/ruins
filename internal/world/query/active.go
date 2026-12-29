@@ -43,3 +43,38 @@ func ActiveFilter3[A, B, C any](world w.World) *ecs.Filter3[A, B, C] {
 func ActiveFilter4[A, B, C, D any](world w.World) *ecs.Filter4[A, B, C, D] {
 	return ecs.NewFilter4[A, B, C, D](world.ECS).Without(suspendedExclude...)
 }
+
+// placeSearchDepth は置き場所をたどる段数の上限。最も深いのは持ち物の収納の中の物で3段。持ち主が循環してもこの段数で止める
+const placeSearchDepth = 4
+
+// InActiveStage は entity が現ステージにあるかを返す。置き場所をたどった先の根が生きていて退避されていなければ真。
+// 持ち物と収納の中身は自分の Suspended で絞れない。拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移り、
+// 収納の中身は StageBound を持たず収納と一緒に退避されないためである
+func InActiveStage(world w.World, entity ecs.Entity) bool {
+	root, ok := placeRoot(world, entity)
+	return ok && !world.Components.Suspended.Has(root)
+}
+
+// placeRoot は item の置き場所をたどった先の根を返す。地面の物と置き場所の無い物なら自分、
+// 持ち物と装備なら持つ者、収納の中身なら収納をたどる。たどった先が死んでいるか、段数の上限に達すれば ok は偽
+func placeRoot(world w.World, item ecs.Entity) (ecs.Entity, bool) {
+	e := item
+	for range placeSearchDepth {
+		if !world.ECS.Alive(e) {
+			return gc.InvalidEntity, false
+		}
+		switch {
+		case world.Components.GridElement.Has(e):
+			return e, true
+		case world.Components.LocationInBackpack.Has(e):
+			e = world.Components.LocationInBackpack.Get(e).Owner
+		case world.Components.LocationEquipped.Has(e):
+			e = world.Components.LocationEquipped.Get(e).Owner
+		case world.Components.LocationInStorage.Has(e):
+			e = world.Components.LocationInStorage.Get(e).Owner
+		default:
+			return e, true
+		}
+	}
+	return gc.InvalidEntity, false
+}

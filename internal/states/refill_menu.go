@@ -221,10 +221,10 @@ func refillTargets(world w.World) []ecs.Entity {
 	}
 	seen := map[query.LocatedStackKey]bool{}
 	var targets []ecs.Entity
-	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
+	q := ecs.NewFilter1[gc.EnergyStore](world.ECS).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
-		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) {
+		if query.IsEnergyContainer(world, e) || !query.InActiveStage(world, e) || !query.InReach(world, player, e) {
 			continue
 		}
 		if key, ok := query.LocatedStackKeyOf(world, e); ok {

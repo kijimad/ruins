@@ -18,8 +18,6 @@ const (
 	perishRefTemp = 20
 	// perishDoublingTemp は気温がこれだけ上がると劣化の速さが倍になる温度。℃
 	perishDoublingTemp = 10
-	// placeSearchDepth は置き場所をたどる段数の上限。最も深いのは持ち物の収納の中の物で3段。持ち主が循環してもこの段数で止める
-	placeSearchDepth = 4
 )
 
 // PerishRateAt は気温 temp での劣化の速さを返す。基準の気温で 1、凍る気温以下で 0 になる
@@ -46,26 +44,11 @@ func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {
 // placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、
 // 収納ならその収納のマスになる
 func placeOf(world w.World, item ecs.Entity) (plane.Coord[consts.Tile], bool) {
-	e := item
-	for range placeSearchDepth {
-		if !world.ECS.Alive(e) {
-			return plane.Coord[consts.Tile]{}, false
-		}
-		if world.Components.GridElement.Has(e) {
-			return world.Components.GridElement.Get(e).Coord, true
-		}
-		switch {
-		case world.Components.LocationInBackpack.Has(e):
-			e = world.Components.LocationInBackpack.Get(e).Owner
-		case world.Components.LocationEquipped.Has(e):
-			e = world.Components.LocationEquipped.Get(e).Owner
-		case world.Components.LocationInStorage.Has(e):
-			e = world.Components.LocationInStorage.Get(e).Owner
-		default:
-			return plane.Coord[consts.Tile]{}, false
-		}
+	root, ok := placeRoot(world, item)
+	if !ok || !world.Components.GridElement.Has(root) {
+		return plane.Coord[consts.Tile]{}, false
 	}
-	return plane.Coord[consts.Tile]{}, false
+	return world.Components.GridElement.Get(root).Coord, true
 }
 
 // EffectiveRot は now 時点の累積劣化量を返す。Perishable の RotAccrued に、RotUpdatedTurn からの

@@ -9,6 +9,7 @@ import (
 )
 
 // PerishSystem は一定のターンごとに、今のステージの食料の劣化をそれまでの速さで書き込み、置き場所の気温から速さを決め直す。
+// 持ち物と収納の中身は、置き場所をたどった先が現ステージにあるかで決め直すかを決める。
 // 退避中のステージの食料は、最後に決めた速さのまま劣化が進む
 type PerishSystem struct{}
 
@@ -32,9 +33,11 @@ func (sys *PerishSystem) Update(world w.World) error {
 		return nil
 	}
 	var entities []ecs.Entity
-	q := query.ActiveFilter1[gc.Perishable](world).Query()
+	q := ecs.NewFilter1[gc.Perishable](world.ECS).Query()
 	for q.Next() {
-		entities = append(entities, q.Entity())
+		if query.InActiveStage(world, q.Entity()) {
+			entities = append(entities, q.Entity())
+		}
 	}
 	for _, entity := range entities {
 		rate, ok := query.PerishRate(world, entity)

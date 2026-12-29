@@ -7,9 +7,12 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestActiveFilter_退避中を除外し追加除外も効く(t *testing.T) {
@@ -106,4 +109,71 @@ func TestActiveFilter4_退避中を除外する(t *testing.T) {
 	}
 	assert.Contains(t, got, active, "現ステージのエンティティは含まれる")
 	assert.NotContains(t, got, suspended, "Suspended は除外される")
+}
+
+func TestInActiveStage(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		set  func(t *testing.T, world w.World) ecs.Entity
+		want bool
+	}{
+		{"現ステージの床の物は真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			item, err := lifecycle.SpawnFieldItem(world, "bread", 3, 3, 1)
+			require.NoError(t, err)
+			return item
+		}, true},
+		{"退避した床の物は偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			item, err := lifecycle.SpawnFieldItem(world, "bread", 3, 3, 1)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(item, &gc.Suspended{})
+			return item
+		}, false},
+		{"自分が退避していても持ち主が現ステージにいれば真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnItemInBackpack(world, "bread", 1, owner)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(item, &gc.Suspended{})
+			return item
+		}, true},
+		{"持ち主が退避していれば偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnItemInBackpack(world, "bread", 1, owner)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(owner, &gc.Suspended{})
+			return item
+		}, false},
+		{"退避した収納の中身は偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			chest, err := lifecycle.SpawnProp(world, "wood_chest", 3, 3)
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnStorageItem(world, "bread", 1, chest)
+			require.NoError(t, err)
+			world.Components.Suspended.Add(chest, &gc.Suspended{})
+			return item
+		}, false},
+		{"死んだ持ち主の持ち物は偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner := world.ECS.NewEntity()
+			item, err := lifecycle.SpawnItemInBackpack(world, "bread", 1, owner)
+			require.NoError(t, err)
+			world.ECS.RemoveEntity(owner)
+			return item
+		}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			entity := tt.set(t, world)
+
+			assert.Equal(t, tt.want, query.InActiveStage(world, entity))
+		})
+	}
 }

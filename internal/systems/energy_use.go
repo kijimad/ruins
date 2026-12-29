@@ -17,7 +17,7 @@ import (
 // EnergyUseSystem は分の切れ目のターンに、働いている EnergyConsumer ごとに引き先から PerMinute を引く。
 // 足りなければ残りを全部引き、引き終えてから引き先が空の物をすべて切る。キューブを分け合う設備は、
 // 先に引き終えた物も一緒に切れる。止まる物がクエリの順で変わらないよう、エンティティの ID の順に引く。
-// 退避中のステージの物は減らない
+// 退避中のステージの物は減らない。持ち物は持ち主が現ステージにいれば減る
 type EnergyUseSystem struct{}
 
 // String はシステム名を返す
@@ -37,9 +37,9 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 		return nil
 	}
 	var on []ecs.Entity
-	q := query.ActiveFilter2[gc.EnergyConsumer, gc.Switch](world).Query()
+	q := ecs.NewFilter2[gc.EnergyConsumer, gc.Switch](world.ECS).Query()
 	for q.Next() {
-		if world.Components.Switch.Get(q.Entity()).On {
+		if world.Components.Switch.Get(q.Entity()).On && query.InActiveStage(world, q.Entity()) {
 			on = append(on, q.Entity())
 		}
 	}

@@ -6,9 +6,12 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -92,5 +95,51 @@ func TestPerishSystem_退避中のステージの食料は書き換えない(t *
 
 	require.NoError(t, (&PerishSystem{}).Update(world))
 
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
+}
+
+func TestPerishSystem_拾った食料は拾ったステージを離れても持ち主の気温で決め直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.NoError(t, lifecycle.MoveToBackpack(world, bread, player))
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	require.True(t, world.Components.Suspended.Has(bread), "持ち物が拾ったステージと一緒に退避された状態で確かめる")
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	temp, err := query.AmbientTemperatureAt(world, 5, 5)
+	require.NoError(t, err)
+	const stale = 9.0
+	require.NotEqual(t, stale, query.PerishRateAt(temp), "決め直したかを速さの違いで見分ける")
+	require.True(t, world.Components.Perishable.Has(bread))
+	world.Components.Perishable.Get(bread).Rate = stale
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+	assert.InDelta(t, query.PerishRateAt(temp), world.Components.Perishable.Get(bread).Rate, 1e-9)
+}
+
+func TestPerishSystem_別のステージの収納の食料は書き換えない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	chest, err := lifecycle.SpawnProp(world, "wood_chest", 3, 3)
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, chest)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	require.False(t, world.Components.Suspended.Has(bread), "収納の中身は自分では退避されない状態で確かめる")
+	require.True(t, world.Components.Perishable.Has(bread))
+	world.Components.Perishable.Get(bread).Rate = 9
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
 	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
 }

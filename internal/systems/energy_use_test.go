@@ -10,6 +10,8 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -263,4 +265,33 @@ func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
 	assert.Equal(t, before, world.Components.EnergyStore.Get(cube).Amount)
 	assert.Empty(t, collectLitLights(world))
+}
+
+func TestEnergyUseSystem_拾った灯りは拾ったステージを離れても持ち主のもとで減る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	require.NoError(t, err)
+	carried, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 3, 3, 1)
+	require.NoError(t, err)
+	left, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 4, 3, 1)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.NoError(t, lifecycle.MoveToBackpack(world, carried, player))
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	require.True(t, world.Components.Suspended.Has(carried), "持ち物が拾ったステージと一緒に退避された状態で確かめる")
+	for _, e := range []ecs.Entity{carried, left} {
+		require.True(t, world.Components.Switch.Has(e))
+		world.Components.Switch.Get(e).On = true
+		require.True(t, world.Components.EnergyStore.Has(e))
+	}
+	query.GetGameTime(world).TotalTurns = consts.Minute
+
+	require.NoError(t, (&EnergyUseSystem{}).Update(world))
+	assert.Equal(t, []gc.EnergyAmount{1499, 1500}, []gc.EnergyAmount{
+		world.Components.EnergyStore.Get(carried).Amount,
+		world.Components.EnergyStore.Get(left).Amount,
+	}, "持っている灯りは減り、前のステージの床に残した灯りは減らない")
 }
