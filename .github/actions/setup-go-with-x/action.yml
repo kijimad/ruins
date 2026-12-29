@@ -22,3 +22,33 @@ runs:
         # go.mod に自動追従する
         # デフォルトでは go.mod を読まない
         go-version-file: 'go.mod'
+        # setup-go のキャッシュは key が一致しなければ PR でも保存し、保存を main に限る設定が無い
+        cache: false
+    # キャッシュは main だけが保存し、PR は読むだけにする。PR が保存したキャッシュはその PR からしか読めず、容量だけを使う
+    # 同じ key のキャッシュは上書きできない。key の末尾を sha にして push ごとに保存し、読むときは restore-keys の前方一致で最新を選ぶ
+    # ビルドの中身はジョブごとに違うので、key に workflow とジョブの名前を入れる。main で動かないジョブは、最後の go- で別のジョブの最新を読む
+    # path が違うキャッシュは別物として扱われ、go- でも読めない。2つの段の path を同じにする
+    - name: go cache
+      if: github.ref == 'refs/heads/main'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/go/pkg/mod
+          ~/.cache/go-build
+          ~/.cache/golangci-lint
+        key: go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
+        restore-keys: |
+          go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-
+          go-
+    - name: go cache restore
+      if: github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/go/pkg/mod
+          ~/.cache/go-build
+          ~/.cache/golangci-lint
+        key: go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
+        restore-keys: |
+          go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-
+          go-

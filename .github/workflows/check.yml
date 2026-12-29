@@ -30,8 +30,6 @@ jobs:
           context: .
           target: release
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   crosscompile:
     permissions:
@@ -42,16 +40,6 @@ jobs:
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      # build.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: Cache Go modules & build cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: ${{ runner.os }}-crosscompile-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-crosscompile-
       - name: build
         run: make build
 
@@ -65,16 +53,6 @@ jobs:
         with:
           fetch-depth: 0   # タグ情報を取得するために全履歴を取得
           filter: blob:none # 使うのは commit と tree だけ
-      # build_steam.sh は host の ~/go/pkg/mod・~/.cache/go-build を Docker にマウントする
-      - name: Cache Go modules & build cache (build_steam.sh の docker マウント用)
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: ${{ runner.os }}-build-steam-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-build-steam-
       - name: build-steam
         run: make build-steam
 
@@ -249,6 +227,7 @@ jobs:
           test -z "$(git status -s)"
 
   image:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -274,7 +253,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build image for release
-        if: github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -282,5 +260,3 @@ jobs:
           target: release
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ steps.git-tag.outputs.git-tag }},ghcr.io/${{ github.repository }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
