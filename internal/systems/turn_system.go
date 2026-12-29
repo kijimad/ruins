@@ -23,7 +23,10 @@ import (
 //
 //	Player: プレイヤーの行動。入力を待つか、継続アクティビティを1ステップ進める
 //	AI:     敵・NPC を一括処理し、視界の再計算を要求する
-//	End:    AP回復・空腹・気温・GameTime を1ターン進める
+//	End:    AP回復・空腹・気温・GameTime を1ターン進め、次のターンの継続ステップを進める
+//
+// 継続アクティビティを持つアクターは、プレイヤーも NPC も、ターンを閉じた直後に次のターンの1ステップを進める。
+// 着手したターンの1ステップは activity.Execute が進めるので、どのアクターも1ターンにちょうど1ステップ進む。
 //
 // 継続アクティビティ中(押し・休息・分解など)は例外で、fastForwardActivity が完了・中断・
 // 上限まで1フレーム内で複数ターンをまとめて回す。各ターンは通常と同じ3フェーズを通すので、
@@ -56,7 +59,7 @@ func (sys *TurnSystem) Update(world w.World) error {
 	switch turnState.Phase {
 	case gc.TurnPhasePlayer:
 		// プレイヤーが継続アクション中なら、実時間を食わないよう複数ターンを一気に進める。
-		// 各ターンは通常と同じ 継続ステップ→AI→終了 を通るので、敵・NPC・時間は同じ速さで進み、
+		// 各ターンは通常と同じ AI→終了→継続ステップ を通るので、敵・NPC・時間は同じ速さで進み、
 		// 敵接近などによる毎ターンの中断判定も保たれる。縮むのは実時間だけ。1周の並びは fastForwardActivity の doc に書く。
 		if playerHasActivity(world) {
 			return sys.fastForwardActivity(world, turnState)
@@ -76,20 +79,23 @@ func (sys *TurnSystem) Update(world w.World) error {
 		if err := runEndPhase(world, turnState); err != nil {
 			return err
 		}
+		if err := runActivityStep(world); err != nil {
+			return err
+		}
 		turnState.Phase = gc.TurnPhasePlayer
 	}
 	return nil
 }
 
 // fastForwardActivity はプレイヤーの継続アクティビティを、完了・中断・上限まで1フレーム内で
-// 複数ターン進める。1ターンは通常フローと同じ 継続ステップ→AI→ターン終了 を通るので、
+// 複数ターン進める。1周は通常フローと同じ AI→ターン終了→継続ステップ を通るので、
 // ゲーム上の結果は1フレーム1ターンで進めた場合と変わらず、縮むのは実時間だけ。
 //
 // ここへ入るときは、そのターンの継続ステップがもう済んでいる。初回は activity.Execute が、
-// 以降はこのループの末尾が進めている。そのため1周は AI→ターン終了 で今のターンを閉じてから、
+// 以降はこのループの末尾か通常のフローのターン終了が進めている。そのため1周は AI→ターン終了 で今のターンを閉じてから、
 // 次のターンの継続ステップを進める。先にステップを進めると、初回のターンに2ステップ入る。
 func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnState) error {
-	// fast-forward は1フレームで複数ターン回すので、turn:AI / turn:End が1つの TurnSystem region に連なる
+	// fast-forward は1フレームで複数ターン回すので、turn:AI / turn:End / turn:Activity が1つの TurnSystem region に連なる
 	for range fastForwardTurnsPerFrame {
 		if err := runAIPhase(world); err != nil {
 			return err
@@ -97,11 +103,13 @@ func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnStat
 		if err := runEndPhase(world, turnState); err != nil {
 			return err
 		}
-		if !playerHasActivity(world) {
-			break // AI か終了の処理で中断されたら、閉じたターンのあとの入力待ちへ戻す
-		}
-		if _, err := processPlayerContinuousActivity(world); err != nil {
+		interrupted := !playerHasActivity(world)
+		// プレイヤーが中断していても、NPC の次のターンのステップは進める
+		if err := runActivityStep(world); err != nil {
 			return err
+		}
+		if interrupted {
+			break // AI か終了の処理で中断されたら、閉じたターンのあとの入力待ちへ戻す
 		}
 		if !playerHasActivity(world) {
 			// 完了・中断したターンは、通常のフローの AI と終了の2フレームで閉じる。継続行動はターンを丸ごと使うので、残りの AP では行動させない
@@ -125,6 +133,14 @@ func runAIPhase(world w.World) error {
 		return err
 	}
 	return nil
+}
+
+// runActivityStep は継続アクティビティを持つ全アクターを1ステップ進める。
+func runActivityStep(world w.World) error {
+	region := trace.StartRegion(context.Background(), "turn:Activity")
+	defer region.End()
+
+	return activity.ProcessContinuousActivities(world)
 }
 
 // runEndPhase はturn end processingをして1ゲームターンを確定させる。
@@ -234,32 +250,4 @@ func processTurnEnd(world w.World) error {
 	progressTurnFatigue(world)
 
 	return world.Schedule.Run(world, w.PassTurnEnd)
-}
-
-// processPlayerContinuousActivity はプレイヤーの継続アクションを1ステップ処理する。
-// 継続アクションがあって進めたなら true を返す
-func processPlayerContinuousActivity(world w.World) (bool, error) {
-	if !playerHasActivity(world) {
-		return false, nil
-	}
-	playerEntity, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return false, err
-	}
-
-	log := logger.New(logger.CategoryTurn)
-	log.Debug("player continuous action processing")
-
-	// 継続アクションの1ターン分を処理
-	if err := activity.ProcessContinuousActivities(world); err != nil {
-		return false, err
-	}
-
-	if !query.HasActivity(world, playerEntity) {
-		log.Debug("player continuous action done")
-	}
-
-	// 継続中でも完了でもターンコストを消費する
-	query.ConsumeActionPoints(world, playerEntity, consts.StandardActionCost)
-	return true, nil
 }

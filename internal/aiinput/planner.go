@@ -33,6 +33,10 @@ func runAPLoop(world w.World, entity ecs.Entity, planner Planner, log *logger.Lo
 			log.Debug("entity is dead, aborting", "entity", entity)
 			break
 		}
+		// 継続行動はターンの頭に activity.ProcessContinuousActivities が進める。ここで新しい行動を立てると中断してしまう
+		if query.HasActivity(world, entity) {
+			break
+		}
 
 		comp := planner.Plan(world, entity)
 		if comp == nil {

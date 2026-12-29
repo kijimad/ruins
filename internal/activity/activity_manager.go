@@ -291,7 +291,8 @@ func CancelActivity(entity ecs.Entity, reason i18n.Msgid, world w.World) {
 		"reason", reason)
 }
 
-// ProcessContinuousActivities は継続中の全アクティビティを1ターン分進める。
+// ProcessContinuousActivities は継続中の全アクティビティを1ターン分進め、進めたアクターごとに1ターン分の AP を消費する。
+// 継続中でも、このステップで完了・中断しても消費する。継続行動はターンを丸ごと使うためである。
 // 即時アクション（Required==0）は Execute がその場で完結させるため、ここに残るのは継続実行アクションのみ。
 // 走査中に他エンティティのアクティビティが削除されても、各要素で生存確認するため安全。
 func ProcessContinuousActivities(world w.World) error {
@@ -318,6 +319,7 @@ func ProcessContinuousActivities(world w.World) error {
 		if err := stepActivity(entity, world); err != nil {
 			return err
 		}
+		query.ConsumeActionPoints(world, entity, consts.StandardActionCost)
 	}
 	return nil
 }
