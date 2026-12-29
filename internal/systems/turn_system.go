@@ -104,7 +104,7 @@ func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnStat
 			return err
 		}
 		if !playerHasActivity(world) {
-			// 完了・中断したターンは、即時アクションと同じく通常のフローで AI と終了を通して閉じる
+			// 完了・中断したターンは、通常のフローの AI と終了の2フレームで閉じる。継続行動はターンを丸ごと使うので、残りの AP では行動させない
 			turnState.Phase = gc.TurnPhaseAI
 			return nil
 		}
