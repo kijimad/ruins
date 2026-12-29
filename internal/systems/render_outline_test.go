@@ -42,7 +42,7 @@ func TestAppendOutline(t *testing.T) {
 	})
 }
 
-func TestOutlined_ターンで動き死んでいない物だけを囲う(t *testing.T) {
+func TestOutlined_ターンで動き死んでいない物と拾える物を囲う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
@@ -56,10 +56,12 @@ func TestOutlined_ターンで動き死んでいない物だけを囲う(t *test
 	require.NoError(t, err)
 	potion, err := lifecycle.SpawnFieldItem(world, "healing_potion", 5, 1, 1)
 	require.NoError(t, err)
+	carried, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 1)
+	require.NoError(t, err)
 
 	got := map[string]bool{}
-	for name, e := range map[string]ecs.Entity{"player": player, "slime": slime, "corpse": corpse, "hearth": hearth, "potion": potion} {
+	for name, e := range map[string]ecs.Entity{"player": player, "slime": slime, "corpse": corpse, "hearth": hearth, "potion": potion, "carried": carried} {
 		got[name] = outlined(world, e)
 	}
-	assert.Equal(t, map[string]bool{"player": true, "slime": true, "corpse": false, "hearth": false, "potion": false}, got)
+	assert.Equal(t, map[string]bool{"player": true, "slime": true, "corpse": false, "hearth": false, "potion": true, "carried": false}, got)
 }
