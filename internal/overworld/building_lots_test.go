@@ -53,6 +53,14 @@ func TestBuildSet(t *testing.T) {
 			want: []plane.Coord[consts.Chunk]{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 2, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}, {X: 2, Y: 1}},
 		},
 		{
+			name: "数を絞った層が2つあれば層ごとに数だけ選ぶ",
+			site: districtSite{kind: &rawschema.District{
+				Pattern: rawschema.DistrictPatternRows,
+				Layers:  []rawschema.DistrictLayer{{Rows: new(1), Lots: new(1)}, {Lots: new(1)}},
+			}, w: 3, h: 3},
+			want: []plane.Coord[consts.Chunk]{{X: 1, Y: 1}, {X: 1, Y: 2}},
+		},
+		{
 			name: "数0の層には1つも建てない",
 			site: districtSite{kind: rowsDistrict(1, 0), w: 3, h: 2},
 			want: []plane.Coord[consts.Chunk]{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 2, Y: 0}},
