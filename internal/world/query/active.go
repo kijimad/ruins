@@ -51,7 +51,8 @@ const placeSearchDepth = 4
 
 // InActiveStage は entity が現ステージにあるかを返す。置き場所をたどった先の根が生きていて退避されていなければ真。
 // 持ち物と収納の中身は自分の Suspended で絞れない。拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移り、
-// 収納の中身は StageBound を持たず収納と一緒に退避されないためである
+// 収納の中身は StageBound を持たず収納と一緒に退避されないためである。
+// 置き場所の無い物も根が自分なので、退避されていなければ真になる。真でも置き場所があるとは限らないので、要る呼び出し側が確かめる
 func InActiveStage(world w.World, entity ecs.Entity) bool {
 	root, ok := placeRoot(world, entity)
 	return ok && !world.Components.Suspended.Has(root)
