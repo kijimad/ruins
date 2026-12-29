@@ -298,6 +298,26 @@ func TestProcessContinuousActivities(t *testing.T) {
 	assert.Equal(t, 1, summary["total"], "Expected 1 total activity after completion")
 }
 
+func TestProcessContinuousActivities_進めたアクターだけ1ターン分のAPを消費する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, "merchant")
+	require.NoError(t, err)
+	require.NoError(t, StartActivity(NewWaitActivity(5), npc, world))
+	require.True(t, world.Components.TurnBased.Has(player))
+	require.True(t, world.Components.TurnBased.Has(npc))
+	playerAP := world.Components.TurnBased.Get(player).AP.Current
+	npcAP := world.Components.TurnBased.Get(npc).AP.Current
+
+	require.NoError(t, ProcessContinuousActivities(world))
+
+	assert.Equal(t, npcAP-consts.StandardActionCost, world.Components.TurnBased.Get(npc).AP.Current, "継続行動を進めたアクターは1ターン分を払う")
+	assert.Equal(t, playerAP, world.Components.TurnBased.Get(player).AP.Current, "継続行動の無いアクターは払わない")
+}
+
 func TestProcessContinuousActivities_アクティビティ処理のエラーを伝播する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
