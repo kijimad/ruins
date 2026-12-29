@@ -62,17 +62,27 @@ func TestSelectViews_カーソルのページ件数で描く(t *testing.T) {
 			}
 			name := query.GetEntityName(items[0], world)
 
-			tree := tt.view(world, items, menuloop.Selection{ItemIndex: 0, PageSize: 5})
-			cv := &textCanvas{Canvas: uicore.NewEbitenCanvas(ebiten.NewImage(consts.GameWidth, consts.GameHeight))}
-			tree.Draw(cv)
-
-			drawn := 0
-			for _, s := range cv.texts {
-				if s == name {
-					drawn++
-				}
+			pages := []struct {
+				itemIndex int
+				wantPage  string
+			}{
+				{0, "1/4"},
+				{7, "2/4"},
 			}
-			assert.Equal(t, 5, drawn, "1ページ目の5件だけを描く")
+			for _, p := range pages {
+				tree := tt.view(world, items, menuloop.Selection{ItemIndex: p.itemIndex, PageSize: 5})
+				cv := &textCanvas{Canvas: uicore.NewEbitenCanvas(ebiten.NewImage(consts.GameWidth, consts.GameHeight))}
+				tree.Draw(cv)
+
+				drawn := 0
+				for _, s := range cv.texts {
+					if s == name {
+						drawn++
+					}
+				}
+				assert.Equal(t, 5, drawn, "カーソルのあるページの5件だけを描く")
+				assert.Contains(t, cv.texts, p.wantPage, "カーソルのあるページを示す")
+			}
 		})
 	}
 }

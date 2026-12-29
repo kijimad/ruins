@@ -237,7 +237,7 @@ func processTurnEnd(world w.World) error {
 }
 
 // processPlayerContinuousActivity はプレイヤーの継続アクションを1ステップ処理する。
-// 進行中なら true を返し、呼び出し側がAIフェーズへ遷移させて世界を1ターン進める
+// 継続アクションがあって進めたなら true を返す
 func processPlayerContinuousActivity(world w.World) (bool, error) {
 	if !playerHasActivity(world) {
 		return false, nil
