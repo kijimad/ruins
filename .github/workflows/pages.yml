@@ -39,7 +39,7 @@ jobs:
           go install github.com/jandelgado/gcov2lcov@v1.1.1
           # レポート生成
           make report
-          $(go env GOPATH)/bin/gcov2lcov -infile=coverage.out -outfile=coverage.lcov
+          "$(go env GOPATH)/bin/gcov2lcov" -infile=coverage.out -outfile=coverage.lcov
           genhtml coverage.lcov -o ./wasm/cov
           go tool cover -html=coverage.out -o ./wasm/cov/gocoverage.html
           # カバレッジバッジを生成

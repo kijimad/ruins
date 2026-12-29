@@ -67,8 +67,9 @@ fmt: ## フォーマットする
 
 .PHONY: lint
 lint: ## Linterを実行する
-	# シェルスクリプトの検査はGoのビルドに依らないので最初に回し、速く失敗させる
+	# シェルスクリプトと workflow の検査はアプリのビルドに依らないので最初に実行し、速く失敗させる
 	@./scripts/lint-shell.sh
+	@./scripts/lint-actions.sh
 	# buildが通らない状態でlinter実行するとミスリードなエラーが出るので先に試す
 	@go build -o /dev/null .
 	@golangci-lint run -v ./...
