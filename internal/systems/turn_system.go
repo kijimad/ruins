@@ -57,7 +57,7 @@ func (sys *TurnSystem) Update(world w.World) error {
 	case gc.TurnPhasePlayer:
 		// プレイヤーが継続アクション中なら、実時間を食わないよう複数ターンを一気に進める。
 		// 各ターンは通常と同じ 継続ステップ→AI→終了 を通るので、敵・NPC・時間は同じ速さで進み、
-		// 敵接近などによる毎ターンの中断判定も保たれる。縮むのは実時間だけ。
+		// 敵接近などによる毎ターンの中断判定も保たれる。縮むのは実時間だけ。1周の並びは fastForwardActivity の doc に書く。
 		if playerHasActivity(world) {
 			return sys.fastForwardActivity(world, turnState)
 		}
@@ -98,7 +98,7 @@ func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnStat
 			return err
 		}
 		if !playerHasActivity(world) {
-			break // AI で中断されたら、閉じたターンのあとの入力待ちへ戻す
+			break // AI か終了の処理で中断されたら、閉じたターンのあとの入力待ちへ戻す
 		}
 		if _, err := processPlayerContinuousActivity(world); err != nil {
 			return err
