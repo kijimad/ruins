@@ -12,9 +12,8 @@ import (
 // 退避中ステージのエンティティを巻き込むと、描画・視界・AI・座標索引が混ざる。
 // この関数群は Suspended の除外を1箇所に集約し、各システムが付け忘れないようにする。
 // どちらで引くかは、引く物が GridElement を必ず持つかで決める。必ず持つ物は、生の ecs.NewFilterN でなくこれを使う。
-// 付け忘れは silent な leak になる。持ち物や収納の中身や装着したモジュールのように GridElement を持たないことがある物は、
-// 生のフィルタで引いて InActiveStage で絞る。拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移るので、
-// 自分の Suspended は所属を表さない。
+// 付け忘れは silent な leak になる。GridElement を持たないことがある物は、生のフィルタで引いて InActiveStage で絞る。
+// 理由は InActiveStage の doc に書く。
 //
 // 追加の除外は返り値へ Without を重ねればよい。ark の Without は除外を累積するので、
 // Suspended に上乗せされる。例: ActiveFilter2[A, B](world).Without(ecs.C[gc.Dead]())。
@@ -51,8 +50,8 @@ func ActiveFilter4[A, B, C, D any](world w.World) *ecs.Filter4[A, B, C, D] {
 const placeSearchDepth = 4
 
 // InActiveStage は entity が現ステージにあるかを返す。置き場所をたどった先の根が生きていて退避されていなければ真。
-// 持ち物と収納の中身は自分の Suspended で絞れない。拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移り、
-// 収納の中身は StageBound を持たず収納と一緒に退避されないためである。
+// 持ち物・収納の中身・装着したモジュールは自分の Suspended で絞れない。拾った物は拾ったステージの StageBound を持ったまま
+// 持ち主と一緒に移り、収納の中身とモジュールは StageBound を持たず持ち主と一緒に退避されないためである。
 // 置き場所の無い物も根が自分なので、退避されていなければ真になる。真でも置き場所があるとは限らないので、要る呼び出し側が確かめる
 func InActiveStage(world w.World, entity ecs.Entity) bool {
 	root, ok := placeRoot(world, entity)

@@ -140,6 +140,14 @@ func TestInActiveStage(t *testing.T) {
 			world.Components.Suspended.Add(item, &gc.Suspended{})
 			return item
 		}, true},
+		{"位置を持たない持ち主の持ち物は持ち主が退避していなければ真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			owner := world.ECS.NewEntity()
+			item, err := lifecycle.SpawnItemInBackpack(world, "bread", 1, owner)
+			require.NoError(t, err)
+			require.False(t, world.Components.GridElement.Has(owner), "持ち主が位置を持たない状態で確かめる")
+			return item
+		}, true},
 		{"持ち主が退避していれば偽", func(t *testing.T, world w.World) ecs.Entity {
 			t.Helper()
 			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
