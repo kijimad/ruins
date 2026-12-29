@@ -24,8 +24,10 @@ runs:
         go-version-file: 'go.mod'
         # 既定のキャッシュは鍵が外れると PR でも保存し、保存する ref を選べない
         cache: false
-    # 中身はジョブごとに違うので鍵をジョブで分ける。main は push のたびに保存し直す。
-    # PR だけのジョブは main に鍵が無いので、ほかのジョブの最新を読む
+    # main だけが保存し、PR は読むだけにする。PR が保存した分はその PR からしか読めず、上限だけを使う。
+    # 保存した項目は書き換えられないので、末尾を sha にして push ごとに保存し直し、restore-keys の前方一致で最新を読む。
+    # 中身はジョブのビルドのしかたで違うので、鍵をジョブで分ける。main に鍵の無い PR だけのジョブは go- で最新を読む。
+    # path が違うと別の項目になり、go- でも戻らない。2つの段で path をそろえる。
     - name: go cache
       if: github.ref == 'refs/heads/main'
       uses: actions/cache@v6
