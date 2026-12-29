@@ -11,9 +11,10 @@ import (
 // 共存方式では全ステージのエンティティが同一 world にいる。ステージ跨ぎのシステムが
 // 退避中ステージのエンティティを巻き込むと、描画・視界・AI・座標索引が混ざる。
 // この関数群は Suspended の除外を1箇所に集約し、各システムが付け忘れないようにする。
-// 生の ecs.NewFilterN でなくこれを使う。付け忘れは silent な leak になる。
-// ただし持ち物や収納の中身になりうる物は、生のフィルタで引いて InActiveStage で絞る。
-// 拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移るので、自分の Suspended は所属を表さない。
+// どちらで引くかは、引く物が GridElement を必ず持つかで決める。必ず持つ物は、生の ecs.NewFilterN でなくこれを使う。
+// 付け忘れは silent な leak になる。持ち物や収納の中身や装着したモジュールのように GridElement を持たないことがある物は、
+// 生のフィルタで引いて InActiveStage で絞る。拾った物は拾ったステージの StageBound を持ったまま持ち主と一緒に移るので、
+// 自分の Suspended は所属を表さない。
 //
 // 追加の除外は返り値へ Without を重ねればよい。ark の Without は除外を累積するので、
 // Suspended に上乗せされる。例: ActiveFilter2[A, B](world).Without(ecs.C[gc.Dead]())。
@@ -59,7 +60,7 @@ func InActiveStage(world w.World, entity ecs.Entity) bool {
 }
 
 // placeRoot は item の置き場所をたどった先の根を返す。地面の物と置き場所の無い物なら自分、
-// 持ち物と装備なら持つ者、収納の中身なら収納をたどる。たどった先が死んでいるか、段数の上限に達すれば ok は偽
+// 持ち物と装備なら持つ者、収納の中身なら収納、キューブに装着したモジュールならキューブをたどる。たどった先が死んでいるか、段数の上限に達すれば ok は偽
 func placeRoot(world w.World, item ecs.Entity) (ecs.Entity, bool) {
 	e := item
 	for range placeSearchDepth {
@@ -75,6 +76,8 @@ func placeRoot(world w.World, item ecs.Entity) (ecs.Entity, bool) {
 			e = world.Components.LocationEquipped.Get(e).Owner
 		case world.Components.LocationInStorage.Has(e):
 			e = world.Components.LocationInStorage.Get(e).Owner
+		case world.Components.LocationInstalled.Has(e):
+			e = world.Components.LocationInstalled.Get(e).Owner
 		default:
 			return e, true
 		}

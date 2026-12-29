@@ -201,6 +201,29 @@ func TestInActiveStage(t *testing.T) {
 			world.Components.Suspended.Add(owner, &gc.Suspended{})
 			return item
 		}, false},
+		{"装着したモジュールはキューブが現ステージにあれば真", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+			require.NoError(t, err)
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			module, err := lifecycle.SpawnItemInBackpack(world, "cube_fuel_module", 1, owner)
+			require.NoError(t, err)
+			lifecycle.MoveToInstalled(world, module, cube, 0)
+			return module
+		}, true},
+		{"装着したモジュールはキューブが退避していれば偽", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
+			require.NoError(t, err)
+			owner, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			module, err := lifecycle.SpawnItemInBackpack(world, "cube_fuel_module", 1, owner)
+			require.NoError(t, err)
+			lifecycle.MoveToInstalled(world, module, cube, 0)
+			world.Components.Suspended.Add(cube, &gc.Suspended{})
+			return module
+		}, false},
 		{"持ち主が循環して上限に達すれば偽", func(_ *testing.T, world w.World) ecs.Entity {
 			a := world.ECS.NewEntity()
 			b := world.ECS.NewEntity()
