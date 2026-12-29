@@ -41,8 +41,7 @@ func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {
 	return PerishRateAt(temp), true
 }
 
-// placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、
-// 収納ならその収納のマスになる
+// placeOf は item が置かれたマスを返す。placeRoot でたどった先の根が GridElement を持てば、その座標になる
 func placeOf(world w.World, item ecs.Entity) (plane.Coord[consts.Tile], bool) {
 	root, ok := placeRoot(world, item)
 	if !ok || !world.Components.GridElement.Has(root) {
