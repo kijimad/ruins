@@ -26,7 +26,7 @@ import (
 //	End:    AP回復・空腹・気温・GameTime を1ターン進める
 //
 // 継続アクティビティ中(押し・休息・分解など)は例外で、fastForwardActivity が完了・中断・
-// 上限まで1フレーム内で複数ターンをまとめて回す。各ターンは通常と同じ3ステップを通すので、
+// 上限まで1フレーム内で複数ターンをまとめて回す。各ターンは通常と同じ3フェーズを通すので、
 // 敵・時間の進行も毎ターンの中断判定も保たれ、ゲーム上の結果は1フレーム1ターンと変わらない。
 // 縮むのは実時間で、省かれるのは途中ターンの描画だけ。継続中の入力は DungeonState が
 // HasActivity で塞ぐため、フェーズが Player のままでも操作は受け付けない。
@@ -56,7 +56,7 @@ func (sys *TurnSystem) Update(world w.World) error {
 	switch turnState.Phase {
 	case gc.TurnPhasePlayer:
 		// プレイヤーが継続アクション中なら、実時間を食わないよう複数ターンを一気に進める。
-		// 各ターンは通常と同じ 継続ステップ→AI→終了 を回すので、敵・NPC・時間は同じ速さで進み、
+		// 各ターンは通常と同じ 継続ステップ→AI→終了 を通るので、敵・NPC・時間は同じ速さで進み、
 		// 敵接近などによる毎ターンの中断判定も保たれる。縮むのは実時間だけ。
 		if playerHasActivity(world) {
 			return sys.fastForwardActivity(world, turnState)
@@ -82,26 +82,35 @@ func (sys *TurnSystem) Update(world w.World) error {
 }
 
 // fastForwardActivity はプレイヤーの継続アクティビティを、完了・中断・上限まで1フレーム内で
-// 複数ターン進める。1ターンは通常フローと同じ 継続ステップ→AI→ターン終了 を回すので、
+// 複数ターン進める。1ターンは通常フローと同じ 継続ステップ→AI→ターン終了 を通るので、
 // ゲーム上の結果は1フレーム1ターンで進めた場合と変わらず、縮むのは実時間だけ。
+//
+// ここへ入るときは、そのターンの継続ステップがもう済んでいる。初回は activity.Execute が、
+// 以降はこのループの末尾が進めている。そのため1周は AI→ターン終了 で今のターンを閉じてから、
+// 次のターンの継続ステップを進める。先にステップを進めると、初回のターンに2ステップ入る。
 func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnState) error {
 	// fast-forward は1フレームで複数ターン回すので、turn:AI / turn:End が1つの TurnSystem region に連なる
 	for range fastForwardTurnsPerFrame {
-		if !playerHasActivity(world) {
-			break // 完了・中断したら通常進行へ戻す
-		}
-		if _, err := processPlayerContinuousActivity(world); err != nil {
-			return err
-		}
 		if err := runAIPhase(world); err != nil {
 			return err
 		}
 		if err := runEndPhase(world, turnState); err != nil {
 			return err
 		}
+		if !playerHasActivity(world) {
+			break // AI で中断されたら、閉じたターンのあとの入力待ちへ戻す
+		}
+		if _, err := processPlayerContinuousActivity(world); err != nil {
+			return err
+		}
+		if !playerHasActivity(world) {
+			// 完了・中断したターンは、即時アクションと同じく通常のフローで AI と終了を通して閉じる
+			turnState.Phase = gc.TurnPhaseAI
+			return nil
+		}
 	}
-	// フェーズは Player のまま。継続中なら次フレームで続きを、完了なら通常の入力待ちへ。
-	// 継続中の入力は DungeonState が HasActivity で塞ぐのでフェーズが Player でも受け付けない。
+	// 継続中なら次フレームで続きを進める。継続中の入力は DungeonState が HasActivity で塞ぐので、
+	// フェーズが Player でも受け付けない
 	turnState.Phase = gc.TurnPhasePlayer
 	return nil
 }
