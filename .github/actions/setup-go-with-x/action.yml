@@ -26,7 +26,7 @@ runs:
         cache: false
     # キャッシュは main だけが保存し、PR は読むだけにする。PR が保存したキャッシュはその PR からしか読めず、容量だけを使う
     # 同じ key のキャッシュは上書きできない。key の末尾を sha にして push ごとに保存し、読むときは restore-keys の前方一致で最新を選ぶ
-    # ビルドの中身はジョブごとに違うので、key にジョブ名を入れる。main で動かないジョブは、最後の go- で別のジョブの最新を読む
+    # ビルドの中身はジョブごとに違うので、key に workflow とジョブの名前を入れる。main で動かないジョブは、最後の go- で別のジョブの最新を読む
     # path が違うキャッシュは別物として扱われ、go- でも読めない。2つの段の path を同じにする
     - name: go cache
       if: github.ref == 'refs/heads/main'
@@ -36,9 +36,9 @@ runs:
           ~/go/pkg/mod
           ~/.cache/go-build
           ~/.cache/golangci-lint
-        key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
+        key: go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
         restore-keys: |
-          go-${{ github.job }}-${{ runner.os }}-
+          go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-
           go-
     - name: go cache restore
       if: github.ref != 'refs/heads/main'
@@ -48,7 +48,7 @@ runs:
           ~/go/pkg/mod
           ~/.cache/go-build
           ~/.cache/golangci-lint
-        key: go-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
+        key: go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-${{ github.sha }}
         restore-keys: |
-          go-${{ github.job }}-${{ runner.os }}-
+          go-${{ github.workflow }}-${{ github.job }}-${{ runner.os }}-
           go-
