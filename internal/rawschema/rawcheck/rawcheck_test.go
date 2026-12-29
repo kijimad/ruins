@@ -512,3 +512,40 @@ func TestValidate_乾いた段階のfromは0だけ(t *testing.T) {
 	(*raws.WetnessStages)[0].From = 0
 	require.NoError(t, rawcheck.Validate(raws), "from が 0 なら通る")
 }
+
+func TestError_Error(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		violations []rawcheck.Violation
+		want       string
+	}{
+		{
+			name:       "違反が無ければ空文字を返す",
+			violations: nil,
+			want:       "",
+		},
+		{
+			name:       "1つの違反は位置と内容をコロンでつなぐ",
+			violations: []rawcheck.Violation{{Path: "items.0.id", Message: "invalid value"}},
+			want:       "items.0.id: invalid value",
+		},
+		{
+			name: "複数の違反は並びを保って改行で区切る",
+			violations: []rawcheck.Violation{
+				{Path: "items.1.id", Message: "b"},
+				{Path: "items.0.id", Message: "a"},
+				{Path: "items.1.id", Message: "c"},
+			},
+			want: "items.1.id: b\nitems.0.id: a\nitems.1.id: c",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			e := &rawcheck.Error{Violations: tt.violations}
+			assert.Equal(t, tt.want, e.Error())
+		})
+	}
+}
