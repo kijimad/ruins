@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/input"
@@ -280,6 +281,7 @@ func TestAppendText(t *testing.T) {
 		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchReservedChars, "dog", true},
 		{"予約した文字だけなら変わらない", "dog", "?", 40, searchReservedChars, "dog", false},
 		{"最大の文字数で止める", "abc", "def", 4, "", "abcd", true},
+		{"名前はマークアップの区切りを足さない", "", "a<b>c", 10, gamelog.MarkupReservedChars, "abc", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -130,6 +130,12 @@ type Level struct {
 	TileHeight consts.Tile
 }
 
+// Contains はタイル座標が階層の範囲に入るかを返す。
+// CoordToIndex は範囲外の X を隣の行へ回り込ませるので、index に変える前に座標で確かめる
+func (l *Level) Contains(pos plane.Coord[consts.Tile]) bool {
+	return pos.X >= 0 && pos.X < l.TileWidth && pos.Y >= 0 && pos.Y < l.TileHeight
+}
+
 // CoordToIndex はタイル座標から、タイルスライスのインデックスを求める
 func (l *Level) CoordToIndex(pos plane.Coord[consts.Tile]) TileIdx {
 	return TileIdx(int(pos.Y)*int(l.TileWidth) + int(pos.X))

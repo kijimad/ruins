@@ -183,3 +183,21 @@ ls-tree -z --name-only HEAD -- internal/q/
 		})
 	}
 }
+
+func TestRunGrillTargets_基点がHEADなら変えたテストが無く何も出さない(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	require.NoError(t, grillTargetsApp(&out).Run(t.Context(), []string{"grilltargets", "HEAD"}))
+	assert.Empty(t, out.String())
+}
+
+func TestRunGrillTargets_存在しない基点はgitの失敗を返す(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	err := grillTargetsApp(&out).Run(t.Context(), []string{"grilltargets", "refs/heads/no-such-branch-for-test"})
+	var exitErr *exec.ExitError
+	require.ErrorAs(t, err, &exitErr)
+	assert.Empty(t, out.String())
+}

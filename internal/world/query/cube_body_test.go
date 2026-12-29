@@ -10,6 +10,7 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -231,4 +232,166 @@ func TestIsInstalledFacility(t *testing.T) {
 		query.IsInstalledFacility(world, dropped),
 		query.IsInstalledFacility(world, outside),
 	}, "装着した設備、持ち物、車体のマスに落ちたアイテム、車体の外の置物")
+}
+
+func TestBodySets_キューブごとに車体のマスを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	// 車体は a が X=8..10、b が X=12..14 を占め、X=11 の1マスだけ空く
+	a := spawnTestCube(t, world, at(10, 10))
+	b := spawnTestCube(t, world, at(14, 10))
+	noCoord := world.ECS.NewEntity()
+
+	got := query.BodySets(world, []ecs.Entity{a, b, noCoord})
+
+	assert.Equal(t, map[ecs.Entity]query.TileSet{
+		a:       query.BodySet(world, a),
+		b:       query.BodySet(world, b),
+		noCoord: {},
+	}, got, "1台ずつ求めた車体と同じで、位置の無い実体は空")
+	assert.Len(t, got[a], len(query.DefaultBodyShape()), "各キューブの車体が隣の車体と混ざらない")
+}
+
+func TestBodyShape_キューブの位置からの相対位置を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube := spawnTestCube(t, world, at(10, 10))
+
+	assert.ElementsMatch(t, query.DefaultBodyShape(), query.BodyShape(world, cube))
+}
+
+func TestBodyBounds(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		setup  func(t *testing.T, world w.World) ecs.Entity
+		lo, hi plane.Coord[consts.Tile]
+	}{
+		{"最初の車体を囲む", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			return spawnTestCube(t, world, at(10, 10))
+		}, at(8, 10), at(10, 13)},
+		{"下に置き足した枠まで右下が広がる", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+			require.NoError(t, err)
+			cube := spawnTestCube(t, world, at(10, 10))
+			item, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(10, 14)))
+			return cube
+		}, at(8, 10), at(10, 14)},
+		{"左に置き足した枠まで左上が広がる", func(t *testing.T, world w.World) ecs.Entity {
+			t.Helper()
+			_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+			require.NoError(t, err)
+			cube := spawnTestCube(t, world, at(10, 10))
+			item, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(7, 10)))
+			return cube
+		}, at(7, 10), at(10, 13)},
+		{"車体の無い位置だけの実体はその1マスを返す", func(_ *testing.T, world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.GridElement.Add(e, &gc.GridElement{Coord: at(3, 4)})
+			return e
+		}, at(3, 4), at(3, 4)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			cube := tt.setup(t, world)
+
+			lo, hi := query.BodyBounds(world, cube)
+			assert.Equal(t, tt.lo, lo, "左上")
+			assert.Equal(t, tt.hi, hi, "右下")
+		})
+	}
+}
+
+func TestBodyView_InBody_FacilityAt_車体のマスの設備だけ引く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
+	other := spawnTestCube(t, world, at(20, 10))
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	storage, err := lifecycle.PlaceFacility(world, cube, item, at(8, 13))
+	require.NoError(t, err)
+	controls, ok := query.CubeControlsOf(world, cube)
+	require.True(t, ok)
+	otherControls, ok := query.CubeControlsOf(world, other)
+	require.True(t, ok)
+	require.NotEqual(t, controls, otherControls)
+
+	v := query.NewBodyView(world, cube)
+
+	assert.Equal(t, []bool{true, true, false, false},
+		[]bool{v.InBody(at(8, 13)), v.InBody(at(10, 10)), v.InBody(at(11, 10)), v.InBody(at(20, 10))},
+		"車体の外と他のキューブの車体は車体のマスでない")
+
+	got, ok := v.FacilityAt(at(8, 13))
+	require.True(t, ok)
+	assert.Equal(t, storage, got)
+	got, ok = v.FacilityAt(at(10, 10))
+	require.True(t, ok)
+	assert.Equal(t, controls, got, "操縦盤も設備として引く")
+	_, ok = v.FacilityAt(at(9, 12))
+	assert.False(t, ok, "枠だけのマスは設備を返さない")
+	_, ok = v.FacilityAt(at(20, 10))
+	assert.False(t, ok, "他のキューブの操縦盤は車体の外なので引かない")
+}
+
+func TestCubeBodyOverlapsRect(t *testing.T) {
+	t.Parallel()
+	// キューブの車体は (8,10) から (10,13) までを占める
+	tests := []struct {
+		name                  string
+		ox, oy, width, height consts.Tile
+		want                  bool
+	}{
+		{"車体の左上の1マスに重なる", 8, 10, 1, 1, true},
+		{"車体の右下の1マスに重なる", 10, 13, 1, 1, true},
+		{"車体の右隣は重ならない", 11, 10, 1, 1, false},
+		{"車体の下隣は重ならない", 8, 14, 3, 1, false},
+		{"左から伸びて車体の左端で止まる幅は重ならない", 5, 10, 3, 1, false},
+		{"左から伸びて車体の左端に届く幅は重なる", 5, 10, 4, 1, true},
+		{"車体を包む矩形は重なる", 0, 0, 30, 30, true},
+		{"上から伸びて車体の上端で止まる高さは重ならない", 8, 7, 1, 3, false},
+		{"上から伸びて車体の上端に届く高さは重なる", 8, 7, 1, 4, true},
+		{"幅が0なら重ならない", 8, 10, 0, 1, false},
+		{"高さが0なら重ならない", 8, 10, 1, 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			spawnTestCube(t, world, at(10, 10))
+
+			assert.Equal(t, tt.want, query.CubeBodyOverlapsRect(world, tt.ox, tt.oy, tt.width, tt.height))
+		})
+	}
+}
+
+func TestCubeBodyOverlapsRect_キューブが無ければ重ならない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	assert.False(t, query.CubeBodyOverlapsRect(world, 0, 0, 30, 30))
+}
+
+func TestCubeBodyOverlapsRect_稼働中のキューブすべての車体と比べる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	// 車体は1台目が X=8..10、2台目が X=18..20 を占める
+	spawnTestCube(t, world, at(10, 10))
+	spawnTestCube(t, world, at(20, 10))
+	assert.True(t, query.CubeBodyOverlapsRect(world, 18, 10, 3, 4), "2台目の車体にも重なる")
+
+	require.NoError(t, stage.SwapTo(world, gc.NewDungeonStage("テスト遺跡", 1), func(w.World, gc.StageKey) error { return nil }))
+
+	assert.False(t, query.CubeBodyOverlapsRect(world, 18, 10, 3, 4), "遺跡へ移ると地上のキューブは枠ごと退避して重ならない")
 }

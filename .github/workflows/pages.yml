@@ -4,16 +4,27 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     permissions:
-      contents: write
-    runs-on: ubuntu-latest
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # タグ情報を取得するために全履歴を取得
+          filter: blob:none # 使うのは commit と tree だけ
 
       - name: Set up Go with X11 dependencies
         uses: ./.github/actions/setup-go-with-x
@@ -28,7 +39,7 @@ jobs:
           go install github.com/jandelgado/gcov2lcov@v1.1.1
           # レポート生成
           make report
-          $(go env GOPATH)/bin/gcov2lcov -infile=coverage.out -outfile=coverage.lcov
+          "$(go env GOPATH)/bin/gcov2lcov" -infile=coverage.out -outfile=coverage.lcov
           genhtml coverage.lcov -o ./wasm/cov
           go tool cover -html=coverage.out -o ./wasm/cov/gocoverage.html
           # カバレッジバッジを生成
@@ -47,8 +58,14 @@ jobs:
           ls -al ./wasm
           ls -al ./wasm/cov
 
-      - name: Publish generated content to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4.9.0
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          branch: gh-pages
-          folder: wasm
+          path: wasm
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

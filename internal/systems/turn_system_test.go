@@ -4,9 +4,11 @@ import (
 	"math/rand/v2"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/schedule"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -17,6 +19,18 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+// cancelActivityOnTurnEnd はターン終了の段でプレイヤーの継続行動を中断する
+type cancelActivityOnTurnEnd struct {
+	player ecs.Entity
+}
+
+func (cancelActivityOnTurnEnd) String() string { return "cancelActivityOnTurnEnd" }
+
+func (c cancelActivityOnTurnEnd) Update(world w.World) error {
+	activity.CancelActivity(c.player, "woke up to the raid", world)
+	return nil
+}
 
 func TestTurnSystem_Update(t *testing.T) {
 	t.Parallel()
@@ -54,34 +68,124 @@ func TestTurnSystem_Update(t *testing.T) {
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
-		// 上限を超える待機を設定し、1フレームで焼き切らず持ち越すことを確かめる
-		waitTurns := fastForwardTurnsPerFrame + 2
-		world.Components.Activity.Add(player, &gc.Activity{
-			BehaviorName: gc.BehaviorWait,
-			State:        gc.ActivityStateRunning,
-			Progress:     gc.IntPool{Max: int(waitTurns)},
-		})
-
 		turnState := query.GetTurnState(world)
 		turnState.Phase = gc.TurnPhasePlayer
 		startTurn := turnState.TurnNumber
 
-		sys := &TurnSystem{}
-		err = sys.Update(world)
+		// 上限を超える待機を始め、1フレームで焼き切らず持ち越すことを確かめる
+		waitTurns := fastForwardTurnsPerFrame + 2
+		_, err = activity.Execute(activity.NewWaitActivity(waitTurns), player, world)
 		require.NoError(t, err)
+
+		sys := &TurnSystem{}
+		require.NoError(t, sys.Update(world))
 
 		// 1フレームでは上限ぶんだけ進み、まだ完走しない。経過感を出すため一気に焼かない
 		assert.True(t, query.HasActivity(world, player), "上限を超える待機は1フレームで完走しない")
 		assert.Equal(t, startTurn+fastForwardTurnsPerFrame, turnState.TurnNumber, "1フレームで上限ぶん世界が進む")
 		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "継続中もフェーズは Player のまま次フレームへ")
 
-		err = sys.Update(world)
-		require.NoError(t, err)
+		for range 3 {
+			require.NoError(t, sys.Update(world))
+		}
 
-		// 次フレームで残りを消化して完走する。世界は合計 waitTurns ぶん進む
+		// 続く3フレームで残りを消化して完走し、最後のターンは通常のフローで閉じる。世界は合計 waitTurns ぶん進む
 		assert.False(t, query.HasActivity(world, player), "次フレームで残りを消化して完走する")
 		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "完走後は入力待ちの Player フェーズへ戻る")
 		assert.Equal(t, startTurn+waitTurns, turnState.TurnNumber, "待機ターンぶん世界が進む")
+	})
+
+	t.Run("継続アクションは閉じたターンごとにちょうど1ステップ進む", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
+
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(4), player, world)
+		require.NoError(t, err)
+		require.Equal(t, 1, query.GetActivity(world, player).Progress.Current, "Execute が初回のターンの1ステップを進める")
+
+		sys := &TurnSystem{}
+		phases := make([]gc.TurnPhase, 0, 4)
+		turns := make([]consts.Turn, 0, 4)
+		for range 4 {
+			require.NoError(t, sys.Update(world))
+			phases = append(phases, turnState.Phase)
+			turns = append(turns, turnState.TurnNumber-startTurn)
+		}
+
+		// 1フレーム目で3ターン閉じ4ステップ目で完走する。4ターン目は AI と終了の2フレームで閉じる
+		assert.Equal(t, []gc.TurnPhase{gc.TurnPhaseAI, gc.TurnPhaseEnd, gc.TurnPhasePlayer, gc.TurnPhasePlayer}, phases)
+		assert.Equal(t, []consts.Turn{3, 3, 4, 4}, turns)
+		assert.False(t, query.HasActivity(world, player))
+	})
+
+	t.Run("終了の処理で中断されたら閉じたターンのあとの入力待ちへ戻す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+		updates, err := schedule.New(schedule.Updates[w.World](w.PassTurnEnd, cancelActivityOnTurnEnd{player: player}))
+		require.NoError(t, err)
+		world.Schedule = updates
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(4), player, world)
+		require.NoError(t, err)
+
+		sys := &TurnSystem{}
+		require.NoError(t, sys.Update(world))
+
+		assert.False(t, query.HasActivity(world, player))
+		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "閉じたターンのあとは入力待ちへ戻る")
+		assert.Equal(t, startTurn+1, turnState.TurnNumber, "中断したターンだけ進む")
+	})
+
+	t.Run("ステップの中で中断したターンは通常のフローで閉じる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(4), player, world)
+		require.NoError(t, err)
+
+		// 動かない敵を隣に置く。次のステップで待機が敵の接近で中断する
+		enemy := world.ECS.NewEntity()
+		world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
+		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 6, Y: 5}})
+
+		sys := &TurnSystem{}
+		phases := make([]gc.TurnPhase, 0, 3)
+		turns := make([]consts.Turn, 0, 3)
+		for range 3 {
+			require.NoError(t, sys.Update(world))
+			phases = append(phases, turnState.Phase)
+			turns = append(turns, turnState.TurnNumber-startTurn)
+		}
+
+		// 1ターン目を閉じたあとのステップで中断し、2ターン目は AI と終了の2フレームで閉じる
+		assert.Equal(t, []gc.TurnPhase{gc.TurnPhaseAI, gc.TurnPhaseEnd, gc.TurnPhasePlayer}, phases)
+		assert.Equal(t, []consts.Turn{1, 1, 2}, turns)
+		assert.False(t, query.HasActivity(world, player))
 	})
 
 	t.Run("PlayerTurnでAPが0以上なら遷移しない", func(t *testing.T) {

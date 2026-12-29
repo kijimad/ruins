@@ -633,3 +633,33 @@ func TestConnectNodes_つなげない広い道の行き先があっても狭い�
 		at(2): {{dir: RoadW, road: "narrow"}, {dir: RoadN, road: "narrow"}},
 	}, plan.roads)
 }
+
+func TestRoadWidth(t *testing.T) {
+	t.Parallel()
+
+	raws := rawschema.Raws{Roads: &[]rawschema.Road{{Id: "lane", Width: 2}, {Id: "trunk", Width: 4}}}
+	tests := []struct {
+		name string
+		raws rawschema.Raws
+		id   rawschema.RoadId
+		want int
+	}{
+		{name: "行のある道の種類は幅を返す", raws: raws, id: "trunk", want: 4},
+		{name: "行の無い道の種類は0を返す", raws: raws, id: "missing", want: 0},
+		{name: "道の表を省いた raw は0を返す", raws: rawschema.Raws{}, id: "trunk", want: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, roadWidth(tt.raws, tt.id))
+		})
+	}
+}
+
+func TestRoadAt_道の網を省いたrawではどこも道にならない(t *testing.T) {
+	t.Parallel()
+
+	ports, ok := roadAt(rawschema.Raws{}, 1, plane.Coord[consts.Chunk]{X: 3, Y: -2}, 15, 0, gc.WideAreaParams{})
+	assert.False(t, ok)
+	assert.Nil(t, ports)
+}

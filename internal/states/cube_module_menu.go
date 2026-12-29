@@ -203,7 +203,7 @@ func (st *CubeModuleSelectState) ViewUI(world w.World, env menuloop.Env, props C
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
-		menuframe.ListOpts{EmptyText: query.T(world, "No modules to install")}, res)
+		menuframe.ListOpts{EmptyText: query.T(world, "No modules to install"), ItemsPerPage: cursor.PageSize}, res)
 	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose module"), list, keybind.HelpHint(env.Translate), pager)
 }
 
