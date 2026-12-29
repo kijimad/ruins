@@ -113,7 +113,7 @@ func (st *EquipSelectState) Menu(props EquipSelectProps) menuloop.MenuConfig {
 
 // ViewUI は候補一覧を中央パネルへ組む
 func (st *EquipSelectState) ViewUI(world w.World, env menuloop.Env, props EquipSelectProps, cursor menuloop.Selection) uicore.Drawable {
-	return buildEquipSelectUI(world, props, cursor.ItemIndex, env)
+	return buildEquipSelectUI(world, props, cursor, env)
 }
 
 // selection は現在カーソルが指す選択を返す
@@ -193,7 +193,7 @@ func applyEquipChoice(world w.World, choice equipChoice, slotNumber gc.Equipment
 }
 
 // buildEquipSelectUI はアイコン付きの候補一覧を中央パネルへ組む。装備済みなら先頭に「外す」が並ぶ
-func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int, env menuloop.Env) uicore.Drawable {
+func buildEquipSelectUI(world w.World, props EquipSelectProps, cursor menuloop.Selection, env menuloop.Env) uicore.Drawable {
 	var rows []menuframe.Row
 	if props.PreviousEquipment != nil {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{styled.IconCell(nil), styled.TextCell(query.T(world, "Unequip"))}})
@@ -201,7 +201,7 @@ func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int
 	for _, entity := range props.Items {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
 	}
-	list, pager := menuframe.RenderList(selectedIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
-		menuframe.ListOpts{EmptyText: query.T(world, "Nothing to equip")}, env.Frame.UI)
+	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
+		menuframe.ListOpts{EmptyText: query.T(world, "Nothing to equip"), ItemsPerPage: cursor.PageSize}, env.Frame.UI)
 	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose equipment"), list, keybind.HelpHint(env.Translate), pager)
 }
