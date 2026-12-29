@@ -8,6 +8,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -105,7 +106,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 文字入力を名前へ取り込む
-	if newName, changed := readTextInput(world, props.CurrentName, nameMaxLength, ""); changed {
+	if newName, changed := readTextInput(world, props.CurrentName, nameMaxLength, gamelog.MarkupReservedChars); changed {
 		st.mount.SetProps(namingProps{
 			CurrentName:  newName,
 			ErrorMessage: props.ErrorMessage,

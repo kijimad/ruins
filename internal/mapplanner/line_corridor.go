@@ -76,8 +76,11 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 
 			// 中心線は無条件に床に変換する
 			for _, p := range centerPoints {
+				if !planData.Level.Contains(p) {
+					continue
+				}
 				idx := planData.Level.CoordToIndex(p)
-				if isValidTileIdx(planData, idx) && planData.Tiles[idx].Id == b.WallTile {
+				if planData.Tiles[idx].Id == b.WallTile {
 					planData.Tiles[idx] = planData.GetTile(b.FloorTile)
 				}
 				corridor = append(corridor, idx)
@@ -85,8 +88,11 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 
 			// サイドは部屋に隣接するタイルをスキップして、接続部を1タイル幅に狭める
 			for _, p := range sidePoints {
+				if !planData.Level.Contains(p) {
+					continue
+				}
 				idx := planData.Level.CoordToIndex(p)
-				if isValidTileIdx(planData, idx) && planData.Tiles[idx].Id == b.WallTile {
+				if planData.Tiles[idx].Id == b.WallTile {
 					if isAdjacentToRoom(planData.Rooms, int(p.X), int(p.Y)) {
 						continue
 					}
@@ -99,10 +105,6 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 		}
 		connected[i] = true
 	}
-}
-
-func isValidTileIdx(planData *MetaPlan, idx gc.TileIdx) bool {
-	return int(idx) >= 0 && int(idx) < int(planData.Level.TileWidth)*int(planData.Level.TileHeight)
 }
 
 // isAdjacentToRoom はタイルが部屋内または部屋に隣接しているかを判定する。

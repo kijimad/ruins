@@ -375,7 +375,7 @@ func (st *CubeFacilitySelectState) ViewUI(world w.World, env menuloop.Env, props
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
-		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy")}, res)
+		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy"), ItemsPerPage: cursor.PageSize}, res)
 	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose facility"), list, keybind.HelpHint(env.Translate), pager)
 }
 

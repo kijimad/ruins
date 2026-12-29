@@ -6,6 +6,10 @@ import (
 	"strings"
 )
 
+// MarkupReservedChars はマークアップのタグを区切る文字の集合。
+// プレイヤーが打つ文字列は書式の引数として Markup に渡るので、入力の側でこの文字を弾く
+const MarkupReservedChars = "<>"
+
 // tagColors はマークアップのセマンティックタグを色へ対応させる。
 // 翻訳文字列に <item>薬</item> のように書くと、その範囲がこの色で描かれる。
 // 色は文字列の中にあるので、訳語ごと語順とともに動かせる
