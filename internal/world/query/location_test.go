@@ -137,10 +137,10 @@ func TestWithBelongings(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name  string
-		build func(t *testing.T, world w.World) (entities, want []ecs.Entity)
+		build func(t *testing.T, world w.World) (owners, want []ecs.Entity)
 	}{
 		{
-			name: "空を渡すと空を返す",
+			name: "owners が空なら空を返す",
 			build: func(t *testing.T, world w.World) ([]ecs.Entity, []ecs.Entity) {
 				t.Helper()
 				owner := world.ECS.NewEntity()
@@ -150,7 +150,7 @@ func TestWithBelongings(t *testing.T) {
 			},
 		},
 		{
-			name: "重ねて渡した物は1つにまとめる",
+			name: "重ねて渡した owners は1つにまとめる",
 			build: func(t *testing.T, world w.World) ([]ecs.Entity, []ecs.Entity) {
 				t.Helper()
 				root := world.ECS.NewEntity()
@@ -174,7 +174,7 @@ func TestWithBelongings(t *testing.T) {
 			},
 		},
 		{
-			name: "渡した物を渡した順に先に並べ持つ物をあとに並べる",
+			name: "owners を渡した順に先に並べ持つ物をあとに並べる",
 			build: func(t *testing.T, world w.World) ([]ecs.Entity, []ecs.Entity) {
 				t.Helper()
 				first := world.ECS.NewEntity()
@@ -185,7 +185,7 @@ func TestWithBelongings(t *testing.T) {
 			},
 		},
 		{
-			name: "渡していない持ち主の物は拾わない",
+			name: "owners に無い持ち主の物は拾わない",
 			build: func(t *testing.T, world w.World) ([]ecs.Entity, []ecs.Entity) {
 				t.Helper()
 				root := world.ECS.NewEntity()
@@ -202,14 +202,14 @@ func TestWithBelongings(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			entities, want := tt.build(t, world)
-			assert.Equal(t, want, query.WithBelongings(world, entities))
+			owners, want := tt.build(t, world)
+			assert.Equal(t, want, query.WithBelongings(world, owners))
 		})
 	}
 }
 
 //nolint:paralleltest // AllocsPerRun は並列のテストの最中に呼ぶと panic する
-func TestWithBelongings_空を渡すと割り当てない(t *testing.T) {
+func TestWithBelongings_ownersが空なら割り当てない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	owner := world.ECS.NewEntity()
 	item := world.ECS.NewEntity()
@@ -218,5 +218,5 @@ func TestWithBelongings_空を渡すと割り当てない(t *testing.T) {
 
 	allocs := testing.AllocsPerRun(100, func() { query.WithBelongings(world, nil) })
 
-	assert.Zero(t, allocs, "空を渡すと world を走査しない")
+	assert.Zero(t, allocs, "owners が空なら world を走査しない")
 }
