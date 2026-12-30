@@ -116,7 +116,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 |---|---|---|---|
 | in-progress | [コード監査: 継続行動の初回ターン・名前のマークアップ・持ち物のステージ所属・廊下の回り込み・選択画面のページ送り 2026-12-28](docs/design/261228001815.md) | 9/12 | ecs, worldgen, ui, item |
 | draft | [企画の芯を、仮拠点を転々とする一巡に置き直す](docs/design/261222230147.md) | 1/10 | gamedesign |
-| draft | [気候から地形を作り、地形から入植地と道と施設を決める広域の地図にする](docs/design/261229222834.md) | 2/13 | worldgen, gamedesign, narrative |
+| draft | [気候から地形を作り、地形から入植地と道と施設を決める広域の地図にする](docs/design/261229222834.md) | 2/14 | worldgen, gamedesign, narrative |
 
 
 ## References
