@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -464,4 +465,69 @@ func TestRemoveItem(t *testing.T) {
 			assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, owner))
 		})
 	}
+}
+
+func TestMoveTo_持ち主か収納へ移すと地面の座標とステージの所属を外す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		move func(t *testing.T, world w.World, item, holder ecs.Entity)
+	}{
+		{"バックパック", func(t *testing.T, world w.World, item, holder ecs.Entity) {
+			t.Helper()
+			require.NoError(t, MoveToBackpack(world, item, holder))
+		}},
+		{"装備", func(t *testing.T, world w.World, item, holder ecs.Entity) {
+			t.Helper()
+			MoveToEquip(world, item, holder, gc.SlotHand1)
+		}},
+		{"収納", func(t *testing.T, world w.World, item, holder ecs.Entity) {
+			t.Helper()
+			require.NoError(t, MoveToStorage(world, item, holder))
+		}},
+		{"装着", func(t *testing.T, world w.World, item, holder ecs.Entity) {
+			t.Helper()
+			MoveToInstalled(world, item, holder, 0)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			holder := world.ECS.NewEntity()
+			item, err := SpawnFieldItem(world, "wooden_sword", 3, 3, 1)
+			require.NoError(t, err)
+			world.Components.StageBound.Add(item, &gc.StageBound{Key: gc.NewDungeonStage("テスト遺跡", 1)})
+			require.True(t, world.Components.GridElement.Has(item), "移す前は地面のマスにある")
+
+			tt.move(t, world, item, holder)
+
+			assert.False(t, world.Components.GridElement.Has(item), "地面の座標を外す")
+			assert.False(t, world.Components.StageBound.Has(item), "ステージの所属を外す")
+		})
+	}
+}
+
+func TestMoveToField_持ち物を落とすと今のステージに束縛され次の切り替えで退避する(t *testing.T) {
+	t.Parallel()
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(first))
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	item, err := SpawnFieldItem(world, "wooden_sword", 3, 3, 1)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.NoError(t, MoveToBackpack(world, item, player))
+	require.False(t, world.Components.StageBound.Has(item), "持っている間は所属を持たない")
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	MoveMembersToField(world, []ecs.Entity{item}, plane.Coord[consts.Tile]{X: 4, Y: 4}, player)
+	require.True(t, world.Components.StageBound.Has(item))
+	assert.Equal(t, second, world.Components.StageBound.Get(item).Key, "落としたステージに束縛する")
+
+	require.NoError(t, stage.SwapTo(world, first, func(w.World, gc.StageKey) error { return nil }))
+	assert.True(t, world.Components.Suspended.Has(item), "落としたステージを離れると退避する")
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	assert.False(t, world.Components.Suspended.Has(item), "落としたステージへ戻ると再稼働する")
 }

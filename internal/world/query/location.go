@@ -72,3 +72,51 @@ func RemainsAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool)
 	}
 	return gc.InvalidEntity, false
 }
+
+// WithBelongings は owners と、それらが持つ物を返す。持つ物は収納の中身・装着したモジュール・バックパックの中身・
+// 装備で、持つ物がさらに持つ物もたどる。持つ物は GridElement も StageBound も持たず、座標やステージで集める走査に載らないので、
+// 地面に置かれた物を持つ物ごと扱う処理はこれで集める。owners を先に、重なりを除いて見つけた順に並べる
+func WithBelongings(world w.World, owners []ecs.Entity) []ecs.Entity {
+	if len(owners) == 0 {
+		return nil
+	}
+	seen := make(map[ecs.Entity]bool, len(owners))
+	out := make([]ecs.Entity, 0, len(owners))
+	for _, e := range owners {
+		if !seen[e] {
+			seen[e] = true
+			out = append(out, e)
+		}
+	}
+	for grew := true; grew; {
+		grew = false
+		for _, e := range ownedBy(world, seen) {
+			if !seen[e] {
+				seen[e] = true
+				out = append(out, e)
+				grew = true
+			}
+		}
+	}
+	return out
+}
+
+// ownedBy は owners のどれかを持ち主とする物を返す
+func ownedBy(world w.World, owners map[ecs.Entity]bool) []ecs.Entity {
+	var out []ecs.Entity
+	out = appendOwned(world, owners, out, func(l *gc.LocationInStorage) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationInstalled) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner })
+	return out
+}
+
+func appendOwned[L any](world w.World, owners map[ecs.Entity]bool, out []ecs.Entity, owner func(*L) ecs.Entity) []ecs.Entity {
+	q := ecs.NewFilter1[L](world.ECS).Query()
+	for q.Next() {
+		if owners[owner(q.Get())] {
+			out = append(out, q.Entity())
+		}
+	}
+	return out
+}

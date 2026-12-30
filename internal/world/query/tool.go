@@ -44,12 +44,11 @@ func ToolGradesInReach(world w.World, actor ecs.Entity) map[rawschema.ToolCatego
 		}
 	}
 
-	// 持ち物は拾ったステージに結ばれたまま移るので、現ステージに絞らず InReach の持ち主の判定で絞る
-	backpack := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
+	backpack := ActiveFilter1[gc.LocationInBackpack](world).Query()
 	for backpack.Next() {
 		add(backpack.Entity())
 	}
-	equipped := ecs.NewFilter1[gc.LocationEquipped](world.ECS).Query()
+	equipped := ActiveFilter1[gc.LocationEquipped](world).Query()
 	for equipped.Next() {
 		add(equipped.Entity())
 	}

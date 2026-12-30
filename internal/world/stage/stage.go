@@ -34,21 +34,21 @@ func BoundEntitiesNamed(world w.World, name string) []ecs.Entity {
 	return bound
 }
 
-// suspend は指定ステージのエンティティを退避する。
+// suspend は指定ステージのエンティティと、それらが持つ物を退避する。
 // Suspended マーカーを付け、ステージ跨ぎのシステムの対象から外す。
 // 既に Suspended のエンティティへの二重付与は避ける
 func suspend(world w.World, key gc.StageKey) {
-	for _, e := range BoundEntities(world, key) {
+	for _, e := range query.WithBelongings(world, BoundEntities(world, key)) {
 		if !world.Components.Suspended.Has(e) {
 			world.Components.Suspended.Add(e, &gc.Suspended{})
 		}
 	}
 }
 
-// resume は指定ステージのエンティティを再稼働する。Suspended を外す。
+// resume は指定ステージのエンティティと、それらが持つ物を再稼働する。Suspended を外す。
 // 退避していないエンティティはそのまま
 func resume(world w.World, key gc.StageKey) {
-	for _, e := range BoundEntities(world, key) {
+	for _, e := range query.WithBelongings(world, BoundEntities(world, key)) {
 		if world.Components.Suspended.Has(e) {
 			world.Components.Suspended.Remove(e)
 		}
