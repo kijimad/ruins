@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -63,6 +64,26 @@ func TestMoveToField_所有者からの移送で現ステージへ束縛する(t
 
 	require.True(t, world.Components.StageBound.Has(item), "床へ移すと現ステージへ束縛される")
 	assert.Equal(t, stageKey, world.Components.StageBound.Get(item).Key, "束縛先は現ステージ")
+}
+
+func TestMoveToField_拾ったステージを離れてから落とした物は現ステージで稼働する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player := world.ECS.NewEntity()
+	item := world.ECS.NewEntity()
+	world.Components.GridElement.Add(item, &gc.GridElement{})
+	world.Components.LocationOnField.Add(item, &gc.LocationOnField{})
+	stage.Bind(world, first)
+	require.NoError(t, MoveToBackpack(world, item, player))
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	require.True(t, world.Components.Suspended.Has(item), "前提: 拾ったステージを離れると持ち物も退避される")
+
+	MoveMembersToField(world, []ecs.Entity{item}, plane.Coord[consts.Tile]{X: 1, Y: 1}, player)
+
+	require.True(t, world.Components.StageBound.Has(item))
+	assert.Equal(t, []any{second, false}, []any{world.Components.StageBound.Get(item).Key, world.Components.Suspended.Has(item)})
 }
 
 func TestMovePlayerToPosition(t *testing.T) {

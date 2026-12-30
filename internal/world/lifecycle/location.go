@@ -107,6 +107,8 @@ func MoveToField(world w.World, entity ecs.Entity, previousOwner *ecs.Entity) {
 		if d := query.GetDungeon(world); d != nil {
 			// entity は直前に LocationOnField を付けたので生存が保証され、Upsert は失敗しない
 			_ = gc.Upsert(world.ECS, world.Components.StageBound, entity, &gc.StageBound{Key: d.CurrentStage})
+			// 拾ったステージを離れたときに付いた Suspended が残ると、現ステージに置いても退避されたままになる
+			ensureRemoved(world.Components.Suspended, entity)
 		}
 	}
 }
