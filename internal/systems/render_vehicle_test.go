@@ -53,13 +53,16 @@ func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床�
 func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "ash")
+	require.NoError(t, err)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
-	storage, ok := query.FacilityAt(world, storageAt)
-	require.True(t, ok)
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, storage, storageAt)
+	require.NoError(t, err)
 	looseAt := plane.Coord[consts.Tile]{X: 9, Y: 12}
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
 	require.NoError(t, err)

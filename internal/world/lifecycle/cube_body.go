@@ -32,11 +32,11 @@ func SpawnCube(world w.World, id rawschema.CubeId, seat plane.Coord[consts.Tile]
 		StorageCapacity: &gc.StorageCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)},
 	}
 	// 操縦盤を最初に作る。途中で失敗しても、操縦盤の無い枠だけが残ることはない
-	if _, err := spawnFacility(world, row.Controls, seat); err != nil {
+	if err := spawnFacility(world, row.Controls, seat); err != nil {
 		return gc.InvalidEntity, err
 	}
 	for _, o := range query.DefaultBodyShape() {
-		if _, err := spawnFacility(world, row.Frame, seat.Add(o)); err != nil {
+		if err := spawnFacility(world, row.Frame, seat.Add(o)); err != nil {
 			return gc.InvalidEntity, err
 		}
 	}
@@ -44,10 +44,10 @@ func SpawnCube(world w.World, id rawschema.CubeId, seat plane.Coord[consts.Tile]
 }
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。キューブと同じくオーバーワールドの帯へ明示束縛する
-func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
+func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) error {
 	item, err := spawnItemBase(world, id)
 	if err != nil {
-		return gc.InvalidEntity, err
+		return err
 	}
 	ensureRemoved(world.Components.Item, item)
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
@@ -55,31 +55,6 @@ func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.
 	world.Components.GridElement.Add(item, &gc.GridElement{Coord: coord})
 	world.Components.StageBound.Add(item, &gc.StageBound{Key: gc.NewOverworldStage()})
 	query.InvalidateSpatialIndex(world)
-	return item, nil
-}
-
-// LoadStartingFacilities はキューブの行 id が持つ最初の設備を車体に置き、容器へ中身を入れる。ゲームを始めるときにだけ呼ぶ
-func LoadStartingFacilities(world w.World, id rawschema.CubeId, cube ecs.Entity) error {
-	row, err := raw.GetCube(world.Resources.RawMaster, id)
-	if err != nil {
-		return err
-	}
-	seat := world.Components.GridElement.Get(cube).Coord
-	for _, f := range row.StartingFacilities {
-		facility, err := spawnFacility(world, f.Id, seat.Add(plane.Coord[consts.Tile]{X: consts.Tile(f.X), Y: consts.Tile(f.Y)}))
-		if err != nil {
-			return err
-		}
-		for _, c := range f.Contents {
-			item, err := spawnItemBase(world, c)
-			if err != nil {
-				return err
-			}
-			if err := MoveToStorage(world, item, facility); err != nil {
-				return err
-			}
-		}
-	}
 	return nil
 }
 

@@ -637,7 +637,10 @@ func TestBlastVictims_キューブと車体の設備は巻き込まない(t *tes
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, storage, plane.Coord[consts.Tile]{X: 8, Y: 13})
+	require.NoError(t, err)
 
 	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
 }

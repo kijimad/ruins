@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -28,6 +29,10 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 	raws := world.Resources.RawMaster
 	sb := query.GetSeamlessBand(world)
 	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	require.True(t, ok, "前提: 車体の空く場所がある")
+	_, err = lifecycle.SpawnCube(world, "cube", at)
 	require.NoError(t, err)
 
 	for range 2 {
@@ -54,9 +59,16 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 7, 9), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
-	first, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	at := world.Components.GridElement.Get(first).Coord
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	require.True(t, ok, "前提: 車体の空く場所がある")
+	first, err := lifecycle.SpawnCube(world, "cube", at)
+	require.NoError(t, err)
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, first, storage, at.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
+	require.NoError(t, err)
 	second, err := lifecycle.SpawnCube(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 

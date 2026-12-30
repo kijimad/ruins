@@ -5,7 +5,9 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -24,17 +26,20 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	require.True(t, ok, "前提: 車体の空く場所がある")
+	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	require.NoError(t, err)
 	kept := map[ecs.Entity]bool{player: true, cube: true}
 	for _, f := range query.BodyFacilities(world, cube) {
 		kept[f] = true
 	}
-	placed := func(world w.World) []string {
+	// 実体の id は世界ごとに振られるので、外す実体は世界ごとに渡す
+	placed := func(world w.World, skip map[ecs.Entity]bool) []string {
 		var out []string
 		q := query.ActiveFilter2[gc.GridElement, gc.Name](world).Query()
 		for q.Next() {
-			if kept[q.Entity()] {
+			if skip[q.Entity()] {
 				continue
 			}
 			g, n := q.Get()
@@ -42,7 +47,7 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 		}
 		return out
 	}
-	before := placed(world)
+	before := placed(world, kept)
 	query.GetCurrentStageField(world).ExploredTiles[gc.GridElement{}] = true
 
 	p := DefaultGenParams(world.Resources.RawMaster)
@@ -57,8 +62,8 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	fresh.gen = NewChunkGen(want, sb.RunSeed, sb.ChunkW, sb.ChunkH, sb.Cols, fresh.planner, p)
 	require.NoError(t, fresh.generateBandChunks(want, sb.ChunkW, sb.ChunkH))
 
-	got := placed(world)
-	assert.ElementsMatch(t, placed(want), got, "残す物のほかは新しい値で生成した帯と同じ")
+	got := placed(world, kept)
+	assert.ElementsMatch(t, placed(want, nil), got, "残す物のほかは新しい値で生成した帯と同じ")
 	assert.NotElementsMatch(t, before, got, "値を変えると帯が変わる")
 	assert.Equal(t, p, sb.GenParams)
 	assert.Equal(t, map[gc.GridElement]bool{}, query.GetCurrentStageField(world).ExploredTiles, "探索履歴を消す")
@@ -72,8 +77,12 @@ func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤�
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	require.True(t, ok, "前提: 車体の空く場所がある")
+	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	require.NoError(t, err)
 	seat, ok := query.CubeControlsOf(world, cube)
 	require.True(t, ok)
 	require.NoError(t, lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord))
@@ -83,8 +92,6 @@ func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤�
 	p.WideArea.ForestCell = 2
 	require.NoError(t, s.Regenerate(world, p))
 
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
 	assert.False(t, world.Components.Deployed.Has(cube), "運転したまま")
 	assert.Equal(t, world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(player).Coord)
 }

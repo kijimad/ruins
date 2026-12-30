@@ -1101,20 +1101,6 @@ import (
 	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
 	frame!:    #ItemId
 	frame_ref: _itemIDs[frame] @rawgen(-)
-	// ゲームを始めるときに車体へ載せておく設備
-	startingFacilities!: [...#CubeStartingFacility]
-}
-
-// ゲームを始めるときに車体へ載せておく設備1つ
-#CubeStartingFacility: {
-	id!:    #ItemId
-	id_ref: _itemIDs[id] @rawgen(-)
-	// 操縦盤からの相対位置
-	x!: int
-	y!: int
-	// 設備の容器へ入れておく物
-	contents!:    [...#ItemId]
-	contents_ref: [for x in contents {_itemIDs[x]}] @rawgen(-)
 }
 
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
@@ -1587,12 +1573,6 @@ import (
 	startingEquips?: [...#ProfessionEquip]
 	if startingEquips != _|_ {
 		startingEquips_ref: [for x in startingEquips {_itemIDs[x.name]}] @rawgen(-)
-	}
-
-	// ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
-	startingCube?: #CubeId
-	if startingCube != _|_ {
-		startingCube_ref: _cubeIDs[startingCube] @rawgen(-)
 	}
 
 	// 生成時にバックパックへ持たせるアイテム

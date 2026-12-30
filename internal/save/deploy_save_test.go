@@ -46,9 +46,16 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, storage, plane.Coord[consts.Tile]{X: 8, Y: 13})
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnStorageItem(world, "garlic_bread", 1, storage)
+	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 1234
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 

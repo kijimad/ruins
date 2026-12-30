@@ -332,9 +332,16 @@ func TestActiveCube_運転しているキューブか無ければプレイヤー
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
+	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, storage, plane.Coord[consts.Tile]{X: 8, Y: 13})
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnStorageItem(world, "garlic_bread", 1, storage)
+	require.NoError(t, err)
 
 	var want consts.Milligram
 	for _, f := range query.BodyFacilities(world, cube) {
