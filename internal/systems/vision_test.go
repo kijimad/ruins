@@ -598,6 +598,26 @@ func TestCollectLitLights_拾った灯りは拾ったステージを離れても
 	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "置いた灯りは退避し、持った松明は持ち主と一緒に来る")
 }
 
+func TestCollectLitLights_退避したステージの体が持つ灯りは照らさない(t *testing.T) {
+	t.Parallel()
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(first))
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, "bat")
+	require.NoError(t, err)
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, enemy)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(enemy))
+	require.Equal(t, first, world.Components.StageBound.Get(enemy).Key, "持ち主は離れるステージに束縛されている")
+	require.True(t, world.Components.LightSource.Has(torch))
+	require.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "離れる前は持ち主の位置で照らす")
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	assert.Empty(t, collectLitLights(world), "持ち主と一緒に退避した灯りは今のステージを照らさない")
+}
+
 // 計算し直したかは、見えるマスを空にしておき、埋め直されたかで確かめる
 func TestVisionSystem_入力が変わったときだけ計算し直す(t *testing.T) {
 	t.Parallel()
