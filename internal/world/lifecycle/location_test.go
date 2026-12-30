@@ -83,7 +83,9 @@ func TestMoveToField_拾ったステージを離れてから落とした物は�
 	MoveMembersToField(world, []ecs.Entity{item}, plane.Coord[consts.Tile]{X: 1, Y: 1}, player)
 
 	require.True(t, world.Components.StageBound.Has(item))
-	assert.Equal(t, []any{second, false}, []any{world.Components.StageBound.Get(item).Key, world.Components.Suspended.Has(item)})
+	assert.Equal(t, second, world.Components.StageBound.Get(item).Key, "現ステージへ束縛し直す")
+	assert.False(t, world.Components.Suspended.Has(item), "退避の印を外す")
+	assert.True(t, query.InActiveStage(world, item), "現ステージにある物として判定される")
 }
 
 func TestMovePlayerToPosition(t *testing.T) {
