@@ -617,8 +617,8 @@ msgstr "見る"
 msgid "No business"
 msgstr "用は無い"
 
-msgid "You are a space traveler. Your ship crashed\non a frozen planet. You alone survived.\nHead <keyword>north</keyword>. A relay station may still remain.\n<keyword>Repair</keyword> the escape core and <keyword>escape</keyword> this planet."
-msgstr "あなたは宇宙トラベラーだ。乗っていた宇宙船が\n極寒の惑星に墜落した。生き残ったのは自分だけだ。\n<keyword>北</keyword>に向かおう。中継施設が残っているかもしれない。\n脱出コアを<keyword>修理</keyword>して、この惑星から<keyword>脱出</keyword>しなければ。"
+msgid "You are a space traveler. Your ship crashed\non a frozen planet. You alone survived.\nHead <keyword>north</keyword>. A launch pad may still remain.\n<keyword>Repair</keyword> the escape core and <keyword>escape</keyword> this planet."
+msgstr "あなたは宇宙トラベラーだ。乗っていた宇宙船が\n極寒の惑星に墜落した。生き残ったのは自分だけだ。\n<keyword>北</keyword>に向かおう。発射場が残っているかもしれない。\n脱出コアを<keyword>修理</keyword>して、この惑星から<keyword>脱出</keyword>しなければ。"
 
 msgid "Tab"
 msgstr "タブ"
