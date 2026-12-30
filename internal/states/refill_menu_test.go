@@ -10,8 +10,10 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -458,4 +460,23 @@ func TestStoreFillSink_携行缶の油を燃料の蓄えへ戻し満ちたら閉
 	assert.Equal(t, gc.EnergyAmount(24000), world.Components.EnergyStore.Get(reserve).Amount)
 	assert.Equal(t, gc.EnergyAmount(5000), world.Components.EnergyStore.Get(can).Amount)
 	assert.True(t, sink.done(world))
+}
+
+func TestRefillTargets_拾った灯りはステージを移っても並べる(t *testing.T) {
+	t.Parallel()
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(first))
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
+	lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 5, 5, 1)
+	require.NoError(t, err)
+	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(lantern))
+	require.Equal(t, first, world.Components.StageBound.Get(lantern).Key, "拾う前の灯りは拾うステージに束縛されている")
+	require.NoError(t, lifecycle.MoveToBackpack(world, lantern, player))
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	assert.Equal(t, []ecs.Entity{lantern}, refillTargets(world), "拾ったステージを離れても持っている灯りを並べる")
 }
