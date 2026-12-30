@@ -155,3 +155,121 @@ func TestDisassembleBehavior_Canceled(t *testing.T) {
 		assert.Equal(t, []string{query.T(world, "interrupted disassembling")}, query.GetGameLog(world).GetRecent(1))
 	})
 }
+
+func TestDisassembleBehavior_Paramsの型が違うとエラー(t *testing.T) {
+	t.Parallel()
+	b := &DisassembleBehavior{}
+	for _, tc := range []struct {
+		name string
+		call func(*gc.Activity, ecs.Entity, w.World) error
+	}{
+		{"Validate", b.Validate},
+		{"Start", b.Start},
+		{"DoTurn", b.DoTurn},
+		{"Finish", b.Finish},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			comp := &gc.Activity{BehaviorName: gc.BehaviorDisassemble}
+
+			assert.ErrorIs(t, tc.call(comp, player, world), ErrParamsTypeMismatch)
+		})
+	}
+}
+
+func TestDisassembleBehavior_Validate_敵が近いと分解できない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 11}, "fireball")
+	require.NoError(t, err)
+
+	var ue *UserError
+	require.ErrorAs(t, (&DisassembleBehavior{}).Validate(NewDisassembleActivity(hammer, world), player, world), &ue)
+	assert.Equal(t, query.T(world, "cannot disassemble because enemies are nearby"), ue.Msg)
+}
+
+func TestDisassembleBehavior_Start_分解を始めたことをログに出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	require.NoError(t, err)
+
+	require.NoError(t, (&DisassembleBehavior{}).Start(NewDisassembleActivity(hammer, world), player, world))
+
+	assert.Equal(t, []string{query.T(world, "started disassembling %s", query.GetEntityName(hammer, world))}, query.GetGameLog(world).GetRecent(1))
+}
+
+func TestDisassembleBehavior_Finish_戻した素材と数をログに出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	require.NoError(t, err)
+	id, count, ok := query.ItemDisassemblyYield(world, hammer)
+	require.True(t, ok)
+	before := itemCount(t, world, player, string(id))
+
+	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(hammer, world), player, world))
+
+	material, ok := query.FindStackInInventory(world, player, id)
+	require.True(t, ok)
+	assert.Equal(t, before+count, itemCount(t, world, player, string(id)))
+	assert.Equal(t, []string{query.T(world, "disassembled into %s x%d", query.GetEntityName(material, world), count)}, query.GetGameLog(world).GetRecent(1))
+}
+
+func TestDisassembleBehavior_Finish_所持品から無くなった物は素材を出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	require.NoError(t, err)
+	before := itemCount(t, world, player, "scrap_iron")
+	comp := NewDisassembleActivity(hammer, world)
+	require.NoError(t, lifecycle.ChangeItemCount(world, hammer, -1))
+
+	require.NoError(t, (&DisassembleBehavior{}).Finish(comp, player, world))
+
+	assert.Equal(t, before, itemCount(t, world, player, "scrap_iron"))
+}
+
+func TestDisassembleBehavior_Finish_分解できない物は消さず素材も出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	scrap, err := lifecycle.SpawnBackpackItem(world, "scrap_iron", 1)
+	require.NoError(t, err)
+	before := itemCount(t, world, player, "scrap_iron")
+
+	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(scrap, world), player, world))
+
+	assert.True(t, world.ECS.Alive(scrap))
+	assert.Equal(t, before, itemCount(t, world, player, "scrap_iron"))
+}
+
+func TestDisassembleBehavior_Canceled_プレイヤー以外の中断はログに出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "fireball")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	require.NoError(t, err)
+	before := query.GetGameLog(world).GetRecent(1)
+
+	require.NoError(t, (&DisassembleBehavior{}).Canceled(NewDisassembleActivity(hammer, world), enemy, world))
+
+	assert.Equal(t, before, query.GetGameLog(world).GetRecent(1))
+}
