@@ -77,6 +77,17 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: untranslated("Spawn prop: barrel (destructible)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "barrel") })},
 		{Label: untranslated("Spawn prop: construction_sign (impassable)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "construction_sign") })},
 		{Label: untranslated("Spawn prop: wooden crate (storage, with items)"), Run: stayAfter(spawnStorageWithItems)},
+	}
+	// 乗り物の行ごとに、プレイヤーの近くへ停める選択肢を足す。車体は地上の帯に束縛するので地上でだけ出す
+	cubes := raw.PtrSlice(world.Resources.RawMaster.Cubes)
+	if !query.IsOnOverworld(world) {
+		cubes = nil
+	}
+	for i := range cubes {
+		id := cubes[i].Id
+		choices = append(choices, Choice{Label: untranslated(fmt.Sprintf("Spawn vehicle: %s", id)), Run: stayAfter(func(world w.World) error { return spawnVehicleNearPlayer(world, id) })})
+	}
+	choices = append(choices, []Choice{
 		{Label: untranslated("Time"), Header: true},
 		{Label: untranslated("Advance time of day"), Run: popAfter(func(world w.World) error {
 			query.GetGameTime(world).AdvanceToNextTimeOfDay()
@@ -100,7 +111,7 @@ func debugMenuChoices(world w.World) []Choice {
 			query.GetGameTime(world).AdvanceToNextSeason()
 			return nil
 		})},
-	}
+	}...)
 	// 天候ごとに、その天候へ切り替えて1スペル分続ける選択肢を足す
 	choices = append(choices, Choice{Label: untranslated("Weather"), Header: true})
 	for k := range gc.NumWeatherKind {
@@ -369,6 +380,27 @@ func spawnStorageWithItems(world w.World) error {
 		}
 	}
 	return nil
+}
+
+const (
+	// debugVehicleOffset は乗り物の車体を探し始める、プレイヤーから東への距離。最初の形の車体がプレイヤーに掛からない
+	debugVehicleOffset consts.Tile = 4
+	// debugVehicleReach は乗り物の車体を探す輪の数
+	debugVehicleReach consts.Tile = 20
+)
+
+// spawnVehicleNearPlayer はプレイヤーの東から探して車体が空く所へ、cubes の行 id の乗り物を停める
+func spawnVehicleNearPlayer(world w.World, id rawschema.CubeId) error {
+	playerGrid, err := playerGridElement(world)
+	if err != nil {
+		return err
+	}
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: debugVehicleOffset}), query.DefaultBodyShape(), debugVehicleReach)
+	if !ok {
+		return fmt.Errorf("no space to place the vehicle near %s", playerGrid.Coord)
+	}
+	_, err = lifecycle.SpawnCube(world, id, at)
+	return err
 }
 
 // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする
