@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -166,6 +167,30 @@ func TestProcessor(t *testing.T) {
 // containsEntity はスライスにエンティティが含まれるかを返す（テスト用）
 func containsEntity(list []ecs.Entity, e ecs.Entity) bool {
 	return slices.Contains(list, e)
+}
+
+func TestProcessAll_継続行動中のアクターには新しい行動を立てない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, "merchant")
+	require.NoError(t, err)
+	require.True(t, world.Components.SoloAI.Has(npc), "AI の手番に入る NPC で確かめる")
+	_, err = activity.Execute(activity.NewWaitActivity(5), npc, world)
+	require.NoError(t, err)
+	require.True(t, world.Components.TurnBased.Has(npc))
+	// AP が残っていても、継続行動がターンを使うので計画しない
+	world.Components.TurnBased.Get(npc).AP.Current = 10 * consts.StandardActionCost
+
+	require.NoError(t, NewProcessor(newTestRNG()).ProcessAll(world))
+
+	require.True(t, world.Components.Activity.Has(npc), "継続中の待機は中断されない")
+	stored := world.Components.Activity.Get(npc)
+	assert.Equal(t, gc.BehaviorWait, stored.BehaviorName)
+	assert.Equal(t, 1, stored.Progress.Current, "AI の手番では継続行動を進めない")
+	assert.Equal(t, 10*consts.StandardActionCost, world.Components.TurnBased.Get(npc).AP.Current, "行動しないので AP を払わない")
 }
 
 func TestCullDistantSolo(t *testing.T) {

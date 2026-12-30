@@ -128,6 +128,90 @@ func TestTurnSystem_Update(t *testing.T) {
 		assert.False(t, query.HasActivity(world, player))
 	})
 
+	t.Run("NPC の継続行動は早送りの外でも閉じたターンごとに1ステップ進む", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
+
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+		npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, "merchant")
+		require.NoError(t, err)
+		require.True(t, world.Components.SoloAI.Has(npc), "AI の手番に入る NPC で確かめる")
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(5), npc, world)
+		require.NoError(t, err)
+		require.True(t, world.Components.Activity.Has(npc))
+		require.Equal(t, 1, world.Components.Activity.Get(npc).Progress.Current, "Execute が着手したターンの1ステップを進める")
+
+		sys := &TurnSystem{}
+		progress := make([]int, 0, 3)
+		for range 3 {
+			// プレイヤーが即時の行動を終えたところから、AI と終了の2フレームでターンを閉じる
+			turnState.Phase = gc.TurnPhaseAI
+			require.NoError(t, sys.Update(world))
+			require.NoError(t, sys.Update(world))
+			require.True(t, world.Components.Activity.Has(npc), "5ステップの待機は4ターン目までに終わらない")
+			progress = append(progress, world.Components.Activity.Get(npc).Progress.Current)
+		}
+
+		assert.Equal(t, []int{2, 3, 4}, progress)
+		assert.Equal(t, startTurn+3, turnState.TurnNumber)
+
+		turnState.Phase = gc.TurnPhaseAI
+		require.NoError(t, sys.Update(world))
+		require.NoError(t, sys.Update(world))
+
+		assert.False(t, world.Components.Activity.Has(npc), "5ステップ目で完了して除かれる")
+		require.NotNil(t, activity.GetLastResult(npc, world))
+		assert.Equal(t, gc.ActivityStateCompleted, activity.GetLastResult(npc, world).State)
+	})
+
+	t.Run("プレイヤーの早送り中も NPC の継続行動は閉じたターンごとに1ステップだけ進む", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
+
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+		npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, "merchant")
+		require.NoError(t, err)
+		require.True(t, world.Components.SoloAI.Has(npc), "AI の手番に入る NPC で確かめる")
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(4), player, world)
+		require.NoError(t, err)
+		_, err = activity.Execute(activity.NewWaitActivity(10), npc, world)
+		require.NoError(t, err)
+		require.True(t, world.Components.Activity.Has(npc))
+		require.Equal(t, 1, world.Components.Activity.Get(npc).Progress.Current, "Execute が着手したターンの1ステップを進める")
+
+		sys := &TurnSystem{}
+		progress := make([]int, 0, 3)
+		turns := make([]consts.Turn, 0, 3)
+		for range 3 {
+			require.NoError(t, sys.Update(world))
+			require.True(t, world.Components.Activity.Has(npc), "10ステップの待機は5ターン目までに終わらない")
+			progress = append(progress, world.Components.Activity.Get(npc).Progress.Current)
+			turns = append(turns, turnState.TurnNumber-startTurn)
+		}
+
+		// 1フレーム目の早送りで3ターン閉じ、4ターン目は通常のフローの AI と終了で閉じる。NPC は閉じたターンの数だけ進む
+		assert.Equal(t, []consts.Turn{3, 3, 4}, turns)
+		assert.Equal(t, []int{4, 4, 5}, progress)
+	})
+
 	t.Run("終了の処理で中断されたら閉じたターンのあとの入力待ちへ戻す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
@@ -150,6 +234,38 @@ func TestTurnSystem_Update(t *testing.T) {
 		assert.False(t, query.HasActivity(world, player))
 		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "閉じたターンのあとは入力待ちへ戻る")
 		assert.Equal(t, startTurn+1, turnState.TurnNumber, "中断したターンだけ進む")
+	})
+
+	t.Run("終了の処理でプレイヤーが中断したターンも NPC の継続行動は1ステップ進む", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+		npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, "merchant")
+		require.NoError(t, err)
+		updates, err := schedule.New(schedule.Updates[w.World](w.PassTurnEnd, cancelActivityOnTurnEnd{player: player}))
+		require.NoError(t, err)
+		world.Schedule = updates
+
+		turnState := query.GetTurnState(world)
+		turnState.Phase = gc.TurnPhasePlayer
+		startTurn := turnState.TurnNumber
+
+		_, err = activity.Execute(activity.NewWaitActivity(4), player, world)
+		require.NoError(t, err)
+		_, err = activity.Execute(activity.NewWaitActivity(10), npc, world)
+		require.NoError(t, err)
+		require.True(t, world.Components.Activity.Has(npc))
+		require.Equal(t, 1, world.Components.Activity.Get(npc).Progress.Current, "Execute が着手したターンの1ステップを進める")
+
+		sys := &TurnSystem{}
+		require.NoError(t, sys.Update(world))
+
+		assert.False(t, world.Components.Activity.Has(player), "中断したプレイヤーの行動はターン終了の直後のステップで除かれる")
+		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "閉じたターンのあとは入力待ちへ戻る")
+		assert.Equal(t, startTurn+1, turnState.TurnNumber, "中断したターンだけ進む")
+		require.True(t, world.Components.Activity.Has(npc), "10ステップの待機は2ステップ目で終わらない")
+		assert.Equal(t, 2, world.Components.Activity.Get(npc).Progress.Current, "中断したターンの次のターンの分を1ステップ進める")
 	})
 
 	t.Run("ステップの中で中断したターンは通常のフローで閉じる", func(t *testing.T) {
@@ -445,57 +561,6 @@ func TestPlayerHasActivity(t *testing.T) {
 		require.NoError(t, query.SetActivity(world, player, &gc.Activity{BehaviorName: gc.BehaviorSleep, State: gc.ActivityStateCompleted}))
 
 		assert.False(t, playerHasActivity(world), "実行中でない状態は実行中とみなさない")
-	})
-}
-
-func TestProcessPlayerContinuousActivity(t *testing.T) {
-	t.Parallel()
-
-	t.Run("プレイヤーがいない場合はfalse", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		result, err := processPlayerContinuousActivity(world)
-		require.NoError(t, err)
-
-		assert.False(t, result)
-	})
-
-	t.Run("継続アクションがない場合はfalse", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-		require.NoError(t, err)
-
-		result, err := processPlayerContinuousActivity(world)
-		require.NoError(t, err)
-
-		assert.False(t, result, "継続アクションがない場合はfalse")
-	})
-
-	t.Run("継続アクションがある場合はtrueを返しAPを消費する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-		require.NoError(t, err)
-
-		// 継続アクションを設定
-		world.Components.Activity.Add(player, &gc.Activity{
-			BehaviorName: gc.BehaviorRest,
-			State:        gc.ActivityStateRunning,
-		})
-
-		// 初期APを確認
-		turnBased := world.Components.TurnBased.Get(player)
-		initialAP := turnBased.AP.Current
-
-		result, err := processPlayerContinuousActivity(world)
-		require.NoError(t, err)
-
-		assert.True(t, result, "継続アクションがある場合はtrue")
-		assert.Less(t, turnBased.AP.Current, initialAP, "APが消費されるべき")
 	})
 }
 
