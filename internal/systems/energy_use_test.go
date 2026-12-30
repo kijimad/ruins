@@ -274,11 +274,16 @@ func TestEnergyUseSystem_拾った灯りはステージを移っても引く(t *
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 5, 5, 1)
 	require.NoError(t, err)
+	require.True(t, world.Components.Switch.Has(lantern))
 	world.Components.Switch.Get(lantern).On = true
 	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(lantern))
+	require.Equal(t, first, world.Components.StageBound.Get(lantern).Key, "拾う前の灯りは拾うステージに束縛されている")
 	require.NoError(t, lifecycle.MoveToBackpack(world, lantern, player))
 	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+	query.GetGameTime(world).TotalTurns = consts.Minute
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, gc.EnergyAmount(1499), world.Components.EnergyStore.Get(lantern).Amount)
+	require.True(t, world.Components.EnergyStore.Has(lantern))
+	assert.Equal(t, gc.EnergyAmount(1499), world.Components.EnergyStore.Get(lantern).Amount, "拾ったステージを離れても持っている灯りは1分に1引く")
 }

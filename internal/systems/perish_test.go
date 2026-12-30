@@ -106,8 +106,11 @@ func TestPerishSystem_拾った食料はステージを移っても置き場所�
 	require.NoError(t, err)
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
+	require.True(t, world.Components.Perishable.Has(bread))
 	world.Components.Perishable.Get(bread).Rate = 0.5
 	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(bread))
+	require.Equal(t, first, world.Components.StageBound.Get(bread).Key, "拾う前の食料は拾うステージに束縛されている")
 	require.NoError(t, lifecycle.MoveToBackpack(world, bread, player))
 	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
 	temp, err := query.AmbientTemperatureAt(world, 5, 5)
@@ -118,8 +121,8 @@ func TestPerishSystem_拾った食料はステージを移っても置き場所�
 	require.NoError(t, (&PerishSystem{}).Update(world))
 
 	p := world.Components.Perishable.Get(bread)
-	assert.Equal(t, now, p.RotUpdatedTurn)
-	assert.InDelta(t, query.PerishRateAt(temp), p.Rate, 1e-9)
+	assert.Equal(t, now, p.RotUpdatedTurn, "拾ったステージを離れても書き込む")
+	assert.InDelta(t, query.PerishRateAt(temp), p.Rate, 1e-9, "持ち主のマスの気温から決め直す")
 }
 
 func TestPerishSystem_退避したステージの収納の中の食料は書き換えない(t *testing.T) {
@@ -131,11 +134,14 @@ func TestPerishSystem_退避したステージの収納の中の食料は書き�
 	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, chest)
 	require.NoError(t, err)
 	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(chest))
+	require.Equal(t, first, world.Components.StageBound.Get(chest).Key, "収納は切り替える前のステージに束縛されている")
 	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
 	query.GetGameTime(world).TotalTurns += perishUpdateInterval
+	require.True(t, world.Components.Perishable.Has(bread))
 	before := *world.Components.Perishable.Get(bread)
 
 	require.NoError(t, (&PerishSystem{}).Update(world))
 
-	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread), "退避した収納の中の食料は今のステージの気温で決め直さない")
 }

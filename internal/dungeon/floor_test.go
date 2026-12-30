@@ -563,9 +563,11 @@ func TestRebuild_その場で作り直しても拾った物は持ったまま残
 	picked, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 5, 5, 1)
 	require.NoError(t, err)
 	stage.Bind(world, query.GetDungeon(world).CurrentStage)
+	require.True(t, world.Components.StageBound.Has(picked))
+	require.Equal(t, gc.NewDungeonStage(DebugID, 1), world.Components.StageBound.Get(picked).Key, "拾う前の物は作り直す遺跡の1階に束縛されている")
 	require.NoError(t, lifecycle.MoveToBackpack(world, picked, player))
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
 
-	assert.True(t, query.CarriedBy(world, picked, player))
+	assert.True(t, query.CarriedBy(world, picked, player), "作り直しても拾った物は消えずプレイヤーが持っている")
 }

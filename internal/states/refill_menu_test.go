@@ -472,9 +472,11 @@ func TestRefillTargets_拾った灯りはステージを移っても並べる(t 
 	lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 5, 5, 1)
 	require.NoError(t, err)
 	stage.Bind(world, first)
+	require.True(t, world.Components.StageBound.Has(lantern))
+	require.Equal(t, first, world.Components.StageBound.Get(lantern).Key, "拾う前の灯りは拾うステージに束縛されている")
 	require.NoError(t, lifecycle.MoveToBackpack(world, lantern, player))
 
 	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
 
-	assert.Equal(t, []ecs.Entity{lantern}, refillTargets(world))
+	assert.Equal(t, []ecs.Entity{lantern}, refillTargets(world), "拾ったステージを離れても持っている灯りを並べる")
 }
