@@ -59,12 +59,12 @@ func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
 	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 1800)}, *query.GetWeather(world))
 }
 
-func TestDebugMenuChoices_乗り物の選択肢は地上でだけ行ごとに出す(t *testing.T) {
+func TestDebugMenuChoices_乗り物の見出しと選択肢は地上でだけ行ごとに出す(t *testing.T) {
 	t.Parallel()
 	labels := func(world w.World) []string {
 		var out []string
 		for _, c := range debugMenuChoices(world) {
-			if strings.HasPrefix(c.Label, "Spawn vehicle: ") {
+			if c.Label == "Vehicles" || strings.HasPrefix(c.Label, "Spawn vehicle: ") {
 				out = append(out, c.Label)
 			}
 		}
@@ -75,7 +75,7 @@ func TestDebugMenuChoices_乗り物の選択肢は地上でだけ行ごとに出
 	overworldWorld := testutil.InitTestWorld(t)
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{RunSeed: 42}).Start(overworldWorld))
 
-	assert.Equal(t, [][]string{nil, {"Spawn vehicle: cube"}}, [][]string{labels(underground), labels(overworldWorld)})
+	assert.Equal(t, [][]string{nil, {"Vehicles", "Spawn vehicle: cube"}}, [][]string{labels(underground), labels(overworldWorld)})
 }
 
 func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t *testing.T) {

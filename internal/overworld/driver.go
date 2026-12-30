@@ -122,13 +122,6 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	return shifted, nil
 }
 
-const (
-	// cubeSpawnOffset は区域へ跳んだあとにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
-	cubeSpawnOffset consts.Tile = 4
-	// cubeSpawnReach はキューブを移し直すときに車体を探す輪の数
-	cubeSpawnReach consts.Tile = 20
-)
-
 // walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
 // 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
 // 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。

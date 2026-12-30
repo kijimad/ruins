@@ -78,7 +78,7 @@ func (s drivingOverworldState) OnStart(world w.World) error {
 	if err != nil {
 		return err
 	}
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}), query.DefaultBodyShape(), 20)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	if !ok {
 		return errors.New("no space for the cube")
 	}

@@ -83,6 +83,9 @@ func debugMenuChoices(world w.World) []Choice {
 	if !query.IsOnOverworld(world) {
 		cubes = nil
 	}
+	if len(cubes) > 0 {
+		choices = append(choices, Choice{Label: untranslated("Vehicles"), Header: true})
+	}
 	for i := range cubes {
 		id := cubes[i].Id
 		choices = append(choices, Choice{Label: untranslated(fmt.Sprintf("Spawn vehicle: %s", id)), Run: stayAfter(func(world w.World) error { return spawnVehicleNearPlayer(world, id) })})
@@ -345,20 +348,13 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 	return world.Components.GridElement.Get(player), nil
 }
 
-const (
-	// debugVehicleOffset は乗り物の車体を探し始める、プレイヤーから東への距離。最初の形の車体がプレイヤーに掛からない
-	debugVehicleOffset consts.Tile = 4
-	// debugVehicleReach は乗り物の車体を探す輪の数
-	debugVehicleReach consts.Tile = 20
-)
-
 // spawnVehicleNearPlayer はプレイヤーの東から探して車体が空く所へ、cubes の行 id の乗り物を停める
 func spawnVehicleNearPlayer(world w.World, id rawschema.CubeId) error {
 	playerGrid, err := playerGridElement(world)
 	if err != nil {
 		return err
 	}
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: debugVehicleOffset}), query.DefaultBodyShape(), debugVehicleReach)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	if !ok {
 		return fmt.Errorf("no space to place the vehicle near %s", playerGrid.Coord)
 	}

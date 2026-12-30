@@ -69,7 +69,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
 	}
-	near := spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset})
+	near := spawn.Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset})
 	return settleCubes(world, func(ecs.Entity) plane.Coord[consts.Tile] { return near })
 }
 
@@ -78,7 +78,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 func settleCubes(world w.World, start func(cube ecs.Entity) plane.Coord[consts.Tile]) error {
 	query.InvalidateSpatialIndex(world)
 	for _, cube := range query.CubesOnStage(world) {
-		to, ok := query.FindBodySpace(world, cube, start(cube), query.BodyShape(world, cube), cubeSpawnReach)
+		to, ok := query.FindBodySpace(world, cube, start(cube), query.BodyShape(world, cube), query.BodySpawnReach)
 		if !ok {
 			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
 			lifecycle.StopDriving(world, cube)

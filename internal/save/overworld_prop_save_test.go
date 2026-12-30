@@ -29,7 +29,7 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, &overworld.NewGameParams{RunSeed: 42}).Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}), query.DefaultBodyShape(), 20)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	require.True(t, ok)
 	cube, err := lifecycle.SpawnCube(world, "cube", at)
 	require.NoError(t, err)
