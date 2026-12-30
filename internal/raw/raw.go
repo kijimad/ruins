@@ -497,12 +497,12 @@ func NewRecipeSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, err
 
 // PlayerMemberID は player を持つ member の id を返す。読み込み時にちょうど1つあることを確かめる
 func PlayerMemberID(raws rawschema.Raws) (rawschema.MemberId, error) {
-	m, err := PlayerMember(raws)
+	m, err := playerMember(raws)
 	return m.Id, err
 }
 
-// PlayerMember はプレイヤーの印を持つ member の行を返す
-func PlayerMember(raws rawschema.Raws) (rawschema.Member, error) {
+// playerMember はプレイヤーの印を持つ member の行を返す
+func playerMember(raws rawschema.Raws) (rawschema.Member, error) {
 	members := PtrSlice(raws.Members)
 	for i := range members {
 		if members[i].Player != nil && *members[i].Player {

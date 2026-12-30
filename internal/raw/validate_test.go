@@ -72,7 +72,7 @@ func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T)
 
 	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
-	player, err := PlayerMember(master)
+	player, err := playerMember(master)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, rawschema.MemberNeedValues(), PtrSlice(player.Needs))
 }
