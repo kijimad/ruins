@@ -230,7 +230,7 @@ func TestSwapTo_探索履歴をリセットする(t *testing.T) {
 	assert.Empty(t, query.GetCurrentStageField(world).ExploredTiles, "swap で現ステージの探索履歴は空になる")
 }
 
-func TestSuspendResume_持つ物は根と一緒に退避し再稼働する(t *testing.T) {
+func TestSuspendResume_持たれた物は地面に置かれた持ち主と一緒に退避し再稼働する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	npc := addStageEntity(t, world, stageA)
@@ -262,7 +262,7 @@ func TestSuspendResume_持つ物は根と一緒に退避し再稼働する(t *te
 
 	suspend(world, stageA)
 	assert.ElementsMatch(t, []ecs.Entity{npc, carried, worn, chest, bag, inBag}, suspended(),
-		"根と、根が持つ物と、持つ物がさらに持つ物を退避する。別のステージとプレイヤーの持ち物は残す")
+		"地面に置かれた物と、それが持つ物と、持つ物がさらに持つ物を退避する。別のステージとプレイヤーの持ち物は残す")
 
 	resume(world, stageA)
 	assert.Empty(t, suspended())

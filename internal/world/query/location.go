@@ -73,13 +73,16 @@ func RemainsAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool)
 	return gc.InvalidEntity, false
 }
 
-// WithBelongings は roots と、それらが持つ物を返す。持つ物は収納の中身・装着したモジュール・バックパックの中身・
+// WithBelongings は entities と、それらが持つ物を返す。持つ物は収納の中身・装着したモジュール・バックパックの中身・
 // 装備で、持つ物がさらに持つ物もたどる。持つ物は GridElement も StageBound も持たず、座標やステージで集める走査に載らないので、
-// 根から丸ごと扱う処理はこれで集める。根を先に、重なりを除いて見つけた順に並べる
-func WithBelongings(world w.World, roots []ecs.Entity) []ecs.Entity {
-	seen := make(map[ecs.Entity]bool, len(roots))
-	out := make([]ecs.Entity, 0, len(roots))
-	for _, e := range roots {
+// 地面に置かれた物を持つ物ごと扱う処理はこれで集める。entities を先に、重なりを除いて見つけた順に並べる
+func WithBelongings(world w.World, entities []ecs.Entity) []ecs.Entity {
+	if len(entities) == 0 {
+		return nil
+	}
+	seen := make(map[ecs.Entity]bool, len(entities))
+	out := make([]ecs.Entity, 0, len(entities))
+	for _, e := range entities {
 		if !seen[e] {
 			seen[e] = true
 			out = append(out, e)

@@ -171,7 +171,8 @@ func EnsureMarker[T any](world w.World, comp *ecs.Map[T], entity ecs.Entity, dat
 }
 
 // leaveField は持ち主か収納へ移る entity から、地面の座標とステージの所属を外す。
-// 持つ物の所属は持ち主の根から導き、退避は stage が根からたどって付け外しする
+// 持たれた物の所属は、たどった先の地面に置かれた物から導き、退避は stage がそこからたどって付け外しする
+// Suspended には触れないので、退避中の物を稼働中の持ち主へ移してはならない
 func leaveField(world w.World, entity ecs.Entity) {
 	ensureRemoved(world.Components.GridElement, entity)
 	ensureRemoved(world.Components.StageBound, entity)
