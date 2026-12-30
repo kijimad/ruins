@@ -123,9 +123,9 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 }
 
 const (
-	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
+	// cubeSpawnOffset は区域へ跳んだあとにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
 	cubeSpawnOffset consts.Tile = 4
-	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
+	// cubeSpawnReach はキューブを移し直すときに車体を探す輪の数
 	cubeSpawnReach consts.Tile = 20
 )
 
@@ -173,7 +173,7 @@ func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
 }
 
 // startInitialBand は新規開始として初期帯を決定的生成し、帯状態を SeamlessBand へ記録し、
-// プレイヤーとキューブを中央チャンク付近へ置く。帯パラメータは params から取る。
+// プレイヤーを中央チャンク付近へ置く。帯パラメータは params から取る。
 //
 // この関数は新規開始で一度だけ走る。セーブ復帰は Start が restoreFromSave の枝を選ぶのでここは走らず、
 // プレイヤー・キューブ・全エンティティは serde で復元される。したがってここでの生成に復帰時の
@@ -226,27 +226,6 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		}
 	} else if merr := lifecycle.MovePlayerToPosition(world, spawn); merr != nil {
 		return fmt.Errorf("failed to place player: %w", merr)
-	}
-
-	// プレイヤーの行が最初のキューブを持てば、近くで車体が空く場所へ1台停め、最初の設備を載せておく
-	query.InvalidateSpatialIndex(world)
-	member, err := raw.PlayerMember(world.Resources.RawMaster)
-	if err != nil {
-		return err
-	}
-	if member.StartingCube == nil {
-		return nil
-	}
-	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
-	if !ok {
-		return fmt.Errorf("no space to place the cube near %s", spawn)
-	}
-	cube, cerr := lifecycle.SpawnCube(world, *member.StartingCube, cubeAt)
-	if cerr != nil {
-		return fmt.Errorf("failed to spawn cube: %w", cerr)
-	}
-	if derr := lifecycle.LoadStartingFacilities(world, *member.StartingCube, cube); derr != nil {
-		return fmt.Errorf("failed to load starting facilities: %w", derr)
 	}
 
 	query.InvalidateSpatialIndex(world)

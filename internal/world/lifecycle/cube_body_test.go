@@ -6,7 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -53,22 +52,6 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 	assert.Equal(t, []gc.InteractionKind{}, world.Components.Interactable.Get(seat).Interactions, "メニューは操縦盤でなく車体から開く")
 }
 
-func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
-	require.NoError(t, err)
-
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
-
-	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 11})
-	require.True(t, ok, "容器は車体の後ろの左")
-	assert.Equal(t, "deployable_storage", query.SourceIDOf(world, storage))
-	items := query.GetStorageItems(world, storage)
-	require.Len(t, items, 1)
-	assert.Equal(t, "garlic_bread", query.SourceIDOf(world, items[0]))
-}
-
 func TestStartDriving_StopDriving(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -89,7 +72,14 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	world := testutil.InitTestWorld(t)
 	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
+	require.NoError(t, err)
+	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, chest, world.Components.GridElement.Get(cube).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnStorageItem(world, "garlic_bread", 1, chest)
+	require.NoError(t, err)
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", 6, 9, 1)
 	require.NoError(t, err)
 	outside, err := lifecycle.SpawnProp(world, "carpet", 9, 8)
@@ -164,21 +154,4 @@ func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回�
 		}
 	}
 	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
-}
-
-// TestCubes_最初の設備は車体の最初の形に入る は、実データのキューブの最初の設備の位置が、操縦盤のマスを除く車体の最初の形の
-// マスにあることを確かめる。車体の最初の形は Go にあり raw の読み込みでは確かめられないので、ここで止める
-func TestCubes_最初の設備は車体の最初の形に入る(t *testing.T) {
-	t.Parallel()
-	shape := map[plane.Coord[consts.Tile]]bool{}
-	for _, o := range query.DefaultBodyShape() {
-		shape[o] = true
-	}
-	delete(shape, plane.Coord[consts.Tile]{})
-	for _, c := range raw.PtrSlice(testutil.InitTestWorld(t).Resources.RawMaster.Cubes) {
-		for _, f := range c.StartingFacilities {
-			at := plane.Coord[consts.Tile]{X: consts.Tile(f.X), Y: consts.Tile(f.Y)}
-			assert.True(t, shape[at], "キューブ %s の最初の設備 %s の位置 %s", c.Id, f.Id, at)
-		}
-	}
 }

@@ -32,8 +32,7 @@ func crashSiteAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk
 // crashSiteFeature は宇宙船が墜落した開始の現場の feature 実装
 type crashSiteFeature struct{}
 
-// place は開始チャンクに墜落現場の絵を1枚、回転も反転もせずにチャンクの真ん中へ置く。
-// 絵の東側をキューブの置き場所として空けているので、向きを変えない
+// place は開始チャンクに墜落現場の絵を1枚、回転も反転もせずにチャンクの真ん中へ置く
 func (crashSiteFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
 	raws := world.Resources.RawMaster
 	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world), p.WideArea) != chunkCrashSite {

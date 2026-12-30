@@ -3,7 +3,9 @@ package states
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -11,6 +13,7 @@ import (
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,11 +25,13 @@ func TestOverworldMapState_キューブのチャンク位置を出す(t *testing
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
-	require.NoError(t, drv.Start(world)) // プレイヤー付近の中央チャンクにキューブを1体スポーンする
-
-	// プレイヤーを中央のキューブと別チャンクへ動かす。同じチャンクだとキューブは向きポインタに隠れる
+	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
+	_, err = lifecycle.SpawnCube(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	require.NoError(t, err)
+
+	// プレイヤーを中央のキューブと別チャンクへ動かす。同じチャンクだとキューブは向きポインタに隠れる
 	world.Components.GridElement.Get(player).X = 5
 
 	st := &OverworldMapState{}

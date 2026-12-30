@@ -56,7 +56,12 @@ func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
+	require.NoError(t, err)
+	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, chest, world.Components.GridElement.Get(cube).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
+	require.NoError(t, err)
 	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	storage, ok := query.FacilityAt(world, storageAt)
 	require.True(t, ok)

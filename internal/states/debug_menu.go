@@ -177,6 +177,9 @@ func debugMenuChoices(world w.World) []Choice {
 	if !query.IsOnOverworld(world) {
 		districts = nil
 	}
+	if query.IsOnOverworld(world) {
+		choices = append(choices, Choice{Label: untranslated("Spawn vehicle: cube"), Run: popAfter(func(world w.World) error { return spawnCubeNearPlayer(world, "cube") })})
+	}
 	for i := range districts {
 		id := districts[i].Id
 		choices = append(choices, Choice{Label: untranslated(fmt.Sprintf("Jump to next district %s", id)), Run: popAfter(func(world w.World) error {
@@ -332,6 +335,28 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 		return nil, errors.New("cannot spawn because the player has no position")
 	}
 	return world.Components.GridElement.Get(player), nil
+}
+
+// spawnCubeNearPlayer は、プレイヤーの東から探して車体が空く場所へ、raw の cubes の行 id の乗り物を1台停める
+func spawnCubeNearPlayer(world w.World, id rawschema.CubeId) error {
+	const (
+		offset consts.Tile = 4
+		reach  consts.Tile = 20
+	)
+	playerGrid, err := playerGridElement(world)
+	if err != nil {
+		return err
+	}
+	query.InvalidateSpatialIndex(world)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: offset}), query.DefaultBodyShape(), reach)
+	if !ok {
+		return errors.New("no space to park a vehicle near the player")
+	}
+	if _, err := lifecycle.SpawnCube(world, id, at); err != nil {
+		return err
+	}
+	query.InvalidateSpatialIndex(world)
+	return nil
 }
 
 func spawnPropNearPlayer(world w.World, id rawschema.PropId) error {

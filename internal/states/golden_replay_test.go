@@ -64,19 +64,27 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// drivingOverworldState は地上を始めた直後に、プレイヤーを操縦盤に乗せて運転を始める
+// drivingOverworldState は地上を始めた直後に、プレイヤーの東にキューブを停め、操縦盤に乗せて運転を始める
 type drivingOverworldState struct {
 	*gs.DungeonState
 }
 
-// OnStart は地上を始めてから、運転を始める
+// OnStart は地上を始めてから、キューブを停めて運転を始める
 func (s drivingOverworldState) OnStart(world w.World) error {
 	if err := s.DungeonState.OnStart(world); err != nil {
 		return err
 	}
-	cube, ok := query.ActiveCube(world)
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}), query.DefaultBodyShape(), 20)
 	if !ok {
-		return errors.New("no cube")
+		return errors.New("no space for the cube")
+	}
+	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	if err != nil {
+		return err
 	}
 	seat, ok := query.CubeControlsOf(world, cube)
 	if !ok {

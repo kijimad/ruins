@@ -6,7 +6,9 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -51,6 +53,18 @@ func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
 
 	assert.Equal(t, []string{"Set weather: Clear", "Set weather: Cloudy", "Set weather: Rain", "Set weather: Thunderstorm", "Set weather: Snow", "Set weather: Blizzard", "Set weather: Cold snap"}, labels)
 	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 1800)}, *query.GetWeather(world))
+}
+
+func TestSpawnCubeNearPlayer_プレイヤーの東に乗り物を停める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+
+	require.NoError(t, spawnCubeNearPlayer(world, "cube"))
+
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.CubeTiles(world))
+	assert.True(t, query.HasParkedCube(world), "停めた状態で出る")
 }
 
 func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {
