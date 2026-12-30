@@ -267,9 +267,9 @@ func TestDisassembleBehavior_Canceled_プレイヤー以外の中断はログに
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
-	before := query.GetGameLog(world).GetRecent(1)
+	before := query.GetGameLog(world).Version()
 
 	require.NoError(t, (&DisassembleBehavior{}).Canceled(NewDisassembleActivity(hammer, world), enemy, world))
 
-	assert.Equal(t, before, query.GetGameLog(world).GetRecent(1))
+	assert.Equal(t, before, query.GetGameLog(world).Version())
 }

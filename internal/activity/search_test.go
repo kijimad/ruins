@@ -230,7 +230,7 @@ func TestSearchBehavior_Paramsの型が違うとエラー(t *testing.T) {
 	}
 }
 
-func TestSearchBehavior_Finish_収納が消えていれば印も付けず画面も開かない(t *testing.T) {
+func TestSearchBehavior_Finish_収納が消えていれば画面を開く要求を出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
@@ -252,9 +252,9 @@ func TestSearchBehavior_Canceled_プレイヤー以外の中断はログに出�
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
-	before := query.GetGameLog(world).GetRecent(1)
+	before := query.GetGameLog(world).Version()
 
 	require.NoError(t, (&SearchBehavior{}).Canceled(NewSearchActivity(crate, world), enemy, world))
 
-	assert.Equal(t, before, query.GetGameLog(world).GetRecent(1))
+	assert.Equal(t, before, query.GetGameLog(world).Version())
 }
