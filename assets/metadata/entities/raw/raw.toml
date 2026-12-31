@@ -184,14 +184,12 @@
 
 [[biomes]]
   color = "olive3"
-  harvest = 0.8
   id = "cool_grassland"
   maxPrecip = 300
   minTemp = -5
 
 [[biomes]]
   color = "green3"
-  harvest = 0.7
   id = "mixed_forest"
   maxPrecip = 700
   minPrecip = 300
@@ -199,14 +197,12 @@
 
 [[biomes]]
   color = "teal3"
-  harvest = 0.5
   id = "marsh"
   minPrecip = 700
   minTemp = -5
 
 [[biomes]]
   color = "tan3"
-  harvest = 0.3
   id = "cold_barren"
   maxPrecip = 300
   maxTemp = -5
@@ -214,7 +210,6 @@
 
 [[biomes]]
   color = "green2"
-  harvest = 0.4
   id = "conifer_forest"
   maxPrecip = 700
   maxTemp = -5
@@ -223,7 +218,6 @@
 
 [[biomes]]
   color = "olive2"
-  harvest = 0.3
   id = "peat_bog"
   maxTemp = -5
   minPrecip = 700
@@ -231,7 +225,6 @@
 
 [[biomes]]
   color = "gray5"
-  harvest = 0.1
   id = "rock_barren"
   maxPrecip = 300
   maxTemp = -20
@@ -239,7 +232,6 @@
 
 [[biomes]]
   color = "tan4"
-  harvest = 0.15
   id = "tundra"
   maxPrecip = 700
   maxTemp = -20
@@ -248,7 +240,6 @@
 
 [[biomes]]
   color = "cyan3"
-  harvest = 0.1
   id = "frozen_wetland"
   maxTemp = -20
   minPrecip = 700
@@ -256,13 +247,11 @@
 
 [[biomes]]
   color = "white"
-  harvest = 0
   id = "ice_field"
   maxTemp = -35
 
 [[biomes]]
   color = "gray7"
-  harvest = 0.05
   id = "alpine"
   minElevation = 1500
 

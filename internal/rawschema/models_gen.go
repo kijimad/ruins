@@ -238,9 +238,6 @@ type Biome struct {
 	// Color 広域の表の絵で塗る色
 	Color PaletteColor `json:"color"`
 
-	// Harvest 実りの濃さ。南の実りの餌として入植地の出やすさに効く
-	Harvest Chance `json:"harvest"`
-
 	Id BiomeId `json:"id"`
 
 	// MaxPrecip 年降水量の上限。mm

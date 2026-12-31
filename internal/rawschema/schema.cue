@@ -1423,8 +1423,6 @@ import (
 	maxPrecip?: int & >0
 	// 標高の下限。m
 	minElevation?: int & >0
-	// 実りの濃さ。南の実りの餌として入植地の出やすさに効く
-	harvest!: #Chance
 	// 広域の表の絵で塗る色
 	color!: #PaletteColor
 }
