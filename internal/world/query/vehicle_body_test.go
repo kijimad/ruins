@@ -388,23 +388,39 @@ func TestBrokenFrames_FrameAt_耐久の尽きた枠とマスの枠を引く(t *t
 	assert.Equal(t, []any{[]ecs.Entity{frames[1]}, frames[1], true, false}, []any{query.BrokenFrames(world, bike), rear, ok, outside})
 }
 
-func TestSparePart_持ち物の同じ種類の枠のうち耐久の一番多い物を返す(t *testing.T) {
+func TestSparePart(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
-	require.NoError(t, err)
-	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
-	require.NoError(t, err)
-	rear := query.BodyFrames(world, bike)[1]
-	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
-	require.NoError(t, err)
-	world.Components.Charge.Get(worn).Current = 5
-	good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
-	require.NoError(t, err)
-	_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
-	require.NoError(t, err)
+	tests := []struct {
+		name      string
+		installed int
+		wantGood  bool
+		wantOK    bool
+	}{
+		{name: "付いた部品より耐久の多い同じ種類の枠のうち一番多い物を返す", installed: 3, wantGood: true, wantOK: true},
+		{name: "付いた部品より傷んだ枠しか無ければ返さない", installed: 40},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
+			require.NoError(t, err)
+			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
+			require.NoError(t, err)
+			rear := query.BodyFrames(world, bike)[1]
+			world.Components.Charge.Get(rear).Current = tt.installed
+			worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+			require.NoError(t, err)
+			world.Components.Charge.Get(worn).Current = 5
+			good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+			require.NoError(t, err)
+			world.Components.Charge.Get(good).Current = 30
+			_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+			require.NoError(t, err)
 
-	spare, ok := query.SparePart(world, player, rear)
+			spare, ok := query.SparePart(world, player, rear)
 
-	assert.Equal(t, []any{good, true}, []any{spare, ok})
+			assert.Equal(t, []bool{tt.wantGood, tt.wantOK}, []bool{spare == good, ok})
+		})
+	}
 }

@@ -31,7 +31,7 @@ func ReplaceCheck(world w.World, actor, frame ecs.Entity) (RequirementCheck, boo
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// ReplacePart は actor が車体の枠 frame を、バックパックの同じ種類の部品のうち耐久の一番多い物と取り替え、付けた部品を返す。
+// ReplacePart は actor が車体の枠 frame を、バックパックの同じ種類で耐久のより多い部品のうち一番多い物と取り替え、付けた部品を返す。
 // 外した部品は傷んだまま actor のバックパックへ入る。要る物が揃っていないか、部品を持っていなければ何も変えずに error を返す
 func ReplacePart(world w.World, actor, frame ecs.Entity) (ecs.Entity, error) {
 	check, ok := ReplaceCheck(world, actor, frame)
@@ -70,6 +70,7 @@ func WeldPart(world w.World, actor, frame ecs.Entity) error {
 	if !ok {
 		return errNotWeldable
 	}
+	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
 	charge := world.Components.Charge.Get(frame)
 	if charge.Current >= charge.Max {
 		return ErrPartIntact

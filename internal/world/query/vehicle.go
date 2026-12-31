@@ -85,10 +85,11 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// SparePart は owner のバックパックにある、枠 frame と同じ種類の枠のうち、耐久の一番多い物を返す。無ければ ok は偽
+// SparePart は owner のバックパックにある、枠 frame と同じ種類で frame より耐久の多い枠のうち、耐久の一番多い物を返す。
+// 付けても良くならない部品は予備に数えないので、無ければ ok は偽
 func SparePart(world w.World, owner, frame ecs.Entity) (ecs.Entity, bool) {
 	id := world.Components.ItemSource.Get(frame).ID
-	best, bestCharge := gc.InvalidEntity, -1
+	best, bestCharge := gc.InvalidEntity, world.Components.Charge.Get(frame).Current
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.VehicleFrame, gc.ItemSource](world.ECS).Query()
 	for q.Next() {
 		loc, _, src := q.Get()

@@ -171,7 +171,8 @@ func FrameAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) 
 	return gc.InvalidEntity, false
 }
 
-// FrameBroken は枠 frame の耐久が尽きているかを返す。耐久を持たない枠は壊れない
+// FrameBroken は枠 frame の耐久が尽きているかを返す。耐久を持たない枠は壊れない。
+// 枠は耐久が0でも残るので、部品の耐久を減らすときは0で物を消す gameaction.ConsumeCharge を通さない
 func FrameBroken(world w.World, frame ecs.Entity) bool {
 	return world.Components.Charge.Has(frame) && world.Components.Charge.Get(frame).Current <= 0
 }

@@ -46,15 +46,17 @@ func ReplaceWreck(world w.World, wreck ecs.Entity, rng *rand.Rand) (ecs.Entity, 
 	}
 	from := world.Components.GridElement.Get(wreck).Coord
 	at, found := query.FindBodySpace(world, wreck, from, raw.VehicleBodyShape(row), query.BodySpawnReach)
-	Destroy(world, []ecs.Entity{wreck})
-	query.InvalidateSpatialIndex(world)
 	if !found {
+		Destroy(world, []ecs.Entity{wreck})
+		query.InvalidateSpatialIndex(world)
 		return gc.InvalidEntity, false, nil
 	}
 	vehicle, err := SpawnVehicle(world, id, at)
 	if err != nil {
 		return gc.InvalidEntity, false, err
 	}
+	Destroy(world, []ecs.Entity{wreck})
+	query.InvalidateSpatialIndex(world)
 	frames := query.BodyFrames(world, vehicle)
 	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
 	for _, f := range frames {
