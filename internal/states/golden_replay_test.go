@@ -65,15 +65,16 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// drivingOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停め、乗り物の位置に乗せて運転を始める
-type drivingOverworldState struct {
+// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら乗り物の位置に乗せて運転を始める
+type vehicleOverworldState struct {
 	*gs.DungeonState
 
 	vehicle rawschema.VehicleId
+	drive   bool
 }
 
-// OnStart は地上を始めてから、乗り物を停めて運転を始める
-func (s drivingOverworldState) OnStart(world w.World) error {
+// OnStart は地上を始めてから乗り物を停め、drive なら運転を始める
+func (s vehicleOverworldState) OnStart(world w.World) error {
 	if err := s.DungeonState.OnStart(world); err != nil {
 		return err
 	}
@@ -92,6 +93,9 @@ func (s drivingOverworldState) OnStart(world w.World) error {
 	vehicle, err := lifecycle.SpawnVehicle(world, s.vehicle, at)
 	if err != nil {
 		return err
+	}
+	if !s.drive {
+		return nil
 	}
 	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(vehicle).Coord); err != nil {
 		return err
@@ -682,14 +686,14 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{drivingOverworldState{DungeonState: ds, vehicle: "cube"}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true}}, nil
 		},
 		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
 	},
-	// Overworld_DriveBicycle は Overworld_2_Day で自転車を運転し、東へ向き直った後を撮る。前と後ろの2マスの枠が、
-	// 運転する者の立つ前のマスを中心に回る
+	// Overworld_ParkedBicycle は Overworld_2_Day でプレイヤーの東に自転車を停めて撮る。車体は前と後ろの2マスで、
+	// それぞれの枠の絵を敷く
 	{
-		name: "Overworld_DriveBicycle",
+		name: "Overworld_ParkedBicycle",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 			if err != nil {
@@ -699,9 +703,9 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{drivingOverworldState{DungeonState: ds, vehicle: "bicycle"}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle"}}, nil
 		},
-		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
+		steps: []replayStep{{shot: true}},
 	},
 	// Overworld_Indoor は昼に建物の中に立つ画面を撮る。屋根の下は日照を減らして受け、屋外より暗い
 	{
