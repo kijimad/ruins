@@ -36,7 +36,7 @@ var CmdMacroPNG = &cli.Command{
 	Flags: []cli.Flag{
 		&cli.StringFlag{Name: outFlag, Usage: outPNGUsage, Value: filepath.Join(os.TempDir(), "macro.png")},
 		&cli.Uint64Flag{Name: seedFlag, Usage: "overworld run seed. random when omitted"},
-		&cli.IntFlag{Name: bandsFlag, Usage: "plan bands to render north from the crash site band", Value: 4},
+		&cli.IntFlag{Name: bandsFlag, Usage: "plan bands to render north from the crash site band, 1 to 20", Value: 4},
 		&cli.IntFlag{Name: cellPxFlag, Usage: "pixels per cell, 1 to 16", Value: 4},
 	},
 	Action: runMacroPNG,
