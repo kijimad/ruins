@@ -366,10 +366,17 @@ func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []sprite
 			continue
 		}
 		geo := xf.floorGeoM(src, c)
-		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
+		alpha := 1.0
+		if xf.missing {
+			alpha = missingPartAlpha
+		}
+		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: alpha, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 	}
 	return draws
 }
+
+// missingPartAlpha は欠けた部品の絵を車体のマスに敷く濃さ。車体がそこにあることだけを見せる
+const missingPartAlpha = 0.3
 
 // 足元に落とす影の色の濃さ
 const (

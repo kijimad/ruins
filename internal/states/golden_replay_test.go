@@ -27,6 +27,7 @@ import (
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/require"
 )
 
@@ -65,12 +66,14 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら乗り物の位置に乗せて運転を始める
+// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら乗り物の位置に乗せて運転を始める。
+// missing は行の順で外しておく部品の添字。負なら外さない
 type vehicleOverworldState struct {
 	*gs.DungeonState
 
 	vehicle rawschema.VehicleId
 	drive   bool
+	missing int
 }
 
 // OnStart は地上を始めてから乗り物を停め、drive なら運転を始める
@@ -93,6 +96,9 @@ func (s vehicleOverworldState) OnStart(world w.World) error {
 	vehicle, err := lifecycle.SpawnVehicle(world, s.vehicle, at)
 	if err != nil {
 		return err
+	}
+	if s.missing >= 0 {
+		lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, vehicle)[s.missing]})
 	}
 	if !s.drive {
 		return nil
@@ -686,7 +692,7 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true, missing: -1}}, nil
 		},
 		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
 	},
@@ -703,7 +709,24 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle"}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", missing: -1}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_ParkedBicycle_MissingRear は Overworld_ParkedBicycle から後ろの部品だけを外して撮る。欠けたマスには
+	// 後ろの部品の絵を薄く敷く
+	{
+		name: "Overworld_ParkedBicycle_MissingRear",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", missing: 1}}, nil
 		},
 		steps: []replayStep{{shot: true}},
 	},

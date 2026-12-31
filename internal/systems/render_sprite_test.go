@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -253,6 +254,27 @@ func TestCollectVehicleDecks(t *testing.T) {
 		for _, d := range draws {
 			assert.Equal(t, []any{drawLayerVehicle, rawschema.SpriteDepthRug.Rank()}, []any{d.layer, d.depth})
 		}
+	})
+
+	t.Run("欠けた部品のマスには、付く部品の絵を薄く敷く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"bicycle_front": {Width: 32, Height: 32}, "bicycle_rear": {Width: 32, Height: 32}}},
+		})
+		bike, err := lifecycle.SpawnVehicle(world, "bicycle", center)
+		require.NoError(t, err)
+		lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, bike)[1]})
+
+		sys := &RenderSpriteSystem{}
+		sys.vehicle.update(world)
+		draws := sys.collectVehicleDecks(world, nil, view, visible)
+
+		alphas := make([]float64, 0, len(draws))
+		for _, d := range draws {
+			alphas = append(alphas, d.alpha)
+		}
+		assert.Equal(t, []float64{1, missingPartAlpha}, alphas, "付いた前の部品は濃く、欠けた後ろの部品は薄く敷く")
 	})
 
 	t.Run("描く矩形の外の車体は積まない", func(t *testing.T) {

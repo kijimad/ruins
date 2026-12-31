@@ -278,7 +278,7 @@ var (
 
 // CanOpenVehicleMenu は coord に立つ者が vehicle のメニューを開けるかを返す。開けなければ理由を返す。
 // 開けるのは停めた乗り物の車体のマスに立つときだけ。この乗り物を運転している間に枠を動かすと、運転する者が車体から外れうる。
-// ほかの乗り物を運転している間も開ける。車体どうしは離して置くので、運転する者が停めた車体のマスに立つことは無い
+// ほかの乗り物を運転している間も開ける。車体どうしは重ならないので、運転する者が停めた車体のマスに立つことは無い
 func CanOpenVehicleMenu(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.Deployed.Has(vehicle) {
 		return ErrVehicleDriving

@@ -11,6 +11,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -38,8 +39,10 @@ type bodyXform struct {
 	cos float64
 	// facing は判定の前の向きの、北を0とする時計回りの角度。枠の絵は北を前に描くので、この角度だけ回して敷く
 	facing float64
-	// floor はそのマスに置いた枠の絵。甲板として敷く
+	// floor はそのマスに置いた枠の絵。甲板として敷く。部品が欠けていれば、そのマスに付く部品の絵
 	floor gc.SpriteRender
+	// missing はそのマスの部品が欠けているか。欠けた部品の絵を薄く敷き、見えない車体を残さない
+	missing bool
 	// facility は車体と一緒に回る設備が置かれたマスか
 	facility bool
 }
@@ -129,6 +132,18 @@ func (v *vehicleView) update(world w.World) {
 		if xf, ok := out[g.Coord]; ok && query.IsPlacedFrame(world, fq.Entity()) {
 			xf.floor = *sr
 			out[g.Coord] = xf
+		}
+	}
+	for vehicle := range bodies {
+		for _, slot := range query.MissingSlots(world, vehicle) {
+			item, err := raw.FindItem(world.Resources.RawMaster, slot.Frame)
+			if err != nil {
+				continue
+			}
+			xf := out[slot.Coord]
+			xf.floor = gc.SpriteRender{SpriteSheetName: item.SpriteSheetName, SpriteKey: item.SpriteKey}
+			xf.missing = true
+			out[slot.Coord] = xf
 		}
 	}
 	// 帯の南端で消えた乗り物の角度を残さない
