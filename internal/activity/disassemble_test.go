@@ -227,21 +227,23 @@ func TestDisassembleBehavior_Finish_戻した素材と数をログに出す(t *t
 	assert.Equal(t, []string{query.T(world, "disassembled into %s x%d", query.GetEntityName(material, world), count)}, query.GetGameLog(world).GetRecent(1))
 }
 
-func TestDisassembleBehavior_Finish_所持品から無くなった物は素材を出さない(t *testing.T) {
+func TestDisassembleBehavior_Finish_所持品に無い物は消さず素材も出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
+	comp := NewDisassembleActivity(hammer, world)
+	lifecycle.MoveToField(world, hammer, &player)
+	require.False(t, world.Components.LocationInBackpack.Has(hammer))
 	id, _, ok := query.ItemDisassemblyYield(world, hammer)
 	require.True(t, ok)
 	before := itemCount(t, world, player, string(id))
-	comp := NewDisassembleActivity(hammer, world)
-	require.NoError(t, lifecycle.ChangeItemCount(world, hammer, -1))
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(comp, player, world))
 
+	assert.True(t, world.ECS.Alive(hammer))
 	assert.Equal(t, before, itemCount(t, world, player, string(id)))
 }
 
