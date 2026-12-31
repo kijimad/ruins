@@ -839,3 +839,62 @@ func TestValidateRegions(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateBiomes(t *testing.T) {
+	t.Parallel()
+
+	variantsOf := func(bs []rawschema.Biome) *[]rawschema.BiomeVariant {
+		out := make([]rawschema.BiomeVariant, len(bs))
+		for i, b := range bs {
+			out[i] = rawschema.BiomeVariant{Id: rawschema.BiomeVariantId(b.Id), Biome: b.Id, Weight: 1}
+		}
+		return &out
+	}
+	tests := []struct {
+		name    string
+		biomes  []rawschema.Biome
+		noVar   bool
+		wantErr error
+	}{
+		{name: "気温と降水の範囲がちょうど覆えば通る", biomes: []rawschema.Biome{
+			{Id: "warm_dry", MinTemp: new(0), MaxPrecip: new(300)},
+			{Id: "warm_wet", MinTemp: new(0), MinPrecip: new(300)},
+			{Id: "cold", MaxTemp: new(0)},
+			{Id: "alpine", MinElevation: new(1500)},
+		}},
+		{name: "気温の間に隙間があるとエラー", biomes: []rawschema.Biome{
+			{Id: "warm", MinTemp: new(1)},
+			{Id: "cold", MaxTemp: new(0)},
+		}, wantErr: errBiomeRangeGap},
+		{name: "降水の間に隙間があるとエラー", biomes: []rawschema.Biome{
+			{Id: "dry", MaxPrecip: new(300)},
+			{Id: "wet", MinPrecip: new(400)},
+		}, wantErr: errBiomeRangeGap},
+		{name: "範囲が重なるとエラー", biomes: []rawschema.Biome{
+			{Id: "warm", MinTemp: new(0)},
+			{Id: "cold", MaxTemp: new(1)},
+		}, wantErr: errBiomeRangeOverlap},
+		{name: "下限が上限より小さくないとエラー", biomes: []rawschema.Biome{
+			{Id: "odd", MinTemp: new(5), MaxTemp: new(5)},
+		}, wantErr: errBiomeRangeReversed},
+		{name: "標高の下限を持つ行が範囲を持つとエラー", biomes: []rawschema.Biome{
+			{Id: "alpine", MinElevation: new(1500), MaxTemp: new(0)},
+		}, wantErr: errBiomeElevationWithRange},
+		{name: "違いを持たない生物群系はエラー", biomes: []rawschema.Biome{{Id: "all"}}, noVar: true, wantErr: errBiomeNoVariant},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			raws := rawschema.Raws{Biomes: &tt.biomes, BiomeVariants: variantsOf(tt.biomes)}
+			if tt.noVar {
+				raws.BiomeVariants = nil
+			}
+			err := validateBiomes(raws)
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}

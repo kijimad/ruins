@@ -1403,6 +1403,41 @@ import (
 	}
 }
 
+// 生物群系 biomes の行の id
+#BiomeId: #TableId @rawgen(defined)
+
+// 生物群系の大分類。広域の表のマスを、年平均の気温と年降水量の範囲で引く。範囲は下限を含み上限を含まず、省いた側は果てまで続く。
+// 標高の下限を持つ行は、その標高以上の陸のマスで範囲の行より先に引き、気温と降水の範囲を持たない。
+// 範囲の行どうしの重なりと隙間と、範囲の向きは raw の検証が弾く
+#Biome: {
+	id!: #BiomeId
+	// 年平均の気温の下限。℃
+	minTemp?: int
+	// 年平均の気温の上限。℃
+	maxTemp?: int
+	// 年降水量の下限。mm
+	minPrecip?: int & >=0
+	// 年降水量の上限。mm
+	maxPrecip?: int & >0
+	// 標高の下限。m
+	minElevation?: int & >0
+	// 実りの濃さ。南の実りの餌として入植地の出やすさに効く
+	harvest!: #Chance
+	// 広域の表の絵で塗る色
+	color!: #PaletteColor
+}
+
+// 生物群系の違い biomeVariants の行の id
+#BiomeVariantId: #TableId @rawgen(defined)
+
+// 生物群系の大分類の下の違い。マスの大分類に属する行から、大分類と別のノイズで重みを付けて1つを引く。値は大分類から受け継がない
+#BiomeVariant: {
+	id!:       #BiomeVariantId
+	biome!:    #BiomeId
+	biome_ref: _biomeIDs[biome] @rawgen(-)
+	weight!:   int32 & >=1
+}
+
 // リージョン regions の行の id
 #RegionId: #EntityID @rawgen(defined)
 
@@ -1781,6 +1816,8 @@ import (
 	remains?:          [...#Remains]
 	decors?:           [...#Decor]
 	crashSites?:       [...#CrashSite]
+	biomes?:           [...#Biome]
+	biomeVariants?:    [...#BiomeVariant]
 	scatterZones?:     [...#ScatterZone]
 	mapGlyphs?:        [...#MapGlyph]
 	spriteSheets?:     [...#SpriteSheet]
@@ -1870,6 +1907,8 @@ import (
 	itemTableIds_unique:      {for i, x in itemTables {(x.id): i}}         @rawgen(-)
 	enemyTableIds_unique:     {for i, x in enemyTables {(x.id): i}}        @rawgen(-)
 	crashSiteIds_unique:      {for i, x in crashSites {(x.id): i}}         @rawgen(-)
+	biomeIds_unique:          {for i, x in biomes {(x.id): i}}             @rawgen(-)
+	biomeVariantIds_unique:   {for i, x in biomeVariants {(x.id): i}}      @rawgen(-)
 	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)

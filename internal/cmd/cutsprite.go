@@ -19,6 +19,9 @@ const spriteCellSize = 32
 // outFlag は書き出し先を受け取るフラグの名前
 const outFlag = "out"
 
+// outPNGUsage は PNG を書き出すサブコマンドの出力先のフラグの説明
+const outPNGUsage = "output png path"
+
 // errNoImageArg は切り出す画像のパスが渡されないときに返す
 var errNoImageArg = errors.New("image path is required")
 

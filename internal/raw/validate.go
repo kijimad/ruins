@@ -48,6 +48,11 @@ var (
 	errRegionStageOpen               = errors.New("only the northmost region stage may omit maxDanger")
 	errDistrictWithoutRegion         = errors.New("district is in no region")
 	errOnceDistrict                  = errors.New("once district is misplaced")
+	errBiomeElevationWithRange       = errors.New("biome with minElevation has a temperature or precipitation range")
+	errBiomeRangeReversed            = errors.New("biome range min is not below max")
+	errBiomeRangeGap                 = errors.New("no biome covers the temperature and precipitation")
+	errBiomeRangeOverlap             = errors.New("biome ranges overlap")
+	errBiomeNoVariant                = errors.New("biome has no variant")
 )
 
 // validateRules は行の間の決まりのうち、CUE のスキーマで書かないものを検証する。
@@ -68,10 +73,72 @@ func validateRules(raws rawschema.Raws) error {
 		validateDoorSteps,
 		validateDungeonPortals,
 		validateCubes,
+		validateBiomes,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// validateBiomes は、生物群系の範囲の行がどの気温と降水でもちょうど1つ当たることと、どの生物群系も違いを持つことを検証する。
+// 範囲の端は整数で、当たる行は端と端の間で変わらないので、端の値と最も低い端の1つ下だけを調べれば全部を調べたことになる
+func validateBiomes(raws rawschema.Raws) error {
+	biomes := PtrSlice(raws.Biomes)
+	variants := map[rawschema.BiomeId]bool{}
+	for _, v := range PtrSlice(raws.BiomeVariants) {
+		variants[v.Biome] = true
+	}
+	var ranged []rawschema.Biome
+	temps, precips := []int{}, []int{0}
+	for _, b := range biomes {
+		if !variants[b.Id] {
+			return fmt.Errorf("biome %q: %w", b.Id, errBiomeNoVariant)
+		}
+		if b.MinElevation != nil {
+			if b.MinTemp != nil || b.MaxTemp != nil || b.MinPrecip != nil || b.MaxPrecip != nil {
+				return fmt.Errorf("biome %q: %w", b.Id, errBiomeElevationWithRange)
+			}
+			continue
+		}
+		if (b.MinTemp != nil && b.MaxTemp != nil && *b.MinTemp >= *b.MaxTemp) || (b.MinPrecip != nil && b.MaxPrecip != nil && *b.MinPrecip >= *b.MaxPrecip) {
+			return fmt.Errorf("biome %q: %w", b.Id, errBiomeRangeReversed)
+		}
+		ranged = append(ranged, b)
+		for _, t := range []*int{b.MinTemp, b.MaxTemp} {
+			if t != nil {
+				temps = append(temps, *t)
+			}
+		}
+		for _, p := range []*int{b.MinPrecip, b.MaxPrecip} {
+			if p != nil {
+				precips = append(precips, *p)
+			}
+		}
+	}
+	if len(ranged) == 0 {
+		return nil
+	}
+	if len(temps) == 0 {
+		temps = append(temps, 0)
+	}
+	temps = append(temps, slices.Min(temps)-1)
+	for _, t := range temps {
+		for _, p := range precips {
+			n := 0
+			for _, b := range ranged {
+				if BiomeContains(b, float64(t), float64(p)) {
+					n++
+				}
+			}
+			switch {
+			case n == 0:
+				return fmt.Errorf("temp %d precip %d: %w", t, p, errBiomeRangeGap)
+			case n > 1:
+				return fmt.Errorf("temp %d precip %d: %w", t, p, errBiomeRangeOverlap)
+			}
 		}
 	}
 	return nil
