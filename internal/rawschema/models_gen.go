@@ -940,6 +940,9 @@ func ElementValues() []Element {
 
 // EnemySpawnerRaw 巣の敵を呼び続けるスポナー
 type EnemySpawnerRaw struct {
+	// CalamityWeight 予告付きの災厄で拠点の北に現れるときの重み。災厄はこの欄を持つスポナーから重みで1つ引く。省くと災厄では現れない
+	CalamityWeight *EntryWeight `json:"calamityWeight,omitempty"`
+
 	// EnemyTable 湧かせる敵を引く enemyTables の id
 	EnemyTable EnemyTableId `json:"enemyTable"`
 
@@ -1969,8 +1972,6 @@ type Member struct {
 
 	// Stock 店の在庫。持つ member は店を開く
 	Stock *[]ProfessionItem `json:"stock,omitempty"`
-
-	ViewDistance *ViewDistance `json:"viewDistance,omitempty"`
 }
 
 // MemberId member の行の id
@@ -3641,9 +3642,6 @@ type TreeStep struct {
 	// LargeTreeChance 木の周りにも木を足す確率
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
-
-// ViewDistance AI視界距離（タイル単位）
-type ViewDistance = int
 
 // Vitality 体力。HPに影響する
 type Vitality = int
