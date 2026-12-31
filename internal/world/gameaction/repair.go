@@ -4,6 +4,8 @@ import (
 	"errors"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -29,8 +31,26 @@ func RepairCheck(world w.World, actor, target ecs.Entity) (RequirementCheck, boo
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
+// RepairSpot は壊れた置物 target を直した乗り物を停める位置を、置物のあったマスから探して返す。
+// 直せる物でなければ ErrNotRepairable を、車体が空く所が無ければ ErrNoSpaceForRepair を返す
+func RepairSpot(world w.World, target ecs.Entity) (plane.Coord[consts.Tile], error) {
+	if !world.Components.Repair.Has(target) {
+		return plane.Coord[consts.Tile]{}, ErrNotRepairable
+	}
+	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.Repair.Get(target).Into)
+	if err != nil {
+		return plane.Coord[consts.Tile]{}, err
+	}
+	from := world.Components.GridElement.Get(target).Coord
+	at, ok := query.FindBodySpace(world, target, from, raw.VehicleBodyShape(row), query.BodySpawnReach)
+	if !ok {
+		return plane.Coord[consts.Tile]{}, ErrNoSpaceForRepair
+	}
+	return at, nil
+}
+
 // Repair は actor が壊れた置物 target を直し、出来た乗り物を返す。要る物が揃っていれば材料を使い、置物を消して、
-// 置物のあったマスから探して車体が空く所へ乗り物を停める。揃っていないか、停める所が無いか、乗り物の行を引けなければ何も変えずに error を返す
+// RepairSpot の位置へ乗り物を停める。揃っていないか、停める所が無いか、乗り物の行を引けなければ何も変えずに error を返す
 func Repair(world w.World, actor, target ecs.Entity) (ecs.Entity, error) {
 	check, ok := RepairCheck(world, actor, target)
 	if !ok {
@@ -39,16 +59,11 @@ func Repair(world w.World, actor, target ecs.Entity) (ecs.Entity, error) {
 	if !check.Met() {
 		return gc.InvalidEntity, errCannotRepair
 	}
-	into := world.Components.Repair.Get(target).Into
-	row, err := raw.GetVehicle(world.Resources.RawMaster, into)
+	at, err := RepairSpot(world, target)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
-	from := world.Components.GridElement.Get(target).Coord
-	at, ok := query.FindBodySpace(world, target, from, raw.VehicleBodyShape(row), query.BodySpawnReach)
-	if !ok {
-		return gc.InvalidEntity, ErrNoSpaceForRepair
-	}
+	into := world.Components.Repair.Get(target).Into
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return gc.InvalidEntity, err
 	}

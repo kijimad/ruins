@@ -1093,8 +1093,8 @@ import (
 	// 帯の形の条件を守るため30マスを超えない
 	body!:     [...#VehicleBodyTile] & [_, ...]
 	body_fits: true & len(body) <= 30 @rawgen(-)
-	// 燃料タンク
-	energyStore?: #EnergyStore
+	// 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
+	energyStore?: #EnergyStore & {max!: _}
 }
 
 // 車体の1マス。frame を持つ装着アイテムを置く

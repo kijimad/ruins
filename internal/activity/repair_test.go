@@ -45,6 +45,38 @@ func TestRepairBehavior_Validate_手の届かない物は直さない(t *testing
 	require.ErrorIs(t, err, errRepairOutOfReach)
 }
 
+func TestRepairBehavior_Validate_停める所が無ければ理由を返し直さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.GetUserSettings(world).Language = "en"
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnProp(world, "broken_bicycle", 11, 10)
+	require.NoError(t, err)
+	for _, id := range []rawschema.ItemId{"rusted_chain", "brown_gear", "monkey_wrench"} {
+		_, err := lifecycle.SpawnBackpackItem(world, id, 1)
+		require.NoError(t, err)
+	}
+	world.Components.Skills.Get(player).Get("mechanic").Value = 1
+	// 自転車の後ろの半分が入るマスを残さない
+	for y := range consts.Tile(40) {
+		for x := range consts.Tile(40) {
+			if (x == 10 && y == 10) || (x == 11 && y == 10) {
+				continue
+			}
+			_, err := lifecycle.SpawnTile(world, consts.TileNameWall, x, y, nil)
+			require.NoError(t, err)
+		}
+	}
+	query.InvalidateSpatialIndex(world)
+
+	err = (&RepairBehavior{}).Validate(NewRepairActivity(bike), player, world)
+
+	var ue *UserError
+	require.ErrorAs(t, err, &ue)
+	assert.Equal(t, "There is no room to repair Broken Bicycle.", ue.Msg)
+}
+
 func TestExecuteInteraction_Repair_壊れた自転車を直して乗り物にする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

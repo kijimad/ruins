@@ -45,8 +45,8 @@ func NewRepairActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は target が直せる物で手の届く所にあり、要る物が揃っていることを確かめる。揃っていなければ、足りない物を
-// 並べた UserError を返す
+// Validate は target が直せる物で手の届く所にあり、要る物が揃っていて、直した乗り物を停める所があることを確かめる。
+// 揃っていなければ足りない物を並べた UserError を、停める所が無ければその理由の UserError を返す
 func (rb *RepairBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
@@ -68,7 +68,11 @@ func (rb *RepairBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 		}
 		return &UserError{Msg: query.T(world, "Not enough to repair: %s", strings.Join(missing, ", "))}
 	}
-	return nil
+	_, err := gameaction.RepairSpot(world, p.Target)
+	if errors.Is(err, gameaction.ErrNoSpaceForRepair) {
+		return &UserError{Msg: query.T(world, "There is no room to repair %s.", query.GetEntityName(p.Target, world))}
+	}
+	return err
 }
 
 // Start はBehaviorの実装
@@ -76,24 +80,18 @@ func (rb *RepairBehavior) Start(_ *gc.Activity, _ ecs.Entity, _ w.World) error {
 	return nil
 }
 
-// DoTurn は target を直す。停める所が無ければ、理由を知らせて直さない
+// DoTurn は target を直す
 func (rb *RepairBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
 		return ErrParamsTypeMismatch
 	}
 	defer Complete(comp)
-	name := gamelog.Tag("item", query.GetEntityName(p.Target, world))
-	logger := gamelog.New(query.GetGameLog(world))
 	vehicle, err := gameaction.Repair(world, actor, p.Target)
-	if errors.Is(err, gameaction.ErrNoSpaceForRepair) {
-		logger.Markup(query.T(world, "There is no room to repair %s.", name)).Log()
-		return nil
-	}
 	if err != nil {
 		return err
 	}
-	logger.Markup(query.T(world, "You repaired it into %s.", gamelog.Tag("item", query.GetEntityName(vehicle, world)))).Log()
+	gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You repaired it into %s.", gamelog.Tag("item", query.GetEntityName(vehicle, world)))).Log()
 	return nil
 }
 

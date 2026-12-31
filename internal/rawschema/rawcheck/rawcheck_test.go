@@ -272,6 +272,36 @@ func TestValidate_ためて使う物(t *testing.T) {
 	}
 }
 
+func TestValidate_乗り物の燃料タンクは上限を持つ(t *testing.T) {
+	t.Parallel()
+	maxAmount := 100
+	tests := []struct {
+		name  string
+		store *rawschema.EnergyStore
+		want  []string
+	}{
+		{name: "上限のある燃料タンクは通る", store: &rawschema.EnergyStore{Kind: rawschema.EnergyKindHeat, Max: &maxAmount}, want: nil},
+		{name: "燃料タンクの無い乗り物は通る", store: nil, want: nil},
+		{name: "上限の無い燃料タンクは位置で返す", store: &rawschema.EnergyStore{Kind: rawschema.EnergyKindHeat}, want: []string{"vehicles.0.energyStore.max"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			raws := makeRefRaws(func(r *rawschema.Raws) {
+				(*r.Vehicles)[0].EnergyStore = tt.store
+			})
+			err := rawcheck.Validate(raws)
+			if tt.want == nil {
+				require.NoError(t, err)
+				return
+			}
+			var ce *rawcheck.Error
+			require.ErrorAs(t, err, &ce)
+			assert.Equal(t, tt.want, ce.Paths())
+		})
+	}
+}
+
 func TestError_Paths_位置を並べて重複を除く(t *testing.T) {
 	t.Parallel()
 

@@ -3638,7 +3638,7 @@ type Vehicle struct {
 
 	Description EntityDescription `json:"description"`
 
-	// EnergyStore 燃料タンク
+	// EnergyStore 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
 	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
 
 	Id VehicleId `json:"id"`
