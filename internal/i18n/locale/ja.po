@@ -1430,9 +1430,6 @@ msgstr "地面の飾り"
 msgid "Overworld"
 msgstr "オーバーワールド"
 
-msgid "Cube interior"
-msgstr "キューブ内部"
-
 msgid "Debug"
 msgstr "デバッグ"
 
@@ -1950,9 +1947,6 @@ msgstr "保管用の鉄の箱。乗り物の車体に置くと貨物を入れら
 msgid "Camp Lantern"
 msgstr "野営ランタン"
 
-msgid "A camp lantern. Deploy it into your cube's space to light the area."
-msgstr "野営ランタン。キューブの展開空間に装着すると周囲を照らす。"
-
 msgid "Workbench"
 msgstr "工作台"
 
@@ -1979,7 +1973,6 @@ msgstr "空き"
 
 msgid "Occupied"
 msgstr "ふさがっている"
-
 
 msgid "No items to deploy"
 msgstr "装着する物がない"
@@ -2115,9 +2108,6 @@ msgstr "下り階段"
 
 msgid "Stairs Up"
 msgstr "上り階段"
-
-msgid "Cube Exit"
-msgstr "出口"
 
 msgid "Wooden Bookshelf"
 msgstr "木製本棚"
@@ -6465,11 +6455,6 @@ msgstr "燃料モジュール。乗り物に装着すると燃料タンクを広
 msgid "The fuel tank is full."
 msgstr "燃料タンクは満タンだ。"
 
-
-
-
-
-
 msgid "Module"
 msgstr "拡張"
 
@@ -7376,11 +7361,6 @@ msgstr "松明。火種で点ける。燃やせる物を足せば燃え続ける
 msgid "A bicycle with a front basket. It needs no fuel and fits through narrow places."
 msgstr "前かごの付いた自転車。燃料が要らず、狭い所も通れる"
 
-
-
-
-
-
 msgid "Cannot sleep on a vehicle."
 msgstr "乗り物の上では眠れない。"
 
@@ -7393,12 +7373,8 @@ msgstr "ケーブルとトーチの付いた持ち運べるアーク溶接機。
 msgid "Welding"
 msgstr "溶接"
 
-
-
-
 msgid "Install part"
 msgstr "部品を付ける"
-
 
 msgid "Weld"
 msgstr "溶接する"
@@ -7409,7 +7385,6 @@ msgstr "付け外し:"
 msgid "Weld:"
 msgstr "溶接:"
 
-
 msgid "Not enough to remove %s: %s"
 msgstr "%sを外すのに足りない: %s"
 
@@ -7418,8 +7393,6 @@ msgstr "%sを付けるのに足りない: %s"
 
 msgid "Not enough to weld %s: %s"
 msgstr "%sを溶接するのに足りない: %s"
-
-
 
 msgid "You removed %s."
 msgstr "%sを外した。"
