@@ -243,9 +243,12 @@ func TestSuspendResume_持たれた物は地面に置かれた持ち主と一緒
 	world.Components.LocationInStorage.Add(bag, &gc.LocationInStorage{Owner: chest})
 	inBag := world.ECS.NewEntity()
 	world.Components.LocationInStorage.Add(inBag, &gc.LocationInStorage{Owner: bag})
-	vehicle := addStageEntity(t, world, stageB)
+	vehicleA := addStageEntity(t, world, stageA)
+	installed := world.ECS.NewEntity()
+	world.Components.LocationInstalled.Add(installed, &gc.LocationInstalled{Owner: vehicleA})
+	vehicleB := addStageEntity(t, world, stageB)
 	module := world.ECS.NewEntity()
-	world.Components.LocationInstalled.Add(module, &gc.LocationInstalled{Owner: vehicle})
+	world.Components.LocationInstalled.Add(module, &gc.LocationInstalled{Owner: vehicleB})
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 	playerCarried := world.ECS.NewEntity()
@@ -260,8 +263,10 @@ func TestSuspendResume_持たれた物は地面に置かれた持ち主と一緒
 		return out
 	}
 
+	require.Empty(t, suspended(), "退避の前は何も退避していない")
+
 	suspend(world, stageA)
-	assert.ElementsMatch(t, []ecs.Entity{npc, carried, worn, chest, bag, inBag}, suspended(),
+	assert.ElementsMatch(t, []ecs.Entity{npc, carried, worn, chest, bag, inBag, vehicleA, installed}, suspended(),
 		"地面に置かれた物と、それが持つ物と、持つ物がさらに持つ物を退避する。別のステージとプレイヤーの持ち物は残す")
 
 	resume(world, stageA)

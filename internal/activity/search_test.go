@@ -8,8 +8,10 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -202,4 +204,69 @@ func TestExecuteInteraction_複数ターンかけて探し終えると開く要�
 	req := lifecycle.ConsumeStateChange(world)
 	require.NotNil(t, req)
 	assert.Equal(t, gc.OpenStorage{StorageEntity: crate}, req.Payload)
+}
+
+func TestSearchBehavior_Paramsの型が違うとエラー(t *testing.T) {
+	t.Parallel()
+	b := &SearchBehavior{}
+	for _, tc := range []struct {
+		name string
+		call func(*gc.Activity, ecs.Entity, w.World) error
+	}{
+		{"Validate", b.Validate},
+		{"Start", b.Start},
+		{"DoTurn", b.DoTurn},
+		{"Finish", b.Finish},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			comp := &gc.Activity{BehaviorName: gc.BehaviorSearch}
+
+			assert.ErrorIs(t, tc.call(comp, player, world), ErrParamsTypeMismatch)
+		})
+	}
+}
+
+func TestSearchBehavior_Finish_収納が消えていれば画面を開く要求を出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
+	require.NoError(t, err)
+	comp := NewSearchActivity(crate, world)
+	world.ECS.RemoveEntity(crate)
+
+	require.NoError(t, (&SearchBehavior{}).Finish(comp, player, world))
+
+	assert.Nil(t, lifecycle.ConsumeStateChange(world))
+}
+
+func TestSearchBehavior_Canceled_Paramsの型が違っても既定の文言で中断を伝える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	comp := &gc.Activity{BehaviorName: gc.BehaviorSearch}
+
+	require.NoError(t, (&SearchBehavior{}).Canceled(comp, player, world))
+
+	assert.Equal(t, []string{query.T(world, "interrupted searching")}, query.GetGameLog(world).GetRecent(1))
+}
+
+func TestSearchBehavior_Canceled_プレイヤー以外の中断はログに出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "fireball")
+	require.NoError(t, err)
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
+	require.NoError(t, err)
+	before := query.GetGameLog(world).Version()
+
+	require.NoError(t, (&SearchBehavior{}).Canceled(NewSearchActivity(crate, world), enemy, world))
+
+	assert.Equal(t, before, query.GetGameLog(world).Version())
 }
