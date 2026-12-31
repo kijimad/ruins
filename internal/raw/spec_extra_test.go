@@ -218,51 +218,26 @@ func TestNewItemSpec_装着は複数の能力を同時に持てる(t *testing.T)
 
 	str := `
 [[Items]]
-Name = "多機能ベッド"
-id = "多機能ベッド"
-Description = "収納と寝具を兼ねる装着"
+Name = "灯り付きの箱"
+id = "灯り付きの箱"
+Description = "収納と灯りを兼ねる装着"
 
 [Items.Deployable.Storage]
 maxWeight = "10 kg"
 
-[Items.Deployable.Bedding]
-quality = 120
+[Items.Deployable.LightSource]
+radius = 3
+color = "white"
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)
 
-	spec, err := NewItemSpec(raws, "多機能ベッド")
+	spec, err := NewItemSpec(raws, "灯り付きの箱")
 	require.NoError(t, err)
 
 	// 能力は独立した枝なので両立する
 	require.NotNil(t, spec.StorageCapacity, "収納を持つ")
-	require.NotNil(t, spec.Bedding, "寝具を持つ")
-	assert.Equal(t, consts.Percent(120), spec.Bedding.Quality)
-}
-
-func TestNewItemSpec_装着寝具設備が設定される(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Items]]
-Name = "野営ベッド"
-id = "野営ベッド"
-Description = "装着する寝具"
-
-[Items.Deployable.Bedding]
-quality = 150
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	spec, err := NewItemSpec(raws, "野営ベッド")
-	require.NoError(t, err)
-
-	require.NotNil(t, spec.Deployable, "装着マーカーが付く")
-	require.NotNil(t, spec.Bedding, "寝具設備は Bedding を持つ")
-	assert.Equal(t, consts.Percent(150), spec.Bedding.Quality)
-	// 寝具は受動。フィールドで拾える・開ける相互作用は持たない
-	assert.Empty(t, spec.Interactable.Interactions, "寝具設備はフィールド相互作用ゼロ")
+	require.NotNil(t, spec.LightSource, "灯りを持つ")
 }
 
 func TestNewItemSpec_本が設定される(t *testing.T) {
@@ -431,15 +406,15 @@ AttackCategory = "sword"
 Name = "レイガン"
 id = "レイガン"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 4
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "フェライトコア"
 Amount = 2
 
-[[Recipes.Tools]]
+[[Recipes.Requires.Tools]]
 Category = "heating"
 Grade = 2
 `
@@ -497,7 +472,7 @@ TargetNum = "SINGLE"
 Name = "改造拳銃"
 id = "改造拳銃"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 3
 `
@@ -538,7 +513,7 @@ func TestNewRecipeSpec_対応アイテム無しはエラー(t *testing.T) {
 Name = "対応アイテムなしレシピ"
 id = "対応アイテムなしレシピ"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 1
 `
@@ -840,4 +815,24 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 		{true, false, false, false},
 		{false, false, false, false},
 	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
+}
+
+func TestNewPropSpec_直し方を持つ置物は直す相互作用と直し方を持つ(t *testing.T) {
+	t.Parallel()
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+
+	spec, err := NewPropSpec(raws, "broken_bicycle")
+	require.NoError(t, err)
+
+	require.NotNil(t, spec.Repair)
+	assert.Equal(t, gc.Repair{
+		Into: "bicycle",
+		Requires: gc.Requirements{
+			Inputs: []gc.RecipeInput{{ID: "rusted_chain", Amount: 1}, {ID: "brown_gear", Amount: 1}},
+			Tools:  []gc.ToolRequirement{{Category: "prying", Grade: 1}},
+			Skills: []gc.SkillRequirement{{ID: "mechanic", Level: 1}},
+		},
+	}, *spec.Repair)
+	assert.Contains(t, spec.Interactable.Interactions, gc.InteractionRepair)
 }

@@ -96,16 +96,20 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
 
-func TestFacilityCellFree_車体の外と操縦盤のマスは空きとみなさない(t *testing.T) {
+func TestFacilityCellFree_車体の外と設備のあるマスは空きとみなさない(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
+	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = PlaceFacility(world, vehicle, item, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 
 	got := []bool{
 		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 8, Y: 13}),
 		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 11, Y: 10}),
 		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 10, Y: 10}),
 	}
-	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、中心は操縦盤があるので空きでない")
+	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、位置は設備があるので空きでない")
 }
 
 func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
@@ -256,101 +260,18 @@ func TestRemoveFacility_中身が残ると撤去しない(t *testing.T) {
 	assert.True(t, world.Components.LocationOnField.Has(placed), "撤去しないのでフィールドに残る")
 }
 
-func TestRemoveFacility_操縦盤を外すと運転できず位置はそのまま(t *testing.T) {
-	t.Parallel()
-	world, vehicle := parkedVehicleWithPlayer(t)
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	at := world.Components.GridElement.Get(vehicle).Coord
-	seat, ok := query.FacilityAt(world, at)
-	require.True(t, ok)
-
-	require.NoError(t, RemoveFacility(world, seat, player))
-
-	_, hasControls := query.VehicleControlsOf(world, vehicle)
-	assert.Equal(t, []any{true, false, at}, []any{world.Components.LocationInBackpack.Has(seat), hasControls, world.Components.GridElement.Get(vehicle).Coord})
-}
-
-func TestPlaceFacility_操縦盤を置き直すと乗り物の位置がそのマスへ移る(t *testing.T) {
-	t.Parallel()
-	world, vehicle := parkedVehicleWithPlayer(t)
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	at := world.Components.GridElement.Get(vehicle).Coord
-	seat, ok := query.FacilityAt(world, at)
-	require.True(t, ok)
-	require.NoError(t, RemoveFacility(world, seat, player))
-
-	to := at.Add(plane.Coord[consts.Tile]{X: -1})
-	_, err = PlaceFacility(world, vehicle, seat, to)
-	require.NoError(t, err)
-
-	got, ok := query.VehicleControlsOf(world, vehicle)
-	assert.Equal(t, []any{seat, true, to}, []any{got, ok, world.Components.GridElement.Get(vehicle).Coord})
-}
-
-func TestPlaceFacility_操縦盤を置き直すと元のマスの枠を外せる(t *testing.T) {
-	t.Parallel()
-	world, vehicle := parkedVehicleWithPlayer(t)
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	at := world.Components.GridElement.Get(vehicle).Coord
-	seat, ok := query.FacilityAt(world, at)
-	require.True(t, ok)
-	require.NoError(t, RemoveFacility(world, seat, player))
-	before := query.CanRemoveFrame(world, vehicle, at)
-
-	_, err = PlaceFacility(world, vehicle, seat, at.Add(plane.Coord[consts.Tile]{X: -1}))
-	require.NoError(t, err)
-	after := query.CanRemoveFrame(world, vehicle, at)
-	tiles := len(query.BodyTiles(world, vehicle))
-	require.NoError(t, RemoveFrame(world, vehicle, at, player))
-
-	assert.Equal(t, []any{false, true, tiles - 1}, []any{before, after, len(query.BodyTiles(world, vehicle))},
-		"乗り物の位置のマスの枠は外せず、操縦盤を置き直して位置が移ると外せ、外しても車体は分かれない")
-}
-
-func TestPlaceFacility_操縦盤のある車体へ2つ目の操縦盤は置けない(t *testing.T) {
-	t.Parallel()
-	world, vehicle := parkedVehicleWithPlayer(t)
-	second, err := SpawnBackpackItem(world, "deployable_cube_controls", 1)
-	require.NoError(t, err)
-
-	at := world.Components.GridElement.Get(vehicle).Coord
-	_, err = PlaceFacility(world, vehicle, second, at.Add(plane.Coord[consts.Tile]{X: -1}))
-	require.ErrorIs(t, err, ErrVehicleHasControls)
-}
-
 func TestMoveFacility(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
-	seat, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
-	require.True(t, ok)
-
-	require.NoError(t, MoveFacility(world, vehicle, seat, plane.Coord[consts.Tile]{X: 8, Y: 12}))
-	require.Error(t, MoveFacility(world, vehicle, seat, plane.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
-
-	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []plane.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(vehicle).Coord}, "乗り物の位置も操縦盤に合わせて動く")
-}
-
-func TestFrame_置いた枠の上に落とした枠のアイテムは外す対象にも空きにもならない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	storage, err := PlaceFacility(world, vehicle, item, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	at := plane.Coord[consts.Tile]{X: 8, Y: 13}
-	dropped, err := SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
-	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
 
-	assert.False(t, FacilityCellFree(world, vehicle, at), "落ちている物があるマスに設備は置けない")
-	require.NoError(t, RemoveFrame(world, vehicle, at, player))
-	assert.Equal(t, []bool{false, true}, []bool{
-		query.InVehicleBody(world, vehicle, at),
-		world.Components.LocationOnField.Has(dropped),
-	}, "外れるのは置いた枠で、落とした枠のアイテムは床に残る")
+	require.NoError(t, MoveFacility(world, vehicle, storage, plane.Coord[consts.Tile]{X: 8, Y: 12}))
+	require.Error(t, MoveFacility(world, vehicle, storage, plane.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
+
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 10, Y: 10}}, []plane.Coord[consts.Tile]{world.Components.GridElement.Get(storage).Coord, world.Components.GridElement.Get(vehicle).Coord}, "設備だけが動き、乗り物の位置は動かない")
 }
 
 func TestFacility_枠は設備として置くことも移すことも戻すこともできない(t *testing.T) {
@@ -406,200 +327,4 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 
 	require.NoError(t, RemoveFacility(world, lamp, player))
 	assert.False(t, query.LightLit(world, lamp), "持ち物の中では照らさない")
-}
-
-// frameFixture は停めた乗り物と、枠のアイテムを1つバックパックに持つプレイヤーの組。
-type frameFixture struct {
-	world   w.World
-	vehicle ecs.Entity
-	frame   ecs.Entity
-	player  ecs.Entity
-}
-
-func newFrameFixture(t *testing.T) frameFixture {
-	t.Helper()
-	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	frame, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
-	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
-	require.ElementsMatch(t, []plane.Coord[consts.Tile]{
-		{X: 8, Y: 10}, {X: 9, Y: 10}, {X: 10, Y: 10},
-		{X: 8, Y: 11}, {X: 9, Y: 11}, {X: 10, Y: 11},
-		{X: 8, Y: 12}, {X: 9, Y: 12}, {X: 10, Y: 12},
-		{X: 8, Y: 13}, {X: 9, Y: 13}, {X: 10, Y: 13},
-	}, query.BodyTiles(world, vehicle), "各テストが選ぶマスは、この車体の形を前提にする")
-	return frameFixture{world: world, vehicle: vehicle, frame: frame, player: player}
-}
-
-func TestPlaceFrame_車体の隣へ置いた枠は車体の床になる(t *testing.T) {
-	t.Parallel()
-	f := newFrameFixture(t)
-	world, vehicle, frame := f.world, f.vehicle, f.frame
-	tiles := len(query.BodyTiles(world, vehicle))
-	at := plane.Coord[consts.Tile]{X: 11, Y: 10}
-
-	require.NoError(t, PlaceFrame(world, vehicle, frame, at))
-
-	require.True(t, world.Components.GridElement.Has(frame))
-	assert.Equal(t, at, world.Components.GridElement.Get(frame).Coord)
-	assert.Equal(t, []bool{true, false, true, false, true, true}, []bool{
-		world.Components.Prop.Has(frame),
-		world.Components.Item.Has(frame),
-		world.Components.LocationOnField.Has(frame),
-		world.Components.LocationInBackpack.Has(frame),
-		query.IsPlacedFrame(world, frame),
-		query.InVehicleBody(world, vehicle, at),
-	}, "置いた枠は Item を外して Prop になり、フィールドへ移って車体のマスに加わる")
-	assert.Len(t, query.BodyTiles(world, vehicle), tiles+1, "車体が1マス広がる")
-}
-
-func TestPlaceFrame_置けないマスには置かずバックパックに残す(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name  string
-		coord plane.Coord[consts.Tile]
-	}{
-		{name: "車体に接しないマス", coord: plane.Coord[consts.Tile]{X: 13, Y: 10}},
-		{name: "すでに車体のマス", coord: plane.Coord[consts.Tile]{X: 9, Y: 11}},
-		{name: "斜めにだけ接するマス", coord: plane.Coord[consts.Tile]{X: 11, Y: 9}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			f := newFrameFixture(t)
-			world, vehicle, frame, player := f.world, f.vehicle, f.frame, f.player
-			tiles := len(query.BodyTiles(world, vehicle))
-
-			err := PlaceFrame(world, vehicle, frame, tt.coord)
-
-			require.ErrorIs(t, err, ErrFrameNotPlaceable)
-			require.True(t, world.Components.LocationInBackpack.Has(frame), "置けなければバックパックに残る")
-			assert.Equal(t, player, world.Components.LocationInBackpack.Get(frame).Owner)
-			assert.True(t, world.Components.Item.Has(frame), "アイテムのまま")
-			assert.Len(t, query.BodyTiles(world, vehicle), tiles, "車体は変わらない")
-		})
-	}
-}
-
-func TestPlaceFrame_枠でないアイテムやバックパックの外の枠は置かない(t *testing.T) {
-	t.Parallel()
-	at := plane.Coord[consts.Tile]{X: 11, Y: 10}
-
-	t.Run("枠でないアイテム", func(t *testing.T) {
-		t.Parallel()
-		f := newFrameFixture(t)
-		world, vehicle, player := f.world, f.vehicle, f.player
-		sword, err := SpawnBackpackItem(world, "wooden_sword", 1)
-		require.NoError(t, err)
-		tiles := len(query.BodyTiles(world, vehicle))
-
-		err = PlaceFrame(world, vehicle, sword, at)
-
-		require.Error(t, err)
-		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "枠でないアイテムは、置けるマスでも断る")
-		require.Equal(t, []bool{true, false}, []bool{
-			world.Components.LocationInBackpack.Has(sword),
-			world.Components.Prop.Has(sword),
-		}, "バックパックに残り、造作にならない")
-		assert.Equal(t, player, world.Components.LocationInBackpack.Get(sword).Owner)
-		assert.Len(t, query.BodyTiles(world, vehicle), tiles)
-	})
-
-	t.Run("床に落ちている枠", func(t *testing.T) {
-		t.Parallel()
-		f := newFrameFixture(t)
-		world, vehicle := f.world, f.vehicle
-		dropped, err := SpawnFieldItem(world, "cube_frame", 3, 3, 1)
-		require.NoError(t, err)
-		query.InvalidateSpatialIndex(world)
-		tiles := len(query.BodyTiles(world, vehicle))
-
-		err = PlaceFrame(world, vehicle, dropped, at)
-
-		require.Error(t, err)
-		require.NotErrorIs(t, err, ErrFrameNotPlaceable, "バックパックの外の枠は、置けるマスでも断る")
-		require.True(t, world.Components.GridElement.Has(dropped))
-		assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 3}, world.Components.GridElement.Get(dropped).Coord, "落ちていた場所に残る")
-		assert.Equal(t, []bool{true, true, false}, []bool{
-			world.Components.LocationOnField.Has(dropped),
-			world.Components.Item.Has(dropped),
-			query.IsPlacedFrame(world, dropped),
-		}, "フィールドのアイテムのままで、車体の枠にならない")
-		assert.Len(t, query.BodyTiles(world, vehicle), tiles)
-	})
-}
-
-func TestRemoveFrame_外せないマスの枠は外さない(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name  string
-		coord plane.Coord[consts.Tile]
-	}{
-		{name: "乗り物の位置のマス", coord: plane.Coord[consts.Tile]{X: 10, Y: 10}},
-		{name: "車体の外のマス", coord: plane.Coord[consts.Tile]{X: 12, Y: 10}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			f := newFrameFixture(t)
-			world, vehicle, player := f.world, f.vehicle, f.player
-			tiles := len(query.BodyTiles(world, vehicle))
-
-			err := RemoveFrame(world, vehicle, tt.coord, player)
-
-			require.ErrorIs(t, err, ErrFrameNotRemovable)
-			assert.Len(t, query.BodyTiles(world, vehicle), tiles, "車体は変わらない")
-		})
-	}
-}
-
-func TestRemoveFrame_外すと車体が分かれる枠は外さない(t *testing.T) {
-	t.Parallel()
-	f := newFrameFixture(t)
-	world, vehicle, frame, player := f.world, f.vehicle, f.frame, f.player
-	bridge := plane.Coord[consts.Tile]{X: 11, Y: 10}
-	tip := plane.Coord[consts.Tile]{X: 12, Y: 10}
-	require.NoError(t, PlaceFrame(world, vehicle, frame, bridge))
-	second, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
-	require.NoError(t, err)
-	require.NoError(t, PlaceFrame(world, vehicle, second, tip))
-	tiles := len(query.BodyTiles(world, vehicle))
-
-	err = RemoveFrame(world, vehicle, bridge, player)
-
-	require.ErrorIs(t, err, ErrFrameNotRemovable)
-	assert.Equal(t, []bool{true, false, true, true, true}, []bool{
-		query.IsPlacedFrame(world, frame),
-		world.Components.LocationInBackpack.Has(frame),
-		query.IsPlacedFrame(world, second),
-		query.InVehicleBody(world, vehicle, bridge),
-		query.InVehicleBody(world, vehicle, tip),
-	}, "つなぎの枠は置かれたまま残り、先の枠も車体から離れない")
-	assert.Len(t, query.BodyTiles(world, vehicle), tiles, "車体は変わらない")
-}
-
-func TestRemoveFrame_置き足した枠を外すとアイテムに戻ってバックパックへ入る(t *testing.T) {
-	t.Parallel()
-	f := newFrameFixture(t)
-	world, vehicle, frame, player := f.world, f.vehicle, f.frame, f.player
-	tiles := len(query.BodyTiles(world, vehicle))
-	at := plane.Coord[consts.Tile]{X: 11, Y: 10}
-	require.NoError(t, PlaceFrame(world, vehicle, frame, at))
-
-	require.NoError(t, RemoveFrame(world, vehicle, at, player))
-
-	assert.Equal(t, []bool{false, true, false, false}, []bool{
-		world.Components.Prop.Has(frame),
-		world.Components.Item.Has(frame),
-		world.Components.LocationOnField.Has(frame),
-		world.Components.GridElement.Has(frame),
-	}, "Prop を外して Item に戻り、フィールドから消える")
-	require.True(t, world.Components.LocationInBackpack.Has(frame))
-	assert.Equal(t, player, world.Components.LocationInBackpack.Get(frame).Owner, "外した人のバックパックへ入る")
-	assert.Len(t, query.BodyTiles(world, vehicle), tiles, "車体は置き足す前の広さへ戻る")
-	assert.False(t, query.InVehicleBody(world, vehicle, at))
 }

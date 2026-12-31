@@ -3,6 +3,7 @@ package balance
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -15,6 +16,17 @@ func DriveRangeTiles(fuel consts.Heat, load consts.Milligram) float64 {
 		return 0
 	}
 	return float64(fuel) / float64(cost)
+}
+
+// BaseFuelCapacity は raw の乗り物のうち、一番大きい燃料タンクの容量を返す。燃料で走る乗り物が無ければ0
+func BaseFuelCapacity(master rawschema.Raws) consts.Heat {
+	most := 0
+	for _, v := range raw.PtrSlice(master.Vehicles) {
+		if v.EnergyStore != nil && v.EnergyStore.Max != nil {
+			most = max(most, *v.EnergyStore.Max)
+		}
+	}
+	return consts.Heat(most)
 }
 
 // hearthPerMinute は炉が毎分使う熱量。炉はどれも同じ速さ・熱・灯りで、違いは絵と置かれる場所だけにする

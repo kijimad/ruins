@@ -59,7 +59,7 @@ func itemUsesReport(raws rawschema.Raws) (string, error) {
 	}
 	recipeInputs := map[rawschema.ItemId]bool{}
 	for _, r := range PtrSlice(raws.Recipes) {
-		for _, in := range r.Inputs {
+		for _, in := range PtrSlice(r.Requires.Inputs) {
 			recipeInputs[in.Id] = true
 		}
 	}

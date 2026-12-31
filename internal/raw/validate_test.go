@@ -347,24 +347,27 @@ func TestValidateDungeonPortals(t *testing.T) {
 func TestValidateVehicles(t *testing.T) {
 	t.Parallel()
 	items := &[]rawschema.Item{
-		{Id: "controls", Deployable: &rawschema.Deployable{VehicleControls: &rawschema.VehicleControls{}}},
 		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.VehicleFrame{}}},
 		{Id: "stick"},
 	}
+	tile := func(dx, dy int, frame rawschema.ItemId) rawschema.VehicleBodyTile {
+		return rawschema.VehicleBodyTile{Dx: dx, Dy: dy, Frame: frame}
+	}
 	tests := []struct {
-		name     string
-		controls string
-		frame    string
-		wantErr  error
+		name    string
+		body    []rawschema.VehicleBodyTile
+		wantErr error
 	}{
-		{name: "操縦盤と枠を指せば通る", controls: "controls", frame: "frame"},
-		{name: "操縦盤に枠を指すとエラー", controls: "frame", frame: "frame", wantErr: errVehiclePartWrongKind},
-		{name: "枠に装着できない物を指すとエラー", controls: "controls", frame: "stick", wantErr: errVehiclePartWrongKind},
+		{name: "位置から上下左右につながる枠なら通る", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 1, "frame"), tile(-1, 1, "frame")}},
+		{name: "枠に装着できない物を指すとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 1, "stick")}, wantErr: errVehiclePartWrongKind},
+		{name: "先頭のマスが位置に無いとエラー", body: []rawschema.VehicleBodyTile{tile(0, 1, "frame"), tile(0, 0, "frame")}, wantErr: errVehicleBodyOrigin},
+		{name: "マスが重なるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 0, "frame")}, wantErr: errVehicleBodyOverlap},
+		{name: "斜めにしか接しないマスがあるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(1, 1, "frame")}, wantErr: errVehicleBodyDisconnected},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateVehicles(rawschema.Raws{Items: items, Vehicles: &[]rawschema.Vehicle{{Id: "cube", Controls: rawschema.ItemId(tt.controls), Frame: rawschema.ItemId(tt.frame)}}})
+			err := validateVehicles(rawschema.Raws{Items: items, Vehicles: &[]rawschema.Vehicle{{Id: "bicycle", Body: tt.body}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return

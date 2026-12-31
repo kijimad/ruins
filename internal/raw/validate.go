@@ -16,6 +16,9 @@ var (
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
 	errVehiclePartWrongKind          = errors.New("vehicle part item is not the required deployable")
+	errVehicleBodyOrigin             = errors.New("vehicle body does not start at 0,0")
+	errVehicleBodyOverlap            = errors.New("vehicle body tiles overlap")
+	errVehicleBodyDisconnected       = errors.New("vehicle body tiles are not connected")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -114,24 +117,43 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateVehicles は乗り物の操縦盤と枠が、それぞれ操縦盤と枠の装着アイテムを指すことを検証する
+// validateVehicles は乗り物の車体の各マスが枠の装着アイテムを指し、先頭のマスが位置 0,0 にあり、マスが重ならずに
+// 上下左右でつながることを検証する。車体は位置からつながる枠の集まりなので、つながらないマスは車体にならない
 func validateVehicles(raws rawschema.Raws) error {
-	for _, c := range PtrSlice(raws.Vehicles) {
-		parts := []struct {
-			id rawschema.ItemId
-			ok func(*rawschema.Deployable) bool
-		}{
-			{c.Controls, func(d *rawschema.Deployable) bool { return d.VehicleControls != nil }},
-			{c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},
+	for _, v := range PtrSlice(raws.Vehicles) {
+		if v.Body[0].Dx != 0 || v.Body[0].Dy != 0 {
+			return fmt.Errorf("vehicle %q: %w", v.Id, errVehicleBodyOrigin)
 		}
-		for _, p := range parts {
-			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, p.id)
+		tiles := map[[2]int]bool{}
+		for _, t := range v.Body {
+			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, t.Frame)
 			if !ok {
-				return fmt.Errorf("vehicle %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
+				return fmt.Errorf("vehicle %q: %w", v.Id, NewKeyNotFoundError(t.Frame, "Items"))
 			}
-			if item.Deployable == nil || !p.ok(item.Deployable) {
-				return fmt.Errorf("vehicle %q part %q: %w", c.Id, p.id, errVehiclePartWrongKind)
+			if item.Deployable == nil || item.Deployable.Frame == nil {
+				return fmt.Errorf("vehicle %q part %q: %w", v.Id, t.Frame, errVehiclePartWrongKind)
 			}
+			key := [2]int{t.Dx, t.Dy}
+			if tiles[key] {
+				return fmt.Errorf("vehicle %q tile %d,%d: %w", v.Id, t.Dx, t.Dy, errVehicleBodyOverlap)
+			}
+			tiles[key] = true
+		}
+		seen := map[[2]int]bool{{0, 0}: true}
+		stack := [][2]int{{0, 0}}
+		for len(stack) > 0 {
+			c := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			for _, d := range [][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
+				n := [2]int{c[0] + d[0], c[1] + d[1]}
+				if tiles[n] && !seen[n] {
+					seen[n] = true
+					stack = append(stack, n)
+				}
+			}
+		}
+		if len(seen) != len(tiles) {
+			return fmt.Errorf("vehicle %q: %w", v.Id, errVehicleBodyDisconnected)
 		}
 	}
 	return nil

@@ -354,7 +354,11 @@ func spawnVehicleNearPlayer(world w.World, id rawschema.VehicleId) error {
 	if err != nil {
 		return err
 	}
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
+	if err != nil {
+		return err
+	}
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, playerGrid.Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(row), query.BodySpawnReach)
 	if !ok {
 		return fmt.Errorf("no space to place the vehicle near %s", playerGrid.Coord)
 	}

@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"image"
 	"math"
 	"testing"
 
@@ -21,6 +22,10 @@ func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にす�
 	require.NoError(t, err)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, vehicle, item, center)
+	require.NoError(t, err)
 	lifecycle.TurnVehicle(world, vehicle, plane.Coord[consts.Tile]{X: 1})
 
 	var v vehicleView
@@ -28,7 +33,7 @@ func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にす�
 	require.Len(t, v.tiles, 12, "車体の12マスすべてに表がある")
 
 	at := func(x, y consts.Tile) bodyXform { return v.tiles[plane.Coord[consts.Tile]{X: x, Y: y}] }
-	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
+	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "設備を置いたマスは設備、枠だけのマスは設備でない")
 	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
 
@@ -89,4 +94,17 @@ func TestBodyXformGeoM_applyと同じ回し方で点を写す(t *testing.T) {
 		gx, gy := g.Apply(p[0], p[1])
 		assert.InDeltaSlice(t, []float64{wx, wy}, []float64{gx, gy}, 1e-9)
 	}
+}
+
+func TestBodyXformFloorGeoM_枠の絵をマスの中心の周りに前の向きへ回す(t *testing.T) {
+	t.Parallel()
+
+	xf := bodyXform{cx: 10.5, cz: 10.5, cos: 1, facing: facingAngle(plane.Coord[consts.Tile]{X: 1})}
+	g := xf.floorGeoM(image.Rect(0, 0, 32, 32), plane.Coord[consts.Tile]{X: 9, Y: 10})
+	got := make([]float64, 0, 4)
+	for _, p := range [][2]float64{{0, 0}, {32, 0}} {
+		x, y := g.Apply(p[0], p[1])
+		got = append(got, x, y)
+	}
+	assert.InDeltaSlice(t, []float64{10, 10, 10, 11}, got, 1e-9, "東を向くと、絵の上の辺はマスの右の辺へ回る")
 }

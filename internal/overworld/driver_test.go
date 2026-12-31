@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -69,52 +70,22 @@ func TestDriver_MaybeShift_北へ進むとシフトする(t *testing.T) {
 	assert.Equal(t, testChunkH, world.Components.GridElement.Get(player).Y, "プレイヤーは中央へ戻る")
 }
 
-func TestDriver_MaybeShift_停めている間はシフトせず運転するとシフトする(t *testing.T) {
+func TestDriver_MaybeShift_停めた乗り物があってもシフトする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	_, err = lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 	world.Components.GridElement.Get(player).Y = 0
 
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
-	assert.False(t, shifted, "停めている間は北の端にいてもシフトしない")
-	assert.Equal(t, 0, int(s.NorthIndex()))
-	at := world.Components.GridElement.Get(player).Coord
-	assert.Equal(t, consts.Tile(0), at.Y)
-	assert.False(t, query.CanMoveTo(world, plane.Coord[consts.Tile]{X: at.X, Y: -1}, at, player), "停めている間は北の端から先へ進めない")
 
-	lifecycle.StartDriving(world, vehicle)
-	shifted, err = s.MaybeShift(world)
-	require.NoError(t, err)
-	assert.True(t, shifted, "運転すると北へシフトする")
-	assert.Equal(t, 1, int(s.NorthIndex()))
-	assert.Equal(t, testChunkH, world.Components.GridElement.Get(player).Y, "プレイヤーは中央へ戻る")
-}
-
-func TestDriver_MaybeShift_停めた乗り物があっても別の乗り物を運転するとシフトする(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
-	require.NoError(t, s.Start(world))
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	at := world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4})
-	_, err = lifecycle.SpawnVehicle(world, "cube", at)
-	require.NoError(t, err)
-	second, err := lifecycle.SpawnVehicle(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 4}))
-	require.NoError(t, err)
-	lifecycle.StartDriving(world, second)
-	world.Components.GridElement.Get(player).Y = 0
-
-	shifted, err := s.MaybeShift(world)
-	require.NoError(t, err)
-
-	assert.True(t, shifted, "運転している乗り物があれば、停めた乗り物があってもずれる")
+	assert.Equal(t, []any{true, 1, testChunkH}, []any{shifted, int(s.NorthIndex()), world.Components.GridElement.Get(player).Y},
+		"停めた乗り物は帯を止めず、北へシフトしてプレイヤーは中央へ戻る")
 }
 
 func TestDriver_MaybeShift_複数チャンク跨ぎで連続シフト(t *testing.T) {
@@ -510,25 +481,32 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	require.True(t, shifted)
 
 	assert.False(t, world.ECS.Alive(left), "置いていった乗り物は消える")
-	seats := 0
-	q := query.ActiveFilter1[gc.VehicleControls](world).Query()
+	frames := 0
+	q := query.ActiveFilter1[gc.VehicleFrame](world).Query()
 	for q.Next() {
-		seats++
+		if query.IsPlacedFrame(world, q.Entity()) {
+			frames++
+		}
 	}
-	assert.Equal(t, 1, seats, "消えた乗り物の操縦盤は残らず、運転している乗り物の操縦盤だけが残る")
+	assert.Equal(t, len(query.BodyTiles(world, driven)), frames, "消えた乗り物の枠は残らず、運転している乗り物の枠だけが残る")
 }
 
-// 運転している車体が南端の行に届かないことは、帯の形と枠の数の上限の条件で守る。帯をずらす直前から、ずらして
-// プレイヤーが中央の行の南の端へ移った直後まで、操縦盤から一番遠い枠が南端の行の手前に収まることを確かめる
+// 運転している車体が南端の行に届かないことは、帯の形と車体のマス数の上限の条件で守る。帯をずらす直前から、ずらして
+// プレイヤーが中央の行の南の端へ移った直後まで、運転する者の立つマスから一番遠い枠が南端の行の手前に収まることを確かめる
 func TestBandShape_運転している車体は南端の行に届かない(t *testing.T) {
 	t.Parallel()
-	// 枠は上下左右でつながるので、操縦盤から一番遠い枠でも、枠の数の上限より近い
-	maxReach := consts.Tile(query.VehicleFrameMax - 1)
+	world := testutil.InitTestWorld(t)
+	// 枠は上下左右でつながるので、立つマスから一番遠い枠でも、車体のマス数より近い
+	most := 0
+	for _, v := range raw.PtrSlice(world.Resources.RawMaster.Vehicles) {
+		most = max(most, len(v.Body))
+	}
+	maxReach := consts.Tile(most - 1)
 	_, chunkH, _, rows := dungeon.DungeonOverworld.BandShape()
 	centerTop := (rows / 2).Tiles(chunkH)
 	southTop := (rows - 1).Tiles(chunkH)
 
-	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、操縦盤から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
+	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、立つマスから一番遠い枠までより長いこと。帯の形か車体のマス数を変えたら見直す")
 }
 
 func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *testing.T) {

@@ -79,9 +79,8 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 		}
 	}
 	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
-		{X: 10, Y: 10}: "deployable_cube_controls",
-		{X: 8, Y: 13}:  "deployable_storage",
-	}, got, "操縦盤と容器が相対位置を保って戻る")
+		{X: 8, Y: 13}: "deployable_storage",
+	}, got, "容器が相対位置を保って戻る")
 	assert.Equal(t, 12, frames, "枠も戻る")
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }

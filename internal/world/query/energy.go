@@ -72,7 +72,8 @@ func EnergySourceOf(world w.World, consumer ecs.Entity) (ecs.Entity, bool) {
 // 上限が無ければ ok は偽
 func EnergyCapacity(world w.World, store ecs.Entity) (gc.EnergyAmount, bool) {
 	if world.Components.Vehicle.Has(store) {
-		return gc.EnergyAmount(VehicleFuelCapacity(world, store)), true
+		c, ok := VehicleFuelCapacity(world, store)
+		return gc.EnergyAmount(c), ok
 	}
 	raws := world.Resources.RawMaster
 	switch {

@@ -148,10 +148,11 @@ func extractVehicleStatus(world w.World) hud.VehicleStatusData {
 	if !ok {
 		return hud.VehicleStatusData{}
 	}
-	fuel, _ := query.RemainingRatio(world, vehicle)
+	fuel, hasFuel := query.RemainingRatio(world, vehicle)
 	return hud.VehicleStatusData{
 		Visible:   true,
 		Name:      query.GetEntityName(vehicle, world),
+		HasFuel:   hasFuel,
 		FuelRatio: fuel,
 	}
 }

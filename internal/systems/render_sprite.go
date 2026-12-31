@@ -365,8 +365,7 @@ func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []sprite
 		if !ok {
 			continue
 		}
-		geo := fitTile(src, c)
-		geo.Concat(xf.geoM())
+		geo := xf.floorGeoM(src, c)
 		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 	}
 	return draws

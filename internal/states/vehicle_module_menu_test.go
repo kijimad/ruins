@@ -106,7 +106,9 @@ func TestApplyVehicleModuleChoice_バックパックから装着する(t *testin
 	assert.True(t, world.Components.LocationInstalled.Has(m), "装着で LocationInstalled が付く")
 	assert.Equal(t, 0, world.Components.LocationInstalled.Get(m).Slot, "指定スロットに入る")
 	assert.False(t, world.Components.LocationInBackpack.Has(m), "バックパックからは外れる")
-	assert.Equal(t, consts.VehicleFuelCapacityBase+100, query.VehicleFuelCapacity(world, vehicle), "装着で燃料タンクが広がる")
+	capacity, ok := query.VehicleFuelCapacity(world, vehicle)
+	require.True(t, ok)
+	assert.Equal(t, consts.Heat(3100), capacity, "キューブの行の容量3000に、装着で燃料タンクが広がる")
 }
 
 func TestApplyVehicleModuleChoice_外してバックパックへ戻す(t *testing.T) {
@@ -126,7 +128,9 @@ func TestApplyVehicleModuleChoice_外してバックパックへ戻す(t *testin
 
 	assert.True(t, world.Components.LocationInBackpack.Has(m), "外すとバックパックへ戻る")
 	assert.False(t, world.Components.LocationInstalled.Has(m), "装着は外れる")
-	assert.Equal(t, consts.VehicleFuelCapacityBase, query.VehicleFuelCapacity(world, vehicle), "外すと基準へ戻る")
+	capacity, ok := query.VehicleFuelCapacity(world, vehicle)
+	require.True(t, ok)
+	assert.Equal(t, consts.Heat(3000), capacity, "外すとキューブの行の容量へ戻る")
 }
 
 func TestApplyVehicleModuleChoice_スロットを外しても他は繰り上がらない(t *testing.T) {

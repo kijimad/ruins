@@ -438,7 +438,7 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 	})
 }
 
-func TestExecuteInteraction_Drive_操縦盤の上で運転を始めてやめる(t *testing.T) {
+func TestExecuteInteraction_Drive_車体の上で運転を始めてやめる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
@@ -457,11 +457,11 @@ func TestExecuteInteraction_Drive_操縦盤の上で運転を始めてやめる(
 	assert.Equal(t, []bool{false, true}, parked)
 }
 
-func TestExecuteInteraction_Drive_やめるのは操縦盤の外からでもできる(t *testing.T) {
+func TestExecuteInteraction_Drive_やめるのは車体の外からでもできる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: -1}), "ash")
+	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 	require.NoError(t, err)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
@@ -483,7 +483,7 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 		wantErr error
 	}{
 		{name: "乗り物でない対象", at: center, setup: func(*testing.T, w.World) {}, target: func(_, player ecs.Entity) ecs.Entity { return player }, wantErr: errTargetNotVehicle},
-		{name: "操縦盤の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: -1}), setup: func(*testing.T, w.World) {}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrNotOnVehicleControls},
+		{name: "車体の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: 1}), setup: func(*testing.T, w.World) {}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrNotOnVehicleBody},
 		{name: "ほかの乗り物を運転している", at: center, setup: func(t *testing.T, world w.World) {
 			t.Helper()
 			other, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})

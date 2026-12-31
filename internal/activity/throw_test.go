@@ -30,7 +30,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		wantErr error
 	}{
 		{name: "射程内の敵に投げられる", item: "stone"},
-		{name: "重すぎる物は投げられない", item: "deployable_bed", wantErr: errThrowTooHeavy},
+		{name: "重すぎる物は投げられない", item: "deployable_workbench", wantErr: errThrowTooHeavy},
 		{
 			name: "バックパックから消えた物は投げられない",
 			item: "stone",
@@ -492,10 +492,10 @@ func TestThrowBehavior_DoTurn_重すぎる物は投げられない(t *testing.T)
 	require.NoError(t, err)
 	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
-	bed, err := lifecycle.SpawnBackpackItem(world, "deployable_bed", 1)
+	bench, err := lifecycle.SpawnBackpackItem(world, "deployable_workbench", 1)
 	require.NoError(t, err)
 
-	err = (&ThrowBehavior{}).DoTurn(NewThrowActivity(bed, enemy), player, world)
+	err = (&ThrowBehavior{}).DoTurn(NewThrowActivity(bench, enemy), player, world)
 	assert.ErrorIs(t, err, errThrowTooHeavy)
 }
 
@@ -542,7 +542,7 @@ func TestCanThrowItem(t *testing.T) {
 		want  bool
 	}{
 		{name: "狙いを問わず軽い物は投げられる", item: "stone", want: true},
-		{name: "重すぎる物は投げられない", item: "deployable_bed", want: false},
+		{name: "重すぎる物は投げられない", item: "deployable_workbench", want: false},
 		{
 			name: "バックパックに無い物は投げられない",
 			item: "stone",

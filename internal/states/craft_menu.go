@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
@@ -274,33 +275,33 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 		return overlay.DetailContent{}, false
 	}
 
-	// 必要材料と要る道具を先頭に置き、足りていれば成功色、足りなければ警告色で示す。
-	// その後ろに生成物の性能行を続ける
+	// 必要材料と要る道具と知識を先頭に置き、足りていれば成功色、足りなければ警告色で示す。色は作れるかの判定と同じ
+	// gameaction.CheckRequirements の値で決める。その後ろに生成物の性能行を続ける
 	var rows []entityspec.SpecRow
 	if spec.Recipe != nil {
-		rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Materials"), Header: true})
-		for _, in := range spec.Recipe.Inputs {
-			owned := 0
-			if entity, found := query.FindStackInInventory(world, player, in.ID); found {
-				owned = query.GetEntityCount(world, entity)
+		raws := world.Resources.RawMaster
+		check := gameaction.CheckRequirements(world, player, spec.Recipe.Requirements, st.screen.Props().ToolGrades)
+		row := func(label i18n.Msgid, need, have int, met bool) entityspec.SpecRow {
+			c := theme.StatusDanger
+			if met {
+				c = theme.StatusSuccess
 			}
-			rowColor := theme.StatusDanger
-			if owned >= in.Amount {
-				rowColor = theme.StatusSuccess
-			}
-			label := query.T(world, raw.ItemName(world.Resources.RawMaster, in.ID))
-			rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", in.Amount, owned), Color: &rowColor})
+			return entityspec.SpecRow{Label: query.T(world, label), Value: fmt.Sprintf("%d / %d", need, have), Color: &c}
 		}
-		if len(spec.Recipe.Tools) > 0 {
+		rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Materials"), Header: true})
+		for _, in := range check.Inputs {
+			rows = append(rows, row(raw.ItemName(raws, in.ID), in.Need, in.Owned, in.Met()))
+		}
+		if len(check.Tools) > 0 {
 			rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Tools"), Header: true})
-			grades := st.screen.Props().ToolGrades
-			for _, tool := range spec.Recipe.Tools {
-				rowColor := theme.StatusDanger
-				if tool.MetBy(grades) {
-					rowColor = theme.StatusSuccess
-				}
-				label := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, tool.Category))
-				rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", tool.Grade, grades[tool.Category]), Color: &rowColor})
+			for _, t := range check.Tools {
+				rows = append(rows, row(raw.ToolCategoryName(raws, t.Category), t.Grade, t.Have, t.Met()))
+			}
+		}
+		if len(check.Skills) > 0 {
+			rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Skills"), Header: true})
+			for _, sk := range check.Skills {
+				rows = append(rows, row(world.Resources.SkillDefs.Name(sk.ID), sk.Level, sk.Have, sk.Met()))
 			}
 		}
 	}

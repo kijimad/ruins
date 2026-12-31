@@ -97,7 +97,7 @@ func TestRawMiscReference(t *testing.T) {
 	t.Run("レシピの入力アイテム参照が存在する", func(t *testing.T) {
 		t.Parallel()
 		for _, recipe := range PtrSlice(raws.Recipes) {
-			for _, input := range recipe.Inputs {
+			for _, input := range PtrSlice(recipe.Requires.Inputs) {
 				if input.Id == "" {
 					continue
 				}

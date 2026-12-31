@@ -7357,22 +7357,12 @@
 
   [[itemCollections.entries]]
     chance = 100
-    id = "cube_frame"
-    pack = "4d1"
-
-  [[itemCollections.entries]]
-    chance = 100
     id = "cube_fuel_module"
     pack = "4d1"
 
   [[itemCollections.entries]]
     chance = 100
     id = "deployable_storage"
-    pack = "2d1"
-
-  [[itemCollections.entries]]
-    chance = 100
-    id = "deployable_bed"
     pack = "2d1"
 
   [[itemCollections.entries]]
@@ -18108,7 +18098,7 @@
   weight = "300 g"
 
 [[items]]
-  description = "A fuel module. Installed on a cube, it enlarges the fuel tank."
+  description = "A fuel module. Installed on a vehicle, it enlarges the fuel tank."
   id = "cube_fuel_module"
   material = "metal"
   name = "Fuel Module"
@@ -18120,7 +18110,7 @@
     fuelCapacityBonus = 1500
 
 [[items]]
-  description = "A storage chest. Place it on your cube's body to hold cargo."
+  description = "A storage chest. Place it on a vehicle's body to hold cargo."
   id = "deployable_storage"
   material = "metal"
   name = "Storage Chest"
@@ -18133,20 +18123,7 @@
       maxWeight = "50 kg"
 
 [[items]]
-  description = "A camp bed. Place it on your cube's body to sleep well."
-  id = "deployable_bed"
-  material = "cloth"
-  name = "Camp Bed"
-  spriteKey = "camp_bed"
-  spriteSheetName = "field"
-  value = 90
-  weight = "6 kg"
-  [items.deployable]
-    [items.deployable.bedding]
-      quality = 125
-
-[[items]]
-  description = "A workbench. Place it on your cube's body as a crafting station."
+  description = "A workbench. Place it on a vehicle's body as a crafting station."
   id = "deployable_workbench"
   material = "metal"
   name = "Workbench"
@@ -18157,7 +18134,7 @@
   [items.deployable]
 
 [[items]]
-  description = "A work lamp on a tripod. Place it on your cube's body and switch it on to light the area. It draws on the cube's fuel while lit."
+  description = "A work lamp on a tripod. Place it on a vehicle's body and switch it on to light the area. It draws on the vehicle's fuel while lit."
   id = "deployable_lamp"
   material = "metal"
   name = "Work Lamp"
@@ -18175,7 +18152,7 @@
   [items.switch]
 
 [[items]]
-  description = "A compact electric heater. Place it on your cube's body and switch it on to warm the area. It draws on the cube's fuel while on."
+  description = "A compact electric heater. Place it on a vehicle's body and switch it on to warm the area. It draws on the vehicle's fuel while on."
   id = "deployable_heater"
   material = "metal"
   name = "Space Heater"
@@ -20250,19 +20227,31 @@
   weight = "200 g"
 
 [[items]]
-  description = "The controls of a cube. Stand on them to drive the cube."
-  id = "deployable_cube_controls"
+  description = "The front half of a bicycle, with the handlebar and the front wheel."
+  id = "bicycle_front"
   material = "metal"
-  name = "Cube Controls"
-  spriteKey = "cube_control_panel"
+  name = "Bicycle Front"
+  spriteKey = "bicycle_front"
   spriteSheetName = "field"
-  value = 100
-  weight = "10 kg"
+  value = 30
+  weight = "6 kg"
   [items.deployable]
-    [items.deployable.vehicleControls]
+    [items.deployable.frame]
 
 [[items]]
-  description = "A frame for the body of a cube. Place it next to the body to make the body bigger."
+  description = "The rear half of a bicycle, with the saddle, the chain and the rear wheel."
+  id = "bicycle_rear"
+  material = "metal"
+  name = "Bicycle Rear"
+  spriteKey = "bicycle_rear"
+  spriteSheetName = "field"
+  value = 30
+  weight = "7 kg"
+  [items.deployable]
+    [items.deployable.frame]
+
+[[items]]
+  description = "A steel frame that makes up the body of a cube."
   id = "cube_frame"
   material = "metal"
   name = "Cube Frame"
@@ -20274,7 +20263,7 @@
     [items.deployable.frame]
 
 [[items]]
-  description = "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or the cube."
+  description = "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or a vehicle."
   id = "fuel_can"
   material = "oil"
   name = "Fuel Can"
@@ -23053,20 +23042,12 @@
     slot = "FEET"
 
   [[professions.items]]
-    count = 4
-    name = "cube_frame"
-
-  [[professions.items]]
     count = 1
     name = "cube_fuel_module"
 
   [[professions.items]]
     count = 1
     name = "deployable_storage"
-
-  [[professions.items]]
-    count = 1
-    name = "deployable_bed"
 
   [[professions.items]]
     count = 1
@@ -24210,12 +24191,31 @@
 [[props]]
   description = "前かごの付いた自転車。倒れて錆びている"
   hp = 15
-  id = "bicycle"
-  name = "Bicycle"
+  id = "broken_bicycle"
+  name = "Broken Bicycle"
   remainsId = "metal_fragments"
   seeThrough = true
   [props.passable]
     cost = 150
+  [props.repair]
+    into = "bicycle"
+    [props.repair.requires]
+
+      [[props.repair.requires.inputs]]
+        amount = 1
+        id = "rusted_chain"
+
+      [[props.repair.requires.inputs]]
+        amount = 1
+        id = "brown_gear"
+
+      [[props.repair.requires.skills]]
+        id = "mechanic"
+        level = 1
+
+      [[props.repair.requires.tools]]
+        category = "prying"
+        grade = 1
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bicycle"
@@ -26050,202 +26050,220 @@
 [[recipes]]
   id = "ray_gun"
   name = "レイガン"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 4
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 4
+      id = "iron"
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "ferrite_core"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "ferrite_core"
 
 [[recipes]]
   id = "work_helmet"
   name = "作業用ヘルメット"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 3
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 3
+      id = "iron"
 
 [[recipes]]
   id = "freeze_grenade"
   name = "冷凍グレネード"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 3
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 3
+      id = "iron"
 
 [[recipes]]
   id = "healing_potion"
   name = "回復薬"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "green_herb"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "green_herb"
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "yellow_herb"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "yellow_herb"
 
 [[recipes]]
   id = "wooden_stick"
   name = "Wooden Stick"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "branch"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "branch"
 
 [[recipes]]
   id = "wooden_sword"
   name = "木刀"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "wooden_stick"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "wooden_stick"
 
 [[recipes]]
   id = "machine_ring"
   name = "機械の指輪"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "iron"
 
 [[recipes]]
   id = "smoke_bomb"
   name = "煙幕弾"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "iron"
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "ashes"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "ashes"
 
 [[recipes]]
   id = "western_armor"
   name = "西洋鎧"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 4
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 4
+      id = "iron"
 
 [[recipes]]
   id = "iron_knife"
   name = "鉄のナイフ"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "iron"
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "wooden_stick"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "wooden_stick"
 
 [[recipes]]
   id = "flashbang"
   name = "閃光弾"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "iron"
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "crystal_powder"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "crystal_powder"
 
 [[recipes]]
   id = "shock_grenade"
   name = "電撃グレネード"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 3
-    id = "iron"
+    [[recipes.requires.inputs]]
+      amount = 3
+      id = "iron"
 
 [[recipes]]
   id = "leather_boots"
   name = "革のブーツ"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 5
-    id = "leather_scrap"
+    [[recipes.requires.inputs]]
+      amount = 5
+      id = "leather_scrap"
 
 [[recipes]]
   id = "escape_core"
   name = "Escape Core"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "broken_escape_core"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "broken_escape_core"
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "signal_amplifier"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "signal_amplifier"
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "power_cell"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "power_cell"
 
-  [[recipes.inputs]]
-    amount = 4
-    id = "electric_wire"
+    [[recipes.requires.inputs]]
+      amount = 4
+      id = "electric_wire"
 
 [[recipes]]
   id = "bandage"
   name = "Bandage"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 2
-    id = "rag"
+    [[recipes.requires.inputs]]
+      amount = 2
+      id = "rag"
 
 [[recipes]]
   id = "smoked_fish"
   name = "Smoked Fish"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "salmon"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "salmon"
 
-  [[recipes.tools]]
-    category = "heating"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "heating"
+      grade = 1
 
-  [[recipes.tools]]
-    category = "cookware"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "cookware"
+      grade = 1
 
 [[recipes]]
   id = "fried_chicken"
   name = "Fried Chicken"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "chicken_meat"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "chicken_meat"
 
-  [[recipes.tools]]
-    category = "heating"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "heating"
+      grade = 1
 
-  [[recipes.tools]]
-    category = "cookware"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "cookware"
+      grade = 1
 
 [[recipes]]
   id = "meatball"
   name = "Meatball"
+  [recipes.requires]
 
-  [[recipes.inputs]]
-    amount = 1
-    id = "minced_meat"
+    [[recipes.requires.inputs]]
+      amount = 1
+      id = "minced_meat"
 
-  [[recipes.tools]]
-    category = "heating"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "heating"
+      grade = 1
 
-  [[recipes.tools]]
-    category = "cookware"
-    grade = 1
+    [[recipes.requires.tools]]
+      category = "cookware"
+      grade = 1
 
 [[rectRoomStarts]]
   id = "rect_rooms"
@@ -29441,11 +29459,87 @@
   largeTreeChance = 0.2
 
 [[vehicles]]
-  controls = "deployable_cube_controls"
-  description = "The body of a mobile base. Drive it from its controls."
-  frame = "cube_frame"
+  description = "A bicycle with a front basket. It needs no fuel and fits through narrow places."
+  id = "bicycle"
+  name = "Bicycle"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 0
+    frame = "bicycle_front"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 1
+    frame = "bicycle_rear"
+
+[[vehicles]]
+  description = "The body of a mobile base. Drive it from any tile of its body."
   id = "cube"
   name = "Cube"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 0
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -2
+    dy = 0
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -1
+    dy = 0
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -2
+    dy = 1
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -1
+    dy = 1
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 1
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -2
+    dy = 2
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -1
+    dy = 2
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 2
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -2
+    dy = 3
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = -1
+    dy = 3
+    frame = "cube_frame"
+
+  [[vehicles.body]]
+    dx = 0
+    dy = 3
+    frame = "cube_frame"
+  [vehicles.energyStore]
+    kind = "heat"
+    max = 3000
 
 [[waterEffects]]
   id = "nearby"

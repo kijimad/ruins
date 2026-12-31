@@ -37,7 +37,7 @@ func TestDriveFuelCost(t *testing.T) {
 	}
 }
 
-func TestVehicleFuelCapacity_基準に装着中モジュールのボーナスを足す(t *testing.T) {
+func TestVehicleFuelCapacity_行の容量に装着中モジュールのボーナスを足す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
@@ -50,8 +50,21 @@ func TestVehicleFuelCapacity_基準に装着中モジュールのボーナスを
 		lifecycle.MoveToInstalled(world, m, vehicle, slot)
 	}
 
-	// 燃料モジュールは raw で 1500。2つ付ければ足し合わせる
-	assert.Equal(t, consts.VehicleFuelCapacityBase+3000, query.VehicleFuelCapacity(world, vehicle))
+	// キューブの燃料タンクは raw で 3000、燃料モジュールは 1500。2つ付ければ足し合わせる
+	capacity, ok := query.VehicleFuelCapacity(world, vehicle)
+	require.True(t, ok)
+	assert.Equal(t, consts.Heat(6000), capacity)
+}
+
+func TestVehicleFuelCapacity_燃料タンクの無い乗り物は容量を持たない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	vehicle, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 3, Y: 3})
+	require.NoError(t, err)
+
+	_, ok := query.VehicleFuelCapacity(world, vehicle)
+	assert.False(t, ok)
+	assert.False(t, world.Components.EnergyStore.Has(vehicle), "燃料タンクを持たない")
 }
 
 // addVehicleStorageItem は乗り物の収納に材質と重量を持つアイテムを1つ足す。
@@ -283,29 +296,29 @@ func TestPlayerBandTile(t *testing.T) {
 	})
 }
 
-func TestHasParkedVehicle_DrivenVehicle_停めているか運転しているかで分ける(t *testing.T) {
+func TestDrivenVehicle_運転している乗り物だけを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, driven0 := query.DrivenVehicle(world)
-	got := make([]bool, 0, 7)
-	got = append(got, query.HasParkedVehicle(world), driven0)
+	got := make([]bool, 0, 4)
+	got = append(got, driven0)
 
 	parked, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	_, driven1 := query.DrivenVehicle(world)
-	got = append(got, query.HasParkedVehicle(world), driven1)
+	got = append(got, driven1)
 
 	lifecycle.StartDriving(world, parked)
 	driven, driven2 := query.DrivenVehicle(world)
-	got = append(got, query.HasParkedVehicle(world), driven2)
+	got = append(got, driven2)
 	assert.Equal(t, parked, driven)
 
 	world.Components.Suspended.Add(parked, &gc.Suspended{})
 	_, driven3 := query.DrivenVehicle(world)
 	got = append(got, driven3)
 
-	assert.Equal(t, []bool{false, false, true, false, false, true, false}, got,
-		"乗り物が無ければどちらも偽、作った乗り物は停めてあり、運転を始めると運転している。退避中のステージの乗り物は数えない")
+	assert.Equal(t, []bool{false, false, true, false}, got,
+		"乗り物が無ければ偽、作った乗り物は停めてあり、運転を始めると運転している。退避中のステージの乗り物は数えない")
 }
 
 func TestActiveVehicle_運転している乗り物か無ければプレイヤーに一番近い乗り物を返す(t *testing.T) {
@@ -350,7 +363,7 @@ func TestVehicleWeight_車体の設備と容器の中身を合算する(t *testi
 			want += query.GetEntityWeight(world, item)
 		}
 	}
-	require.Positive(t, want, "前提: 操縦盤と容器と貨物に重さがある")
+	require.Positive(t, want, "前提: 枠と容器と貨物に重さがある")
 	assert.Equal(t, want, query.VehicleWeight(world, vehicle))
 }
 
@@ -366,9 +379,9 @@ func TestCanOpenVehicleMenu_CanStartDriving_弾く理由を返す(t *testing.T) 
 		wantMenu  error
 		wantDrive error
 	}{
-		{name: "停めた車体の操縦盤の上", coord: center, setup: func(*testing.T, w.World, ecs.Entity) {}},
-		{name: "停めた車体の操縦盤でないマス", coord: onBody, setup: func(*testing.T, w.World, ecs.Entity) {}, wantDrive: query.ErrNotOnVehicleControls},
-		{name: "車体の外", coord: offBody, setup: func(*testing.T, w.World, ecs.Entity) {}, wantMenu: query.ErrNotOnVehicleBody, wantDrive: query.ErrNotOnVehicleControls},
+		{name: "停めた車体の位置のマス", coord: center, setup: func(*testing.T, w.World, ecs.Entity) {}},
+		{name: "停めた車体の位置でないマス", coord: onBody, setup: func(*testing.T, w.World, ecs.Entity) {}},
+		{name: "車体の外", coord: offBody, setup: func(*testing.T, w.World, ecs.Entity) {}, wantMenu: query.ErrNotOnVehicleBody, wantDrive: query.ErrNotOnVehicleBody},
 		{name: "この乗り物を運転している", coord: center, setup: func(_ *testing.T, world w.World, vehicle ecs.Entity) {
 			lifecycle.StartDriving(world, vehicle)
 		}, wantMenu: query.ErrVehicleDriving, wantDrive: query.ErrVehicleDriving},
@@ -403,30 +416,6 @@ func TestCanOpenVehicleMenu_CanStartDriving_弾く理由を返す(t *testing.T) 
 	}
 }
 
-func TestBackpackFrames_バックパックの枠だけ返す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	// 車体に置いた枠と、枠でない装着アイテムは除く
-	placed, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
-	require.NoError(t, err)
-	require.NoError(t, lifecycle.PlaceFrame(world, vehicle, placed, plane.Coord[consts.Tile]{X: 11, Y: 10}))
-	_, err = lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
-	require.NoError(t, err)
-	frame, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
-	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "bat")
-	require.NoError(t, err)
-	enemysFrame, err := lifecycle.SpawnItemInBackpack(world, "cube_frame", 1, enemy)
-	require.NoError(t, err)
-
-	assert.Equal(t, []ecs.Entity{frame}, query.BackpackFrames(world, player), "別の持ち主の枠は返さない")
-	assert.Equal(t, []ecs.Entity{enemysFrame}, query.BackpackFrames(world, enemy))
-}
-
 func TestVehiclesOnStage_退避中のステージの乗り物は集めない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -440,46 +429,7 @@ func TestVehiclesOnStage_退避中のステージの乗り物は集めない(t *
 	assert.Empty(t, query.VehiclesOnStage(world), "遺跡へ移ると地上の乗り物は退避する")
 }
 
-func TestVehicleHoldsBand(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name  string
-		setup func(t *testing.T, world w.World)
-		want  bool
-	}{
-		{"乗り物が無ければ止めない", func(*testing.T, w.World) {}, false},
-		{"停めた乗り物だけなら止める", func(t *testing.T, world w.World) {
-			t.Helper()
-			_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
-			require.NoError(t, err)
-		}, true},
-		{"運転している乗り物だけなら止めない", func(t *testing.T, world w.World) {
-			t.Helper()
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
-			require.NoError(t, err)
-			lifecycle.StartDriving(world, vehicle)
-		}, false},
-		{"停めた乗り物があっても運転している乗り物があれば止めない", func(t *testing.T, world w.World) {
-			t.Helper()
-			_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
-			require.NoError(t, err)
-			driven, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 3})
-			require.NoError(t, err)
-			lifecycle.StartDriving(world, driven)
-		}, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			tt.setup(t, world)
-
-			assert.Equal(t, tt.want, query.VehicleHoldsBand(world))
-		})
-	}
-}
-
-func TestPlayerOnVehicleControls(t *testing.T) {
+func TestPlayerOnVehicleBody(t *testing.T) {
 	t.Parallel()
 	seat := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
@@ -488,8 +438,8 @@ func TestPlayerOnVehicleControls(t *testing.T) {
 		want   bool
 	}{
 		{"プレイヤーがいなければ偽", nil, false},
-		{"操縦盤の上なら真", &seat, true},
-		{"車体の操縦盤でないマスなら偽", &plane.Coord[consts.Tile]{X: 9, Y: 10}, false},
+		{"車体の位置のマスなら真", &seat, true},
+		{"車体の位置でないマスでも真", &plane.Coord[consts.Tile]{X: 9, Y: 10}, true},
 		{"車体の外なら偽", &plane.Coord[consts.Tile]{X: 11, Y: 10}, false},
 	}
 	for _, tt := range tests {
@@ -503,7 +453,7 @@ func TestPlayerOnVehicleControls(t *testing.T) {
 			vehicle, err := lifecycle.SpawnVehicle(world, "cube", seat)
 			require.NoError(t, err)
 
-			assert.Equal(t, tt.want, query.PlayerOnVehicleControls(world, vehicle))
+			assert.Equal(t, tt.want, query.PlayerOnVehicleBody(world, vehicle))
 		})
 	}
 }

@@ -10,9 +10,6 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// VehicleFrameMax は1台の車体に置ける枠の数の上限。車体の大きさに上限を持たせ、帯の形の条件を守る
-const VehicleFrameMax = 30
-
 // TileSet はマスの集まり
 type TileSet map[plane.Coord[consts.Tile]]bool
 
@@ -20,23 +17,11 @@ type TileSet map[plane.Coord[consts.Tile]]bool
 var fourNeighbors = []plane.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 
 const (
-	// BodySpawnOffset は、プレイヤーの近くに車体を置くときに探し始める、プレイヤーから東への距離。最初の形の車体がプレイヤーに掛からない
+	// BodySpawnOffset は、プレイヤーの近くに車体を置くときに探し始める、プレイヤーから東への距離
 	BodySpawnOffset consts.Tile = 4
 	// BodySpawnReach は、プレイヤーの近くに車体を置くときに探す輪の数
 	BodySpawnReach consts.Tile = 20
 )
-
-// DefaultBodyShape は最初の車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。
-// 操縦盤は前の列の右端にある
-func DefaultBodyShape() []plane.Coord[consts.Tile] {
-	var out []plane.Coord[consts.Tile]
-	for dy := range consts.Tile(4) {
-		for dx := consts.Tile(-2); dx <= 0; dx++ {
-			out = append(out, plane.Coord[consts.Tile]{X: dx, Y: dy})
-		}
-	}
-	return out
-}
 
 // IsPlacedFrame は e が車体に置いた枠かを返す。置いた枠は Prop になり、床に落とした枠のアイテムは Item のままになる
 func IsPlacedFrame(world w.World, e ecs.Entity) bool {
@@ -52,7 +37,7 @@ func BodySets(world w.World, vehicles []ecs.Entity) map[ecs.Entity]TileSet {
 			out[vehicle] = TileSet{}
 			continue
 		}
-		out[vehicle] = connectedFrom(frames, world.Components.GridElement.Get(vehicle).Coord, nil)
+		out[vehicle] = connectedFrom(frames, world.Components.GridElement.Get(vehicle).Coord)
 	}
 	return out
 }
@@ -70,10 +55,10 @@ func frameTiles(world w.World) TileSet {
 	return out
 }
 
-// connectedFrom は frames のうち、start から上下左右でつながるマスを返す。skip のマスは通らない
-func connectedFrom(frames TileSet, start plane.Coord[consts.Tile], skip *plane.Coord[consts.Tile]) TileSet {
+// connectedFrom は frames のうち、start から上下左右でつながるマスを返す
+func connectedFrom(frames TileSet, start plane.Coord[consts.Tile]) TileSet {
 	out := TileSet{}
-	if !frames[start] || (skip != nil && *skip == start) {
+	if !frames[start] {
 		return out
 	}
 	stack := []plane.Coord[consts.Tile]{start}
@@ -83,7 +68,7 @@ func connectedFrom(frames TileSet, start plane.Coord[consts.Tile], skip *plane.C
 		stack = stack[:len(stack)-1]
 		for _, d := range fourNeighbors {
 			n := c.Add(d)
-			if !frames[n] || out[n] || (skip != nil && *skip == n) {
+			if !frames[n] || out[n] {
 				continue
 			}
 			out[n] = true
@@ -93,12 +78,12 @@ func connectedFrom(frames TileSet, start plane.Coord[consts.Tile], skip *plane.C
 	return out
 }
 
-// BodySet は vehicle の車体のマスの集まりを返す。操縦盤のマスから上下左右でつながる枠のマスが車体になる
+// BodySet は vehicle の車体のマスの集まりを返す。乗り物の位置のマスから上下左右でつながる枠のマスが車体になる
 func BodySet(world w.World, vehicle ecs.Entity) TileSet {
 	if !world.Components.GridElement.Has(vehicle) {
 		return TileSet{}
 	}
-	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(vehicle).Coord, nil)
+	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(vehicle).Coord)
 }
 
 // BodyTiles は vehicle の車体のマスを返す
@@ -141,7 +126,7 @@ func InVehicleBody(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.T
 	return BodySet(world, vehicle)[coord]
 }
 
-// BodyFacilities は vehicle の車体のマスにある設備と枠を返す。操縦盤も含む。位置を持たなければ空を返す
+// BodyFacilities は vehicle の車体のマスにある設備と枠を返す。位置を持たなければ空を返す
 func BodyFacilities(world w.World, vehicle ecs.Entity) []ecs.Entity {
 	set := BodySet(world, vehicle)
 	var out []ecs.Entity
@@ -171,7 +156,7 @@ func otherBodiesIn(world w.World, frames TileSet, self ecs.Entity) TileSet {
 			continue
 		}
 		_, g := q.Get()
-		for c := range connectedFrom(frames, g.Coord, nil) {
+		for c := range connectedFrom(frames, g.Coord) {
 			out[c] = true
 			for _, d := range fourNeighbors {
 				out[c.Add(d)] = true
@@ -203,10 +188,11 @@ func bodySpaceFreeWith(world w.World, others TileSet, tiles []plane.Coord[consts
 }
 
 // FindBodySpace は near から外側の輪へ順に、形 shape の車体を置ける乗り物の位置を探す。shape は乗り物の位置からの
-// 相対位置。置ける場所は BodySpaceFree が通り、車体のマスに置物も落ちている物も無い場所とする。self は置き直す乗り物で、重なりの判定から外し、その設備と枠も物
-// として数えない。新しく置くなら gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
+// 相対位置。置ける場所は BodySpaceFree が通り、車体のマスに置物も落ちている物も無い場所とする。self は置き直す乗り物か、
+// 乗り物に置き換わる置物で、それ自身と、乗り物ならその設備と枠を物として数えず、重なりの判定からも外す。新しく置くなら
+// gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
 func FindBodySpace(world w.World, self ecs.Entity, near plane.Coord[consts.Tile], shape []plane.Coord[consts.Tile], maxDist consts.Tile) (plane.Coord[consts.Tile], bool) {
-	own := map[ecs.Entity]bool{}
+	own := map[ecs.Entity]bool{self: true}
 	if world.ECS.Alive(self) {
 		for _, f := range BodyFacilities(world, self) {
 			own[f] = true
@@ -255,11 +241,11 @@ func isFieldObject(world w.World, e ecs.Entity) bool {
 // turnSweepMinSteps は向き直りで回る途中のマスを集める刻みの最小の数
 const turnSweepMinSteps = 6
 
-// TurnSweep は vehicle を操縦盤の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の刻みごとに
+// TurnSweep は vehicle を DrivePivot の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の刻みごとに
 // 車体の各マスの中心が入るマスを集める。中心だけを見る近似で、絵の角は少しはみ出しうる。刻みは、一番遠いマスの中心が
 // 1刻みで1マスを越えて動かない数にし、長い車体でも通るマスを飛ばさない
 func TurnSweep(world w.World, vehicle ecs.Entity, to plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
-	pivot := world.Components.GridElement.Get(vehicle).Coord
+	pivot := DrivePivot(world, vehicle)
 	from := VehicleFacing(world, vehicle)
 	tiles := BodyTiles(world, vehicle)
 	turn := math.Remainder(math.Atan2(float64(to.X), -float64(to.Y))-math.Atan2(float64(from.X), -float64(from.Y)), 2*math.Pi)
@@ -312,7 +298,7 @@ func FacilityVehicle(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 	defer q.Close()
 	for q.Next() {
 		_, g := q.Get()
-		if connectedFrom(frames, g.Coord, nil)[coord] {
+		if connectedFrom(frames, g.Coord)[coord] {
 			return q.Entity(), true
 		}
 	}
@@ -349,7 +335,7 @@ func NewBodyView(world w.World, vehicle ecs.Entity) BodyView {
 		}
 	}
 	if world.Components.GridElement.Has(vehicle) {
-		v.body = connectedFrom(v.frames, world.Components.GridElement.Get(vehicle).Coord, nil)
+		v.body = connectedFrom(v.frames, world.Components.GridElement.Get(vehicle).Coord)
 	} else {
 		v.body = TileSet{}
 	}
@@ -371,23 +357,6 @@ func (v BodyView) FacilityAt(coord plane.Coord[consts.Tile]) (ecs.Entity, bool) 
 	return e, ok
 }
 
-// CanAddFrame は coord へ枠を置き足せるかを返す。車体の上下左右の隣で、置物も落ちている物も無く、運転と同じ判定で
-// 入れて、他の乗り物の車体と重ならず、枠の数が上限に届いていないときだけ置ける。物の扱いは車体を新しく置く
-// FindBodySpace と同じにする
-func (v BodyView) CanAddFrame(world w.World, coord plane.Coord[consts.Tile]) bool {
-	if v.body[coord] || len(v.body) >= VehicleFrameMax || v.objects[coord] || v.frames[coord] || v.others[coord] {
-		return false
-	}
-	adjacent := false
-	for _, d := range fourNeighbors {
-		if v.body[coord.Add(d)] {
-			adjacent = true
-		}
-	}
-	player, _ := GetPlayerEntity(world)
-	return adjacent && CanMoveTo(world, coord, coord, player)
-}
-
 // CellFree は車体の coord が設備を置ける空きかを返す。車体の外のマスと、壁、キャラ、置物、アイテムが1つでもあるマスは
 // 偽。置いた枠は車体の床なので物として見ない。メニューを開いたプレイヤーのマスは障害物として見ない
 func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
@@ -407,25 +376,6 @@ func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
 	return true
 }
 
-// CanAddFrame は vehicle の車体に、coord へ枠を置き足せるかを返す。判定は BodyView.CanAddFrame と同じ
-func CanAddFrame(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) bool {
-	return NewBodyView(world, vehicle).CanAddFrame(world, coord)
-}
-
-// CanRemoveFrame は vehicle の車体から coord の枠を外せるかを返す。操縦盤のマス、上に設備があるマス、外すと車体が2つに
-// 分かれるマスは外せない
-func CanRemoveFrame(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) bool {
-	set := BodySet(world, vehicle)
-	if !set[coord] || coord == world.Components.GridElement.Get(vehicle).Coord {
-		return false
-	}
-	if _, ok := FacilityAt(world, coord); ok {
-		return false
-	}
-	rest := connectedFrom(frameTiles(world), world.Components.GridElement.Get(vehicle).Coord, &coord)
-	return len(rest) == len(set)-1
-}
-
 // VehicleBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかの乗り物の車体と重なるかを返す
 func VehicleBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
 	frames := frameTiles(world)
@@ -433,7 +383,7 @@ func VehicleBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) b
 	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
-		for c := range connectedFrom(frames, g.Coord, nil) {
+		for c := range connectedFrom(frames, g.Coord) {
 			bodies[c] = true
 		}
 	}

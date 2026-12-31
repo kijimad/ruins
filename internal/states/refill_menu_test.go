@@ -61,7 +61,7 @@ func TestRefillTargets_運転している間も乗り物を並べる(t *testing.
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, vehicle)
 
-	require.True(t, query.PlayerOnVehicleControls(world, vehicle))
+	require.True(t, query.PlayerOnVehicleBody(world, vehicle))
 	assert.ElementsMatch(t, []ecs.Entity{vehicle, hearth, lantern}, refillTargets(world))
 }
 

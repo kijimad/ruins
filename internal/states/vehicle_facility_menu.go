@@ -23,7 +23,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// VehicleFacilityMenuState は乗り物の車体に設備を置き、移し、撤去し、枠を足し外す画面。停めている間だけ開く
+// VehicleFacilityMenuState は乗り物の車体に設備を置き、移し、撤去する画面。停めている間だけ開く
 type VehicleFacilityMenuState struct {
 	es.BaseState[w.World]
 
@@ -126,11 +126,9 @@ func (st *VehicleFacilityMenuState) doAction(world w.World, action inputmapper.A
 	return st.ConsumeTransition(), nil
 }
 
-// gridBounds は設備画面に並べるマスの左上と右下を返す。車体を囲む長方形に、枠を置き足せる外周を1マス足す
+// gridBounds は設備画面に並べるマスの左上と右下を返す。車体を囲む長方形にする
 func (st *VehicleFacilityMenuState) gridBounds(world w.World) (lo, hi plane.Coord[consts.Tile]) {
-	lo, hi = query.BodyBounds(world, st.vehicle)
-	one := plane.Coord[consts.Tile]{X: 1, Y: 1}
-	return lo.Sub(one), hi.Add(one)
+	return query.BodyBounds(world, st.vehicle)
 }
 
 // moveCursor はカーソルを設備画面のマスの中でクランプして動かす
@@ -144,7 +142,7 @@ func (st *VehicleFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy
 	st.cursor = next.Sub(base)
 }
 
-// newVehicleTileMenuState は車体の空きマスで、設備を置くか枠を外すかを選ぶメニューを開くファクトリを返す
+// newVehicleTileMenuState は車体の空きマスで、設備を置くかを選ぶメニューを開くファクトリを返す
 func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile]) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
@@ -152,18 +150,6 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile])
 			if player, err := query.GetPlayerEntity(world); err == nil && len(query.BackpackDeployables(world, player)) > 0 {
 				choices = append(choices, Choice{Label: query.T(world, "Place facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
 					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilitySelectState(vehicle, coord)}}, nil
-				}})
-			}
-			if query.CanRemoveFrame(world, vehicle, coord) {
-				choices = append(choices, Choice{Label: query.T(world, "Remove frame"), Run: func(world w.World) (es.Transition[w.World], error) {
-					player, err := query.GetPlayerEntity(world)
-					if err != nil {
-						return es.Transition[w.World]{}, err
-					}
-					if err := lifecycle.RemoveFrame(world, vehicle, coord, player); err != nil {
-						return es.Transition[w.World]{}, err
-					}
-					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}})
 			}
 			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
@@ -216,8 +202,8 @@ func removeFacility(world w.World, prop ecs.Entity) error {
 	return nil
 }
 
-// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
-// 枠を外すかを選び、設備なら移すか外すかを選び、車体の外の隣なら枠を置き足す
+// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くかを選び、
+// 設備なら移すか外すかを選ぶ
 func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.vehicle).Coord
 	coord := base.Add(st.cursor)
@@ -227,7 +213,6 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 			if err := lifecycle.MoveFacility(world, st.vehicle, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
-			// 操縦盤を移すと乗り物の位置も移る。カーソルはその位置からの差なので、移した先で取り直す
 			st.cursor = coord.Sub(world.Components.GridElement.Get(st.vehicle).Coord)
 			st.moving = gc.InvalidEntity
 		}
@@ -239,21 +224,6 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 			Type:          es.TransPush,
 			NewStateFuncs: []es.StateFactory[w.World]{newVehicleTileMenuState(st.vehicle, coord)},
 		}, nil
-	case hud.FacilityCellAddable:
-		player, err := query.GetPlayerEntity(world)
-		if err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		frames := query.BackpackFrames(world, player)
-		if len(frames) == 0 {
-			gamelog.New(query.GetGameLog(world)).
-				Markup(query.T(world, "You have no frames.")).
-				Log()
-			return st.ConsumeTransition(), nil
-		}
-		if err := lifecycle.PlaceFrame(world, st.vehicle, frames[0], coord); err != nil {
-			return es.Transition[w.World]{}, err
-		}
 	case hud.FacilityCellUsed:
 		return es.Transition[w.World]{
 			Type:          es.TransPush,
@@ -267,9 +237,6 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
 func (st *VehicleFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
 	if !v.InBody(coord) {
-		if v.CanAddFrame(world, coord) {
-			return hud.FacilityCellAddable, ecs.Entity{}
-		}
 		return hud.FacilityCellOutside, ecs.Entity{}
 	}
 	if e, ok := v.FacilityAt(coord); ok {
@@ -286,7 +253,7 @@ func (st *VehicleFacilityMenuState) iconFor(world w.World, kind hud.FacilityCell
 	switch kind {
 	case hud.FacilityCellUsed:
 		return menuIcon(world, facility)
-	case hud.FacilityCellEmpty, hud.FacilityCellBlocked, hud.FacilityCellAddable, hud.FacilityCellOutside:
+	case hud.FacilityCellEmpty, hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
 	return nil
 }
@@ -294,7 +261,7 @@ func (st *VehicleFacilityMenuState) iconFor(world w.World, kind hud.FacilityCell
 // cursorContent はカーソルのマスの内容名を返す
 func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) string {
 	if st.moving != gc.InvalidEntity {
-		return query.T(world, "Choose where to move the controls")
+		return query.T(world, "Choose where to move it")
 	}
 	kind, facility := st.cellKindAt(world, v, coord)
 	switch kind {
@@ -302,8 +269,6 @@ func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyVie
 		return query.GetEntityName(facility, world)
 	case hud.FacilityCellEmpty:
 		return query.T(world, "Empty")
-	case hud.FacilityCellAddable:
-		return query.T(world, "A frame can be placed here")
 	case hud.FacilityCellOutside:
 		return ""
 	default:

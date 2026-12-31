@@ -69,6 +69,8 @@ const (
 	BehaviorSearch BehaviorName = "Search"
 	// BehaviorToggle は持っている物か隣に置いてある物のスイッチを点け消しする
 	BehaviorToggle BehaviorName = "Toggle"
+	// BehaviorRepair は隣にある壊れた置物を、要る物を揃えて直す
+	BehaviorRepair BehaviorName = "Repair"
 )
 
 // Activity は実行中のアクティビティを保持するコンポーネント
@@ -132,7 +134,7 @@ func (*CloseDoorParams) isActivityParams() {}
 type DriveParams struct {
 	Vehicle ecs.Entity               // 運転している乗り物
 	Dir     plane.Coord[consts.Tile] // 動かす向き。Turn なら向き直る先の向き
-	Turn    bool                     // 動かずに、操縦盤を中心に Dir の向きへ90度向き直る
+	Turn    bool                     // 動かずに、運転する者の立つマスを中心に Dir の向きへ90度向き直る
 }
 
 func (*DriveParams) isActivityParams() {}

@@ -315,7 +315,13 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnVehicle(world, "cube", center)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	require.NoError(t, err)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, center)
 	require.NoError(t, err)
 
 	sys := &RenderSpriteSystem{}
@@ -324,8 +330,9 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 	draws := sys.collectShadows(world, nil, view, visible, tiles)
 
 	assert.Equal(t, []spriteDraw{
+		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 3.125, 3.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
-	}, draws, "操縦盤のマスだけに影を落とす")
+	}, draws, "プレイヤーと、車体では設備を置いたマスだけに影を落とす")
 }
 
 func TestCollectShadows_壁の影は見えている南の床にだけ落とし甲板には落とさない(t *testing.T) {

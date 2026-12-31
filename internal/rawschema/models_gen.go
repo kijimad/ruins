@@ -580,8 +580,6 @@ type Defense = int
 
 // Deployable 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
-	Bedding *Bedding `json:"bedding,omitempty"`
-
 	// Frame 車体の枠。置いたマスが車体になる
 	Frame *VehicleFrame `json:"frame,omitempty"`
 
@@ -592,9 +590,6 @@ type Deployable struct {
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
-
-	// VehicleControls 操縦盤。上に立って乗り物メニューを開き、運転を始める
-	VehicleControls *VehicleControls `json:"vehicleControls,omitempty"`
 }
 
 // Dexterity 器用さ。クリティカル率に影響する
@@ -2500,6 +2495,8 @@ type Prop struct {
 	// RemainsId 壊れたときに足元へ残す跡。省くと何も残さない
 	RemainsId *RemainsId `json:"remainsId,omitempty"`
 
+	Repair *Repair `json:"repair,omitempty"`
+
 	// SeeThrough 偽か書き忘れだと見通せない
 	SeeThrough bool `json:"seeThrough"`
 
@@ -2703,13 +2700,9 @@ type ReadingEffort = int
 type Recipe struct {
 	Id ItemId `json:"id"`
 
-	// Inputs 材料は1つ以上。道具だけでは作れない
-	Inputs []RecipeInput `json:"inputs"`
-
 	Name EntityName `json:"name"`
 
-	// Tools 要る道具。手の届く範囲で働いている物の道具から満たす
-	Tools *[]ToolRequirement `json:"tools,omitempty"`
+	Requires Requirements `json:"requires"`
 }
 
 // RecipeInput レシピ素材
@@ -2828,6 +2821,23 @@ type Remedy struct {
 	Potency Potency `json:"potency"`
 
 	Treats []ConditionTypeName `json:"treats"`
+}
+
+// Repair 壊れた置物の直し方。要る物が揃ったら一度に直し、置物は into の乗り物になる
+type Repair struct {
+	Into VehicleId `json:"into"`
+
+	Requires Requirements `json:"requires"`
+}
+
+// Requirements 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
+type Requirements struct {
+	Inputs *[]RecipeInput `json:"inputs,omitempty"`
+
+	Skills *[]SkillRequirement `json:"skills,omitempty"`
+
+	// Tools 手の届く範囲で働いている物の道具から満たす
+	Tools *[]ToolRequirement `json:"tools,omitempty"`
 }
 
 // Road 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
@@ -3186,6 +3196,13 @@ type SkillProficiency struct {
 
 	// Resists この倍率が受けるダメージを軽減する攻撃属性。無属性を除く属性それぞれをちょうど1つの倍率が持つ
 	Resists *Element `json:"resists,omitempty"`
+}
+
+// SkillRequirement 要る知識1つ。スキル id の値が level 以上なら満たす
+type SkillRequirement struct {
+	Id SkillId `json:"id"`
+
+	Level SkillLevel `json:"level"`
 }
 
 // SnowMeltPercent 地面に積もる雪の量を減らす割合。百分率。100 なら雪が積もらない
@@ -3613,23 +3630,30 @@ type TreeStep struct {
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
 
-// Vehicle 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+// Vehicle 乗って運転する物。車体は枠をつないだ形で、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
 type Vehicle struct {
-	// Controls 車体に1つ載る操縦盤の設備。vehicleControls を持つ装着アイテムを指す
-	Controls ItemId `json:"controls"`
+	// Body 車体のマス。形はこの行で決まり、遊びの中で変えない。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。
+	// 帯の形の条件を守るため30マスを超えない
+	Body []VehicleBodyTile `json:"body"`
 
 	Description EntityDescription `json:"description"`
 
-	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
-	Frame ItemId `json:"frame"`
+	// EnergyStore 燃料タンク
+	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
 
 	Id VehicleId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
 
-// VehicleControls 操縦盤の印。値を持たない
-type VehicleControls = map[string]interface{}
+// VehicleBodyTile 車体の1マス。frame を持つ装着アイテムを置く
+type VehicleBodyTile struct {
+	Dx int `json:"dx"`
+
+	Dy int `json:"dy"`
+
+	Frame ItemId `json:"frame"`
+}
 
 // VehicleFrame 車体の枠の印。値を持たない
 type VehicleFrame = map[string]interface{}

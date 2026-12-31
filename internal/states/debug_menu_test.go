@@ -75,7 +75,7 @@ func TestDebugMenuChoices_乗り物の見出しと選択肢は地上でだけ行
 	overworldWorld := testutil.InitTestWorld(t)
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{RunSeed: 42}).Start(overworldWorld))
 
-	assert.Equal(t, [][]string{nil, {"Vehicles", "Spawn vehicle: cube"}}, [][]string{labels(underground), labels(overworldWorld)})
+	assert.Equal(t, [][]string{nil, {"Vehicles", "Spawn vehicle: bicycle", "Spawn vehicle: cube"}}, [][]string{labels(underground), labels(overworldWorld)})
 }
 
 func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t *testing.T) {
@@ -87,7 +87,9 @@ func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t 
 	require.NoError(t, spawnVehicleNearPlayer(world, "cube"))
 
 	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.VehicleTiles(world))
-	assert.True(t, query.HasParkedVehicle(world), "停めた状態で出る")
+	vehicles := query.VehiclesOnStage(world)
+	require.Len(t, vehicles, 1)
+	assert.True(t, world.Components.Deployed.Has(vehicles[0]), "停めた状態で出る")
 }
 
 func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -56,7 +57,9 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
 	first, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
@@ -79,18 +82,11 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	for c, n := range bodies {
 		assert.Equal(t, 1, n, "%v は1台の車体にだけ入る", c)
 	}
-	for _, vehicle := range vehicles {
-		ids := map[string]bool{}
-		for _, f := range query.BodyFacilities(world, vehicle) {
-			ids[query.SourceIDOf(world, f)] = true
-		}
-		assert.True(t, ids["deployable_cube_controls"], "操縦盤は車体と一緒に動く")
-	}
 	firstIDs := map[string]bool{}
 	for _, f := range query.BodyFacilities(world, first) {
 		firstIDs[query.SourceIDOf(world, f)] = true
 	}
-	assert.Equal(t, map[string]bool{"deployable_cube_controls": true, "deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
+	assert.Equal(t, map[string]bool{"deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

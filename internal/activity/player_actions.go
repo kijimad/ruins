@@ -19,7 +19,7 @@ import (
 // ExecuteDriveAction は矢印の入力 input で、運転している乗り物を動かすか向き直る。運転していなければ handled=false
 func ExecuteDriveAction(world w.World, input gc.Direction) (handled bool, err error) {
 	vehicle, ok := query.DrivenVehicle(world)
-	if !ok || !query.PlayerOnVehicleControls(world, vehicle) {
+	if !ok || !query.PlayerOnVehicleBody(world, vehicle) {
 		return false, nil
 	}
 	player, err := query.GetPlayerEntity(world)
@@ -48,7 +48,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	// 運転している間に歩いたら車体を停める
 	if vehicle, ok := query.DrivenVehicle(world); ok {
 		lifecycle.StopDriving(world, vehicle)
-		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the controls and stopped driving.")).Log()
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You started walking and stopped driving.")).Log()
 	}
 
 	gridElement := world.Components.GridElement.Get(entity)
@@ -251,7 +251,7 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 					Log()
 				logged[entity] = true
 			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionToggle,
-				gc.InteractionOpenVehicleMenu, gc.InteractionDrive:
+				gc.InteractionOpenVehicleMenu, gc.InteractionDrive, gc.InteractionRepair:
 				// 足元ログを出さない種類。default を置かず exhaustive に全種別を
 				// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
 			}

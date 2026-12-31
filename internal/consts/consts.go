@@ -41,8 +41,6 @@ const (
 	DriveFuelKgPerPoint = 10
 	// VehicleWeightCapacityKg は乗り物の収納の重量容量。kg 単位。spawn とバランス導出で共有する
 	VehicleWeightCapacityKg = 500
-	// VehicleFuelCapacityBase はモジュールを装着していない乗り物の燃料タンクの容量
-	VehicleFuelCapacityBase Heat = 3000
 )
 
 // VehicleModuleSlots は乗り物に装着できるモジュールの上限。装備のスロットと同様に、装着中と空きを

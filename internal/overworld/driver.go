@@ -77,16 +77,12 @@ func (dr *Driver) NorthIndex() consts.Chunk {
 }
 
 // MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
-// 停めた乗り物があり、運転している乗り物が無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
 // シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
 //
 // 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
 // プレイヤーターンの Player フェーズかつプレイヤーが継続アクティビティ中でないとき。
 func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
-		return false, nil
-	}
-	if query.VehicleHoldsBand(world) {
 		return false, nil
 	}
 	playerEntity, err := query.GetPlayerEntity(world)
@@ -247,7 +243,7 @@ func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) 
 // dropVehiclesInSouthRow は、車体が南端の行に掛かる乗り物を、設備とその中身ごと消す。南端の行はマスごとに消えるので、
 // 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どの乗り物にも属さない設備ができる
 func (dr *Driver) dropVehiclesInSouthRow(world w.World) {
-	// 運転している乗り物は消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から一番遠い枠までは枠の数の
+	// 運転している乗り物は消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、運転する者の立つマスから一番遠い枠までは枠の数の
 	// 上限より短い。帯の中央の行から南端の行までの距離がその上限より大きいので、届かない。この帯の形の条件はテストで守る
 	var drop []ecs.Entity
 	for _, vehicle := range query.VehiclesOnStage(world) {

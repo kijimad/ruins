@@ -29,7 +29,7 @@ func TestThrowAttackOf(t *testing.T) {
 		{name: "閃光弾の爆風は目くらみを付ける", item: "flashbang", want: gc.ThrowAttack{Damage: 0, Accuracy: 75, Blast: &gc.Blast{Radius: 2, Element: rawschema.ElementNONE, Condition: "daze"}}, wantOK: true},
 		{name: "毒手榴弾の爆風は毒を付ける", item: "poison_grenade", want: gc.ThrowAttack{Damage: 10, Accuracy: 75, Blast: &gc.Blast{Radius: 1, Element: rawschema.ElementNONE, Condition: "venom"}}, wantOK: true},
 		{name: "欄の無い物は重さから導く", item: "bread", want: gc.ThrowAttack{Damage: 1, Accuracy: 68}, wantOK: true},
-		{name: "5 kg を超える物は投げられない", item: "deployable_bed", wantOK: false},
+		{name: "5 kg を超える物は投げられない", item: "deployable_workbench", wantOK: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

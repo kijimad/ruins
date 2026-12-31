@@ -336,7 +336,7 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 
 		MoveToField(world, item, nil)
 
-		assert.Equal(t, gc.EnergyAmount(consts.VehicleFuelCapacityBase), world.Components.EnergyStore.Get(vehicle).Amount)
+		assert.Equal(t, gc.EnergyAmount(cubeFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount)
 	})
 }
 

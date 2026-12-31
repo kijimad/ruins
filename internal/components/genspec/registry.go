@@ -30,7 +30,8 @@ var Registry = []Def{
 	{Field: "Fire"},               // 遠距離攻撃の性能と弾薬を保持する
 	{Field: "Value"},              // アイテムの基本価値を表す
 	{Field: "Weight"},             // アイテムの重量を表す
-	{Field: "Recipe"},             // クラフトに必要な素材を保持する
+	{Field: "Recipe"},             // クラフトに要る物を保持する
+	{Field: "Repair"},             // 壊れた置物の直し方を保持する
 	{Field: "Wearable"},           // 装備品の性能を保持する
 	{Field: "Abilities"},          // エンティティの能力値を保持する
 	{Field: "Ammo"},               // 弾薬アイテムの性能を保持する
@@ -60,7 +61,6 @@ var Registry = []Def{
 	{Field: "Vehicle"},         // 乗り物であることを示す
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
 	{Field: "Deployed"},        // 乗り物が停めてあることを示す。無い乗り物は運転している。保存する
-	{Field: "VehicleControls"}, // 操縦盤の設備に付く
 	{Field: "Switch"},          // 点け消しの状態を保持する
 	{Field: "VehicleFrame"},    // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す

@@ -33,7 +33,7 @@ func TestNewSchedule_段ごとの並び(t *testing.T) {
 	}, names(w.PassFrame))
 	assert.Equal(t, []string{
 		"AutoInteractionSystem", "WeatherSystem", "WetnessSystem", "TemperatureSystem", "PerishSystem",
-		"HealthRegenSystem", "ConditionSystem", "VehicleControlsSystem", "EnergyUseSystem", "EnemySpawnerSystem",
+		"HealthRegenSystem", "ConditionSystem", "VehicleDriverSystem", "EnergyUseSystem", "EnemySpawnerSystem",
 		"RaidSystem", "DeadCleanupSystem", "DebugInvincibleSystem", "AreaEntrySystem",
 	}, names(w.PassTurnEnd))
 	assert.Equal(t, []string{"VisionSystem", "CameraSystem"}, names(w.PassRefocus))

@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSpawnVehicle_停めた乗り物と枠と前の列の右端の操縦盤を作る(t *testing.T) {
+func TestSpawnVehicle_停めた乗り物と行の形の枠を作る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 7, Y: 8}
@@ -30,7 +30,7 @@ func TestSpawnVehicle_停めた乗り物と枠と前の列の右端の操縦盤�
 		world.Components.StorageCapacity.Has(vehicle),
 		world.Components.StageBound.Has(vehicle),
 	}, "車体の位置、停めた状態、燃料タンクの収納を持ち、帯へ束縛される")
-	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.VehicleFuelCapacityBase)}, *world.Components.EnergyStore.Get(vehicle), "熱を基準容量で満タンにためる")
+	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 3000}, *world.Components.EnergyStore.Get(vehicle), "熱を行の燃料タンクの容量で満タンにためる")
 	assert.Equal(t, center, world.Components.GridElement.Get(vehicle).Coord)
 	_, isCategorized := world.Components.CategoryOf(gc.FieldLookCategoryKey, vehicle)
 	assert.False(t, isCategorized, "キャラクターでも置物でもないので見回しに出ない")
@@ -46,10 +46,26 @@ func TestSpawnVehicle_停めた乗り物と枠と前の列の右端の操縦盤�
 		}
 	}
 	assert.Equal(t, 12, frames, "幅3×長さ4の枠")
-	seat, ok := query.VehicleControlsOf(world, vehicle)
-	require.True(t, ok)
-	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "操縦盤は乗り物の位置")
-	assert.Equal(t, []gc.InteractionKind{}, world.Components.Interactable.Get(seat).Interactions, "メニューは操縦盤でなく車体から開く")
+	assert.True(t, query.InVehicleBody(world, vehicle, center), "位置は車体のマス")
+}
+
+func TestSpawnVehicle_自転車は前と後ろの2マスで燃料タンクを持たない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	at := plane.Coord[consts.Tile]{X: 7, Y: 8}
+
+	vehicle, err := lifecycle.SpawnVehicle(world, "bicycle", at)
+	require.NoError(t, err)
+
+	frames := map[plane.Coord[consts.Tile]]rawschema.ItemId{}
+	for _, f := range query.BodyFacilities(world, vehicle) {
+		frames[world.Components.GridElement.Get(f).Coord] = world.Components.ItemSource.Get(f).ID
+	}
+	assert.Equal(t, map[plane.Coord[consts.Tile]]rawschema.ItemId{
+		at:                                     "bicycle_front",
+		at.Add(plane.Coord[consts.Tile]{Y: 1}): "bicycle_rear",
+	}, frames, "前を北にして、位置に前の半分、その南に後ろの半分")
+	assert.False(t, world.Components.EnergyStore.Has(vehicle))
 }
 
 func TestStartDriving_StopDriving(t *testing.T) {
@@ -94,9 +110,7 @@ func TestShiftVehicle_車体の設備と容器の中身だけを動かす(t *tes
 	}
 	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
 		"乗り物は動き、車体にただ置いた物と車体の外の置物は残る")
-	seat, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 7, Y: 6})
-	require.True(t, ok, "操縦盤は一緒に動く")
-	assert.True(t, world.Components.VehicleControls.Has(seat))
+	assert.True(t, query.InVehicleBody(world, vehicle, plane.Coord[consts.Tile]{X: 5, Y: 6}), "枠は一緒に動く")
 	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 9})
 	require.True(t, ok, "容器は相対位置を保って動く")
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")
@@ -117,27 +131,26 @@ func TestShiftVehicle_床に落とした設備のアイテムは車体の設備�
 	assert.Equal(t, plane.Coord[consts.Tile]{X: 6, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
 }
 
-func TestTurnVehicle_操縦盤を移すと新しい操縦盤のマスを中心に回る(t *testing.T) {
+func TestTurnVehicle_運転する者の立つマスを中心に回る(t *testing.T) {
 	t.Parallel()
 	at := func(x, y consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x, Y: y} }
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	player, err := lifecycle.SpawnPlayer(world, at(8, 13), "ash")
 	require.NoError(t, err)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at(10, 10))
 	require.NoError(t, err)
-	controls, ok := query.VehicleControlsOf(world, vehicle)
-	require.True(t, ok)
-	require.NoError(t, lifecycle.MoveFacility(world, vehicle, controls, at(8, 13)))
+	lifecycle.StartDriving(world, vehicle)
 
 	lifecycle.TurnVehicle(world, vehicle, at(1, 0))
 
-	assert.Equal(t, []bool{true, true}, []bool{
+	assert.Equal(t, []any{true, at(11, 15), at(8, 13)}, []any{
 		query.InVehicleBody(world, vehicle, at(8, 13)),
-		query.InVehicleBody(world, vehicle, at(11, 15)),
-	}, "操縦盤のマスは動かず、前の右の角は操縦盤を中心に回ったマスへ移る")
+		world.Components.GridElement.Get(vehicle).Coord,
+		world.Components.GridElement.Get(player).Coord,
+	}, "立つマスは車体に残り、乗り物の位置は立つマスを中心に回った枠のマスへ移り、運転する者は動かない")
 }
 
-func TestTurnVehicle_東へ向き直ると枠のマスが操縦盤を中心に回る(t *testing.T) {
+func TestTurnVehicle_停めた乗り物は位置を中心に回る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -153,5 +166,5 @@ func TestTurnVehicle_東へ向き直ると枠のマスが操縦盤を中心に�
 			want = append(want, plane.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
-	assert.ElementsMatch(t, want, query.BodyTiles(world, vehicle), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
+	assert.ElementsMatch(t, want, query.BodyTiles(world, vehicle), "北を向いた幅3×長さ4の車体が、東を向いて位置から西へ伸びる長さ4×幅3になる")
 }

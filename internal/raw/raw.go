@@ -432,14 +432,8 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
 	}
-	if dep.Bedding != nil {
-		entitySpec.Bedding = toGCBedding(dep.Bedding)
-	}
 	if dep.Frame != nil {
 		entitySpec.VehicleFrame = &gc.VehicleFrame{}
-	}
-	if dep.VehicleControls != nil {
-		entitySpec.VehicleControls = &gc.VehicleControls{}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -448,6 +442,21 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.HeatSource = toGCHeatSource(dep.HeatSource)
 	}
 	return nil
+}
+
+// toGCRequirements は raw の要る物をコンポーネントの値へ写す
+func toGCRequirements(r rawschema.Requirements) gc.Requirements {
+	var out gc.Requirements
+	for _, in := range PtrSlice(r.Inputs) {
+		out.Inputs = append(out.Inputs, gc.RecipeInput{ID: in.Id, Amount: in.Amount})
+	}
+	for _, t := range PtrSlice(r.Tools) {
+		out.Tools = append(out.Tools, gc.ToolRequirement{Category: t.Category, Grade: t.Grade})
+	}
+	for _, sk := range PtrSlice(r.Skills) {
+		out.Skills = append(out.Skills, gc.SkillRequirement{ID: sk.Id, Level: sk.Level})
+	}
+	return out
 }
 
 // NewRecipeSpec は指定された id のレシピのEntitySpecを生成する
@@ -459,13 +468,7 @@ func NewRecipeSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, err
 
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(recipe.Name)}
-	entitySpec.Recipe = &gc.Recipe{}
-	for _, input := range recipe.Inputs {
-		entitySpec.Recipe.Inputs = append(entitySpec.Recipe.Inputs, gc.RecipeInput{ID: input.Id, Amount: input.Amount})
-	}
-	for _, tool := range PtrSlice(recipe.Tools) {
-		entitySpec.Recipe.Tools = append(entitySpec.Recipe.Tools, gc.ToolRequirement{Category: tool.Category, Grade: tool.Grade})
-	}
+	entitySpec.Recipe = &gc.Recipe{Requirements: toGCRequirements(recipe.Requires)}
 
 	// 説明文や分類のため、マッチしたitemの定義から持ってくる
 	itemSpec, err := NewItemSpec(raws, recipe.Id)
@@ -858,6 +861,51 @@ func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle,
 	return vehicle, nil
 }
 
+// VehicleName は id の乗り物の行の名前を返す。行が無ければ id をそのまま返す
+func VehicleName(raws rawschema.Raws, id rawschema.VehicleId) i18n.Msgid {
+	row, err := GetVehicle(raws, id)
+	if err != nil {
+		return i18n.Msgid(id)
+	}
+	return i18n.Msgid(row.Name)
+}
+
+// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の枠と位置は呼ぶ側が置く。停めた状態で生まれる
+func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
+	row, err := GetVehicle(raws, id)
+	if err != nil {
+		return gc.EntitySpec{}, err
+	}
+	spec := gc.EntitySpec{
+		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},
+		VehicleSource:   &gc.VehicleSource{ID: row.Id},
+		Description:     &gc.Description{Description: i18n.Msgid(row.Description)},
+		Vehicle:         &gc.Vehicle{},
+		Deployed:        &gc.Deployed{},
+		StorageCapacity: &gc.StorageCapacity{Max: consts.Milligram(consts.VehicleWeightCapacityKg * consts.MilligramPerKg)},
+	}
+	applyEnergy(&spec, nil, row.EnergyStore, nil)
+	return spec, nil
+}
+
+// VehicleBodyShape は乗り物の行の最初の車体のマスを、位置からの差で返す。前は北で、先頭は位置そのもの
+func VehicleBodyShape(row rawschema.Vehicle) []plane.Coord[consts.Tile] {
+	out := make([]plane.Coord[consts.Tile], len(row.Body))
+	for i, t := range row.Body {
+		out[i] = plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)}
+	}
+	return out
+}
+
+// FindVehicleEnergyMax は id の乗り物の燃料タンクの基準の容量を返す。タンクを持たない乗り物なら ok は偽
+func FindVehicleEnergyMax(raws rawschema.Raws, id rawschema.VehicleId) (int, bool) {
+	row, err := GetVehicle(raws, id)
+	if err != nil {
+		return 0, false
+	}
+	return energyMax(row.EnergyStore)
+}
+
 // NewPropSpec は指定された id の置物のEntitySpecを生成する
 func NewPropSpec(raws rawschema.Raws, id rawschema.PropId) (gc.EntitySpec, error) {
 	propRaw, err := GetProp(raws, id)
@@ -931,6 +979,11 @@ func NewPropSpec(raws rawschema.Raws, id rawschema.PropId) (gc.EntitySpec, error
 		}
 		entitySpec.StorageCapacity = &gc.StorageCapacity{Max: mg}
 		interactions = append(interactions, gc.InteractionStorage)
+	}
+
+	if propRaw.Repair != nil {
+		entitySpec.Repair = &gc.Repair{Into: propRaw.Repair.Into, Requires: toGCRequirements(propRaw.Repair.Requires)}
+		interactions = append(interactions, gc.InteractionRepair)
 	}
 
 	if len(interactions) > 0 {

@@ -74,13 +74,13 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 }
 
 // settleVehicles は各乗り物を、start が返す位置から探して車体が空く場所へ、設備を相対位置ごと移す。停めているか
-// 運転しているかは変えない。運転しているならプレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
+// 運転しているかは変えない。運転しているならプレイヤーを乗り物の位置へ移し、車体の上に立っている決まりを保つ
 func settleVehicles(world w.World, start func(vehicle ecs.Entity) plane.Coord[consts.Tile]) error {
 	query.InvalidateSpatialIndex(world)
 	for _, vehicle := range query.VehiclesOnStage(world) {
 		to, ok := query.FindBodySpace(world, vehicle, start(vehicle), query.BodyShape(world, vehicle), query.BodySpawnReach)
 		if !ok {
-			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
+			// プレイヤーはもう車体から離れたので、運転したまま残すと車体の上に立っている決まりが崩れる
 			lifecycle.StopDriving(world, vehicle)
 			continue
 		}
@@ -88,10 +88,8 @@ func settleVehicles(world w.World, start func(vehicle ecs.Entity) plane.Coord[co
 		if world.Components.Deployed.Has(vehicle) {
 			continue
 		}
-		if seat, ok := query.VehicleControlsOf(world, vehicle); ok {
-			if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
-				return err
-			}
+		if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(vehicle).Coord); err != nil {
+			return err
 		}
 	}
 	query.InvalidateSpatialIndex(world)

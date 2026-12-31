@@ -38,8 +38,8 @@ func NewSchedule(world w.World) (*schedule.Schedule[w.World, w.Pass], *schedule.
 			&PerishSystem{},
 			&HealthRegenSystem{},
 			&ConditionSystem{},
-			&VehicleControlsSystem{},
-			// 引き先の乗り物を車体から導くので、操縦盤と乗り物の位置を揃えた後に回す
+			&VehicleDriverSystem{},
+			// 引き先の乗り物を車体から導くので、運転する者が車体を外れた運転を停めた後に回す
 			&EnergyUseSystem{},
 			&EnemySpawnerSystem{},
 			&RaidSystem{},

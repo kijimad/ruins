@@ -132,7 +132,7 @@ id = "rubble"
 
 [palette.props."B"]
 tile = "pavement"
-id = "bicycle"
+id = "broken_bicycle"
 
 [palette.props."n"]
 tile = "pavement"

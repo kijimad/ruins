@@ -21,6 +21,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 
+	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -233,6 +234,32 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 	if line, ok := toolRequiredLine(world, entity); ok {
 		drawText("  " + line)
 	}
+	for _, line := range repairLines(world, entity) {
+		drawText("  " + line)
+	}
+}
+
+// repairLines は直せる置物なら、直すと何になるかの行と、要る物ごとに満たしたかの印を付けた行を返す。
+// 印は gameaction.RepairCheck の判定で、直すときのゲートと同じ値を見る
+func repairLines(world w.World, entity ecs.Entity) []string {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return nil
+	}
+	check, ok := gameaction.RepairCheck(world, player, entity)
+	if !ok {
+		return nil
+	}
+	into := raw.VehicleName(world.Resources.RawMaster, world.Components.Repair.Get(entity).Into)
+	out := []string{query.T(world, "Repair into %s:", query.T(world, into))}
+	for _, line := range check.Lines(world) {
+		mark := consts.IconClose
+		if line.Met {
+			mark = consts.IconCheck
+		}
+		out = append(out, fmt.Sprintf("  %s %s", mark, line.Label))
+	}
+	return out
 }
 
 // hardnessLine は prop が硬さを持つとき、その値の行を返す

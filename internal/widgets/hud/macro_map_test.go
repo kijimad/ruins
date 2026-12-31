@@ -222,7 +222,7 @@ func TestMacroMap_Draw_乗り物がいれば地図の下に名前と燃料のゲ
 		View:    overworld.MacroView{Cells: [][]overworld.MacroCell{{{Glyph: '.', Discovered: false}}}},
 		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
-		Vehicle: VehicleStatusData{Visible: true, Name: "Cube", FuelRatio: 0.5},
+		Vehicle: VehicleStatusData{Visible: true, Name: "Cube", HasFuel: true, FuelRatio: 0.5},
 	})
 
 	names := make([]string, 0, len(cv.texts))
@@ -292,4 +292,27 @@ func TestMacroMap_Draw_セルは等倍で描きパネルの中央に置く(t *te
 			assert.Equal(t, tt.wantOffX, first.Min.X-panelMinX)
 		})
 	}
+}
+
+func TestMacroMap_Draw_燃料タンクの無い乗り物は名前だけを描く(t *testing.T) {
+	t.Parallel()
+	res, err := loader.LoadUIResources()
+	require.NoError(t, err)
+	m := NewMacroMap(res.Text.BodyFace, res.Text.SmallFace, ebiten.NewImage(1, 1), Chrome{})
+	cv := &fakeCanvas{}
+
+	m.Draw(cv, MacroMapData{
+		HasBand: true,
+		View:    overworld.MacroView{Cells: [][]overworld.MacroCell{{{Glyph: '.', Discovered: false}}}},
+		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
+		Screen:  ScreenDimensions{Width: 1024, Height: 768},
+		Vehicle: VehicleStatusData{Visible: true, Name: "Bicycle"},
+	})
+
+	names := make([]string, 0, len(cv.texts))
+	for _, c := range cv.texts {
+		names = append(names, c.str)
+	}
+	assert.Contains(t, names, "Bicycle", "名前を描く")
+	assert.Empty(t, cv.tintedRects, "燃料ゲージを描かない")
 }

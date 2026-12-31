@@ -68,7 +68,7 @@ func GetInteractionActions(world w.World) []InteractionAction {
 }
 
 // appendVehicleActions は、足元の乗り物のアクションを足す。出すかは実行と同じ query.CanOpenVehicleMenu と query.CanStartDriving が決める。
-// 停めた乗り物なら車体のどのマスからもメニューを開け、操縦盤の上なら運転を始める。運転している間は操縦盤の上で運転をやめる
+// 停めた乗り物なら車体のどのマスからもメニューを開け、運転を始める。運転している間は車体の上で運転をやめる
 func appendVehicleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
 	q := query.ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
 	for q.Next() {
@@ -79,7 +79,7 @@ func appendVehicleActions(world w.World, playerGrid *gc.GridElement, actions []I
 		switch {
 		case query.CanStartDriving(world, vehicle, playerGrid.Coord) == nil:
 			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: vehicle, Interaction: gc.InteractionDrive})
-		case !world.Components.Deployed.Has(vehicle) && query.OnVehicleControls(world, vehicle, playerGrid.Coord):
+		case !world.Components.Deployed.Has(vehicle) && query.InVehicleBody(world, vehicle, playerGrid.Coord):
 			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: vehicle, Interaction: gc.InteractionDrive})
 		}
 	}
@@ -270,6 +270,12 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 		case gc.InteractionDungeonEnter:
 			result = append(result, InteractionAction{
 				Label:       query.T(world, "Enter ruins"),
+				Target:      interactableEntity,
+				Interaction: interaction,
+			})
+		case gc.InteractionRepair:
+			result = append(result, InteractionAction{
+				Label:       query.T(world, "Repair %s (%s)", query.GetEntityName(interactableEntity, world), dirLabel),
 				Target:      interactableEntity,
 				Interaction: interaction,
 			})

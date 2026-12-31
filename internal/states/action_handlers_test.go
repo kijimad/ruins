@@ -526,7 +526,7 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 	})
 }
 
-// TestGetInteractionActions_運転している間も届く設備を使える は、運転している間も、操縦盤の隣の設備の点け消しと
+// TestGetInteractionActions_運転している間も届く設備を使える は、運転している間も、立つマスの隣の設備の点け消しと
 // 運転をやめるが候補に出て、隣の収納を開けることを固定する。斜め隣に並べた停めた乗り物のメニューは、その車体に立たないので出ない
 func TestGetInteractionActions_運転している間も届く設備を使える(t *testing.T) {
 	t.Parallel()
@@ -548,7 +548,7 @@ func TestGetInteractionActions_運転している間も届く設備を使える(
 	lamp, err := lifecycle.PlaceFacility(world, driven, lampItem, at(10, 11))
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
-	require.True(t, query.PlayerOnVehicleControls(world, driven))
+	require.True(t, query.PlayerOnVehicleBody(world, driven))
 
 	type action struct {
 		Kind   gc.InteractionKind
@@ -581,9 +581,9 @@ func actionKinds(actions []InteractionAction) []gc.InteractionKind {
 	return kinds
 }
 
-// TestGetInteractionActions_隣接の乗り物はメニューだけを出す は、隣接の space メニューに乗り物
-// メニューが出て、歩き込みで発動する入れ替えは出ないことを固定する。
-func TestGetInteractionActions_隣接の乗り物はメニューだけを出す(t *testing.T) {
+// TestGetInteractionActions_車体のどのマスでもメニューと運転を出す は、乗り物の位置でない車体のマスに立っても、
+// space メニューに乗り物のメニューと運転が出ることを固定する
+func TestGetInteractionActions_車体のどのマスでもメニューと運転を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -591,24 +591,7 @@ func TestGetInteractionActions_隣接の乗り物はメニューだけを出す(
 	_, err = lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 6, Y: 5})
 	require.NoError(t, err)
 
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenVehicleMenu}, actionKinds(GetInteractionActions(world)))
-}
-
-func TestGetInteractionActions_操縦盤を外した車体からもメニューを開ける(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 6, Y: 5})
-	require.NoError(t, err)
-	seat, ok := query.VehicleControlsOf(world, vehicle)
-	require.True(t, ok)
-	require.NoError(t, lifecycle.RemoveFacility(world, seat, player))
-
-	actions := GetInteractionActions(world)
-	require.Equal(t, []InteractionAction{{Label: "Open vehicle menu", Target: vehicle, Interaction: gc.InteractionOpenVehicleMenu}}, actions)
-	_, err = activity.ExecuteInteraction(player, actions[0].Target, actions[0].Interaction, world)
-	require.NoError(t, err)
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenVehicleMenu, gc.InteractionDrive}, actionKinds(GetInteractionActions(world)))
 }
 
 func TestStartPickup(t *testing.T) {

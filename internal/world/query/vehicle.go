@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -78,20 +79,6 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。
-// 反復中に return するとロックが残るので、対象を集めてから返す。
-func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
-	var items []ecs.Entity
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.VehicleFrame](world.ECS).Query()
-	for q.Next() {
-		e := q.Entity()
-		if world.Components.LocationInBackpack.Get(e).Owner == player {
-			items = append(items, e)
-		}
-	}
-	return items
-}
-
 // BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
 func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
@@ -148,13 +135,21 @@ func RotateAround(p, pivot, from, to plane.Coord[consts.Tile]) plane.Coord[const
 	return pivot.Add(d)
 }
 
-// VehicleFuelCapacity は基準容量に装着中モジュールの FuelCapacityBonus を足した燃料タンクの容量を返す。
-func VehicleFuelCapacity(world w.World, vehicle ecs.Entity) consts.Heat {
-	c := consts.VehicleFuelCapacityBase
+// VehicleFuelCapacity は raw の行の燃料タンクの容量に、装着中モジュールの FuelCapacityBonus を足した容量を返す。
+// 燃料タンクを持たない乗り物なら ok は偽
+func VehicleFuelCapacity(world w.World, vehicle ecs.Entity) (consts.Heat, bool) {
+	if !world.Components.VehicleSource.Has(vehicle) {
+		return 0, false
+	}
+	base, ok := raw.FindVehicleEnergyMax(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
+	if !ok {
+		return 0, false
+	}
+	c := consts.Heat(base)
 	for _, m := range GetVehicleModules(world, vehicle) {
 		c += world.Components.VehicleModule.Get(m).FuelCapacityBonus
 	}
-	return c
+	return c, true
 }
 
 // VehicleWeight は乗り物が運ぶ物の総重量を返す。燃料タンクの中身、車体の設備とその収納の中身、装着モジュールを合算する
@@ -228,16 +223,6 @@ func ActiveVehicle(world w.World) (ecs.Entity, bool) {
 	return best, best != gc.InvalidEntity
 }
 
-// HasParkedVehicle は現ステージに停めた乗り物があるかを返す
-func HasParkedVehicle(world w.World) bool {
-	q := ActiveFilter2[gc.Vehicle, gc.Deployed](world).Query()
-	if !q.Next() {
-		return false
-	}
-	q.Close()
-	return true
-}
-
 // DrivenVehicle は現ステージで運転している乗り物を返す。運転している乗り物は Deployed を持たない
 func DrivenVehicle(world w.World) (ecs.Entity, bool) {
 	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Without(ecs.C[gc.Deployed]()).Query()
@@ -249,37 +234,18 @@ func DrivenVehicle(world w.World) (ecs.Entity, bool) {
 	return vehicle, true
 }
 
-// VehicleHoldsBand は帯をずらさずに止めるかを返す。停めた乗り物があり、運転している乗り物が無いときに止める。
-// 運転している間はプレイヤーの位置でずれ、置いていった停めた乗り物は南端で失われうる
-func VehicleHoldsBand(world w.World) bool {
-	_, driven := DrivenVehicle(world)
-	return HasParkedVehicle(world) && !driven
-}
-
-// VehicleControlsOf は vehicle の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false
-func VehicleControlsOf(world w.World, vehicle ecs.Entity) (ecs.Entity, bool) {
-	for _, f := range BodyFacilities(world, vehicle) {
-		if world.Components.VehicleControls.Has(f) {
-			return f, true
-		}
-	}
-	return gc.InvalidEntity, false
-}
-
 // 乗り物のメニューを開くことと運転を始めることを弾く理由
 var (
 	// ErrVehicleDriving は乗り物を運転している間にメニューを開こうとしたか、運転を始め直そうとしたことを表す
 	ErrVehicleDriving = errors.New("vehicle is being driven")
-	// ErrNotOnVehicleBody は車体のマスに立たずにメニューを開こうとしたことを表す
+	// ErrNotOnVehicleBody は車体のマスに立たずにメニューを開くか運転を始めようとしたことを表す
 	ErrNotOnVehicleBody = errors.New("not on the vehicle body")
-	// ErrNotOnVehicleControls は操縦盤の上に立たずに運転を始めようとしたことを表す
-	ErrNotOnVehicleControls = errors.New("not on the vehicle controls")
 	// ErrAnotherVehicleDriven はほかの乗り物を運転している間に運転を始めようとしたことを表す
 	ErrAnotherVehicleDriven = errors.New("another vehicle is being driven")
 )
 
 // CanOpenVehicleMenu は coord に立つ者が vehicle のメニューを開けるかを返す。開けなければ理由を返す。
-// 開けるのは停めた乗り物の車体のマスに立つときだけ。この乗り物を運転している間に設備を動かすと、運転する者が操縦盤から外れる。
+// 開けるのは停めた乗り物の車体のマスに立つときだけ。この乗り物を運転している間に枠を動かすと、運転する者が車体から外れうる。
 // ほかの乗り物を運転している間も開ける。車体どうしは離して置くので、運転する者が停めた車体のマスに立つことは無い
 func CanOpenVehicleMenu(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.Deployed.Has(vehicle) {
@@ -292,7 +258,7 @@ func CanOpenVehicleMenu(world w.World, vehicle ecs.Entity, coord plane.Coord[con
 }
 
 // CanStartDriving は coord に立つ者が vehicle の運転を始められるかを返す。始められなければ理由を返す。
-// 運転している乗り物では運転する者が操縦盤の上にいて、運転するのは1台だけ、という決まりを守る
+// 車体のどのマスからでも始められる。運転している乗り物では運転する者が車体の上にいて、運転するのは1台だけ、という決まりを守る
 func CanStartDriving(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.Deployed.Has(vehicle) {
 		return ErrVehicleDriving
@@ -300,24 +266,38 @@ func CanStartDriving(world w.World, vehicle ecs.Entity, coord plane.Coord[consts
 	if _, driven := DrivenVehicle(world); driven {
 		return ErrAnotherVehicleDriven
 	}
-	if !OnVehicleControls(world, vehicle, coord) {
-		return ErrNotOnVehicleControls
+	if !InVehicleBody(world, vehicle, coord) {
+		return ErrNotOnVehicleBody
 	}
 	return nil
 }
 
-// OnVehicleControls は coord が vehicle の操縦盤のマスかを返す。操縦盤が無ければ偽
-func OnVehicleControls(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) bool {
-	seat, ok := VehicleControlsOf(world, vehicle)
-	return ok && world.Components.GridElement.Get(seat).Coord == coord
-}
-
-// PlayerOnVehicleControls はプレイヤーが vehicle の操縦盤の上にいるかを返す。運転している乗り物ではこれが真であることを
+// PlayerOnVehicleBody はプレイヤーが vehicle の車体のマスにいるかを返す。運転している乗り物ではこれが真であることを
 // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
-func PlayerOnVehicleControls(world w.World, vehicle ecs.Entity) bool {
+func PlayerOnVehicleBody(world w.World, vehicle ecs.Entity) bool {
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return false
 	}
-	return OnVehicleControls(world, vehicle, world.Components.GridElement.Get(player).Coord)
+	return InVehicleBody(world, vehicle, world.Components.GridElement.Get(player).Coord)
+}
+
+// OnAnyVehicleBody は coord が現ステージのどれかの乗り物の車体のマスかを返す
+func OnAnyVehicleBody(world w.World, coord plane.Coord[consts.Tile]) bool {
+	for _, body := range BodySets(world, VehiclesOnStage(world)) {
+		if body[coord] {
+			return true
+		}
+	}
+	return false
+}
+
+// DrivePivot は vehicle が向き直るときの軸のマスを返す。運転する者が車体の上にいればその立つマス、いなければ乗り物の位置にする。
+// 運転する者が軸に立つので、向き直っても運転する者は動かない
+func DrivePivot(world w.World, vehicle ecs.Entity) plane.Coord[consts.Tile] {
+	if !world.Components.Deployed.Has(vehicle) && PlayerOnVehicleBody(world, vehicle) {
+		player, _ := GetPlayerEntity(world)
+		return world.Components.GridElement.Get(player).Coord
+	}
+	return world.Components.GridElement.Get(vehicle).Coord
 }

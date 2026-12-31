@@ -180,10 +180,15 @@ type Weight struct {
 	consts.Milligram
 }
 
-// Recipe はクラフトに必要な素材と道具
+// Recipe はクラフトに要る物
 type Recipe struct {
-	Inputs []RecipeInput
-	Tools  []ToolRequirement
+	Requirements
+}
+
+// Repair は壊れた置物の直し方。要る物が揃ったら一度に直し、置物は Into の乗り物になる
+type Repair struct {
+	Into     rawschema.VehicleId
+	Requires Requirements
 }
 
 // Ammo は弾薬アイテムの性能を定義する

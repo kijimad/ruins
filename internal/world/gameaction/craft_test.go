@@ -226,8 +226,10 @@ func TestCanCraft_要る道具の段と比べる(t *testing.T) {
 			raws := world.Resources.RawMaster
 			raws.Recipes = &[]rawschema.Recipe{{
 				Id: "smoked_fish", Name: "Smoked Fish",
-				Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
-				Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 2}, {Category: "cookware", Grade: 1}},
+				Requires: rawschema.Requirements{
+					Inputs: &[]rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+					Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 2}, {Category: "cookware", Grade: 1}},
+				},
 			}}
 			world.Resources.RawMaster = raws
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
@@ -246,7 +248,7 @@ func TestCanCraft_病気を起こしうる鮮度の材料しか無ければ不�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	raws := world.Resources.RawMaster
-	raws.Recipes = &[]rawschema.Recipe{{Id: "smoked_fish", Name: "Smoked Fish", Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}}}}
+	raws.Recipes = &[]rawschema.Recipe{{Id: "smoked_fish", Name: "Smoked Fish", Requires: rawschema.Requirements{Inputs: &[]rawschema.RecipeInput{{Id: "salmon", Amount: 1}}}}}
 	world.Resources.RawMaster = raws
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
@@ -291,8 +293,10 @@ func TestCraft_道具が足りなければ作らず材料も減らさない(t *t
 	raws := world.Resources.RawMaster
 	raws.Recipes = &[]rawschema.Recipe{{
 		Id: "smoked_fish", Name: "Smoked Fish",
-		Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
-		Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 1}},
+		Requires: rawschema.Requirements{
+			Inputs: &[]rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+			Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 1}},
+		},
 	}}
 	world.Resources.RawMaster = raws
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")

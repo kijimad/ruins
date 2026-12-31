@@ -2,6 +2,7 @@ package systems
 
 import (
 	"cmp"
+	"image"
 	"math"
 	"slices"
 
@@ -27,7 +28,7 @@ type vehicleView struct {
 
 // bodyXform は車体のマスを描くための、その乗り物の回し方と、マスの性質
 type bodyXform struct {
-	// cx は回す中心のタイル座標の x。操縦盤のマスの中心
+	// cx は回す中心のタイル座標の x。query.DrivePivot のマスの中心
 	cx float64
 	// cz は回す中心のタイル座標の y
 	cz float64
@@ -35,6 +36,8 @@ type bodyXform struct {
 	sin float64
 	// cos は見た目の角度の余弦
 	cos float64
+	// facing は判定の前の向きの、北を0とする時計回りの角度。枠の絵は北を前に描くので、この角度だけ回して敷く
+	facing float64
 	// floor はそのマスに置いた枠の絵。甲板として敷く
 	floor gc.SpriteRender
 	// facility は車体と一緒に回る設備が置かれたマスか
@@ -56,6 +59,17 @@ func (x bodyXform) geoM() ebiten.GeoM {
 	return g
 }
 
+// floorGeoM は、マス c に src の枠の絵を敷く変換を返す。絵をマスの中心の周りに前の向きへ回してから、geoM と同じに車体ごと回す
+func (x bodyXform) floorGeoM(src image.Rectangle, c plane.Coord[consts.Tile]) ebiten.GeoM {
+	g := fitTile(src, c)
+	mx, mz := float64(c.X)+0.5, float64(c.Y)+0.5
+	g.Translate(-mx, -mz)
+	g.Rotate(x.facing)
+	g.Translate(mx, mz)
+	g.Concat(x.geoM())
+	return g
+}
+
 // vehicleTurnRate は1フレームで目標の角度へ寄せる割合
 const vehicleTurnRate = 0.2
 
@@ -64,7 +78,7 @@ func facingAngle(f plane.Coord[consts.Tile]) float64 {
 	return math.Atan2(float64(f.X), -float64(f.Y))
 }
 
-// update は車体の各マスの回し方を作り直す。回す中心は操縦盤のマスの中心。1フレームに1回呼ぶ
+// update は車体の各マスの回し方を作り直す。回す中心は query.DrivePivot のマスの中心。1フレームに1回呼ぶ
 func (v *vehicleView) update(world w.World) {
 	if v.angles == nil {
 		v.angles = map[ecs.Entity]float64{}
@@ -81,7 +95,7 @@ func (v *vehicleView) update(world w.World) {
 	out := v.tiles
 	bodies := query.BodySets(world, vehicles)
 	for vehicle, body := range bodies {
-		g := world.Components.GridElement.Get(vehicle)
+		pivot := query.DrivePivot(world, vehicle)
 		logical := facingAngle(query.VehicleFacing(world, vehicle))
 		a, seen := v.angles[vehicle]
 		if !seen {
@@ -94,9 +108,9 @@ func (v *vehicleView) update(world w.World) {
 			a = logical
 		}
 		v.angles[vehicle] = a
-		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
+		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ、向き直りと同じ軸の周りに回す
 		off := math.Remainder(a-logical, 2*math.Pi)
-		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
+		x := bodyXform{cx: float64(pivot.X) + 0.5, cz: float64(pivot.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off), facing: logical}
 		for t := range body {
 			out[t] = x
 		}

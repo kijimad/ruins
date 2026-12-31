@@ -581,8 +581,8 @@ func TestExtractVehicleStatus_燃料ゲージは燃料ポイントの割合(t *t
 		current int
 		want    float64
 	}{
-		{name: "満タン", current: int(consts.VehicleFuelCapacityBase), want: 1},
-		{name: "半分", current: int(consts.VehicleFuelCapacityBase) / 2, want: 0.5},
+		{name: "満タン", current: 3000, want: 1},
+		{name: "半分", current: 3000 / 2, want: 0.5},
 		{name: "空", current: 0, want: 0},
 	}
 	for _, tt := range tests {

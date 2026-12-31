@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// parkedFacilityState は停めた乗り物と設備画面ステートを用意する。操縦盤は(10,10)で、車体は x 8..10、y 10..13。
+// parkedFacilityState は停めた乗り物と設備画面ステートを用意する。乗り物の位置は(10,10)で、車体は x 8..10、y 10..13。
 func parkedFacilityState(t *testing.T) (w.World, *VehicleFacilityMenuState, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
@@ -43,7 +43,7 @@ func TestVehicleFacilityMenu_moveCursorは範囲でクランプする(t *testing
 		st.moveCursor(world, -1, 0)
 	}
 	got = append(got, st.cursor)
-	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 1}, {X: 1}, {X: -3}}, got, "車体と、その外周の1マスより外へは出ない")
+	assert.Equal(t, []plane.Coord[consts.Tile]{{}, {}, {X: -2}}, got, "車体を囲む長方形より外へは出ない")
 }
 
 func TestVehicleFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
@@ -51,9 +51,12 @@ func TestVehicleFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T)
 	world, st, vehicle := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(vehicle).Coord
 
-	kind, seat := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), base)
-	assert.Equal(t, hud.FacilityCellUsed, kind, "乗り物の位置は操縦盤のマス")
-	assert.True(t, world.Components.VehicleControls.Has(seat))
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	storage, err := lifecycle.PlaceFacility(world, vehicle, item, base)
+	require.NoError(t, err)
+	kind, got := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), base)
+	assert.Equal(t, []any{hud.FacilityCellUsed, storage}, []any{kind, got}, "設備を置いたマスは使用中")
 
 	empty := base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1})
 	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.vehicle), empty)
@@ -69,14 +72,14 @@ func TestVehicleFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T)
 	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.vehicle), blocked)
 	assert.Equal(t, hud.FacilityCellBlocked, kind)
 
-	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	other, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	used := base.Add(plane.Coord[consts.Tile]{X: -2, Y: 1})
-	_, err = lifecycle.PlaceFacility(world, vehicle, item, used)
+	_, err = lifecycle.PlaceFacility(world, vehicle, other, used)
 	require.NoError(t, err)
 	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), used)
 	assert.Equal(t, hud.FacilityCellUsed, kind)
-	assert.Equal(t, item, facility, "Used のとき装着されている設備を併せて返す")
+	assert.Equal(t, other, facility, "Used のとき装着されている設備を併せて返す")
 }
 
 func TestVehicleFacilityMenu_cursorContentがマスの内容名を返す(t *testing.T) {
@@ -90,18 +93,16 @@ func TestVehicleFacilityMenu_cursorContentがマスの内容名を返す(t *test
 	require.NoError(t, err)
 
 	got := map[string]string{
-		"操縦盤": st.cursorContent(world, query.NewBodyView(world, st.vehicle), base),
-		"空き":  st.cursorContent(world, query.NewBodyView(world, st.vehicle), base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1})),
-		"外":   st.cursorContent(world, query.NewBodyView(world, st.vehicle), base.Add(plane.Coord[consts.Tile]{X: 1, Y: 0})),
-		"設備":  st.cursorContent(world, query.NewBodyView(world, st.vehicle), used),
+		"位置": st.cursorContent(world, query.NewBodyView(world, st.vehicle), base),
+		"空き": st.cursorContent(world, query.NewBodyView(world, st.vehicle), base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1})),
+		"外":  st.cursorContent(world, query.NewBodyView(world, st.vehicle), base.Add(plane.Coord[consts.Tile]{X: 1, Y: 0})),
+		"設備": st.cursorContent(world, query.NewBodyView(world, st.vehicle), used),
 	}
-	seat, ok := query.FacilityAt(world, base)
-	require.True(t, ok)
 	assert.Equal(t, map[string]string{
-		"操縦盤": query.GetEntityName(seat, world),
-		"空き":  query.T(world, "Empty"),
-		"外":   query.T(world, "A frame can be placed here"),
-		"設備":  query.GetEntityName(item, world),
+		"位置": query.T(world, "Empty"),
+		"空き": query.T(world, "Empty"),
+		"外":  "",
+		"設備": query.GetEntityName(item, world),
 	}, got)
 }
 
@@ -113,10 +114,10 @@ func TestVehicleFacilityMenu_doActionが入力を捌く(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, es.TransPop, trans.Type, "キャンセルで閉じる")
 
-	st.cursor = plane.Coord[consts.Tile]{X: 0, Y: 0}
+	st.cursor = plane.Coord[consts.Tile]{X: -1, Y: 0}
 	_, err = st.doAction(world, inputmapper.ActionMenuRight)
 	require.NoError(t, err)
-	assert.Equal(t, plane.Coord[consts.Tile]{X: 1, Y: 0}, st.cursor, "方向キーでカーソルが動く")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 0, Y: 0}, st.cursor, "方向キーでカーソルが動く")
 
 	trans, err = st.doAction(world, inputmapper.ActionOpenKeyHelp)
 	require.NoError(t, err)
@@ -166,8 +167,10 @@ func TestVehicleFacilityMenu_設備を移すを選ぶと空きマスへ移す(t 
 	t.Parallel()
 	world, st, vehicle := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(vehicle).Coord
-	seat, ok := query.FacilityAt(world, base)
-	require.True(t, ok)
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	seat, err := lifecycle.PlaceFacility(world, vehicle, item, base)
+	require.NoError(t, err)
 	startMoving := func() {
 		t.Helper()
 		trans, err := st.selectCell(world)
@@ -195,9 +198,9 @@ func TestVehicleFacilityMenu_設備を移すを選ぶと空きマスへ移す(t 
 	require.NoError(t, err)
 
 	to := base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1})
-	assert.Equal(t, []any{to, to, plane.Coord[consts.Tile]{}, gc.InvalidEntity},
+	assert.Equal(t, []any{to, base, plane.Coord[consts.Tile]{X: -1, Y: 1}, gc.InvalidEntity},
 		[]any{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(vehicle).Coord, st.cursor, st.moving},
-		"操縦盤を移すと乗り物の位置も移り、カーソルは移した先に来て、選び終える")
+		"設備を移しても乗り物の位置は動かず、カーソルは移した先に来て、選び終える")
 }
 
 func TestVehicleFacilitySelect_Fetchが装着候補を返す(t *testing.T) {
@@ -274,21 +277,7 @@ func TestVehicleFacilityCellMenu_点け消しを出さず外すと閉じるだ�
 	require.NoError(t, err)
 	assert.Equal(t, []any{player, false}, []any{world.Components.LocationInBackpack.Get(lamp).Owner, query.IsSwitchedOn(world, lamp)}, "外すと消えて持ち物に戻る")
 }
-func TestVehicleFacilityMenu_車体の隣を選ぶと枠を置き足す(t *testing.T) {
-	t.Parallel()
-	world, st, vehicle := parkedFacilityState(t)
-	_, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
-	require.NoError(t, err)
-	base := world.Components.GridElement.Get(vehicle).Coord
-	st.cursor = plane.Coord[consts.Tile]{X: 1, Y: 0}
-
-	_, err = st.selectCell(world)
-	require.NoError(t, err)
-
-	assert.True(t, query.InVehicleBody(world, vehicle, base.Add(plane.Coord[consts.Tile]{X: 1})), "隣のマスが車体になる")
-}
-
-func TestVehicleTileMenu_空きマスでは設備を置くか枠を外すかを選ぶ(t *testing.T) {
+func TestVehicleTileMenu_空きマスでは設備を置くかを選ぶ(t *testing.T) {
 	t.Parallel()
 	world, _, vehicle := parkedFacilityState(t)
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
@@ -306,19 +295,7 @@ func TestVehicleTileMenu_空きマスでは設備を置くか枠を外すかを�
 		return out
 	}
 
-	removable := labels(plane.Coord[consts.Tile]{X: 9, Y: 13})
-	// 2列目の両端を外すと、真ん中のマスだけが前と後ろをつなぐ
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	for _, c := range []plane.Coord[consts.Tile]{{X: 8, Y: 11}, {X: 10, Y: 11}} {
-		require.NoError(t, lifecycle.RemoveFrame(world, vehicle, c, player))
-	}
-	bridge := labels(plane.Coord[consts.Tile]{X: 9, Y: 11})
-
-	assert.Equal(t, [][]string{
-		{query.T(world, "Place facility"), query.T(world, "Remove frame"), query.T(world, "Close")},
-		{query.T(world, "Place facility"), query.T(world, "Close")},
-	}, [][]string{removable, bridge}, "外しても車体がつながるマスは外せ、外すと車体が分かれるマスは外せない")
+	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}))
 }
 
 func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出す(t *testing.T) {

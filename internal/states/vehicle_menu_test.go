@@ -49,7 +49,7 @@ func TestNewVehicleMenuState_モジュールと設備と情報を並べ運転は
 	}, vehicleMenuLabels(t, world, vehicle))
 }
 
-func TestGetInteractionActions_車体からメニューを操縦盤から運転を出す(t *testing.T) {
+func TestGetInteractionActions_車体のどのマスからもメニューと運転を出す(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	labels := func(world w.World) []string {
@@ -66,8 +66,8 @@ func TestGetInteractionActions_車体からメニューを操縦盤から運転�
 		setup func(world w.World, vehicle ecs.Entity)
 		want  []string
 	}{
-		{name: "操縦盤の上ならメニューと運転するを出す", at: center, setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu", "Drive"}},
-		{name: "操縦盤でない車体のマスならメニューだけを出す", at: center.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}), setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu"}},
+		{name: "乗り物の位置ならメニューと運転するを出す", at: center, setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu", "Drive"}},
+		{name: "位置でない車体のマスでもメニューと運転するを出す", at: center.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}), setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu", "Drive"}},
 		{name: "車体の外の隣からは出さない", at: center.Add(plane.Coord[consts.Tile]{X: 1}), setup: func(w.World, ecs.Entity) {}, want: []string{}},
 		{name: "運転している間は運転をやめるだけを出す", at: center, setup: func(world w.World, vehicle ecs.Entity) {
 			lifecycle.StartDriving(world, vehicle)

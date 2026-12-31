@@ -125,7 +125,7 @@ id = "vending_machine"
 
 [palette.props."B"]
 tile = "pavement"
-id = "bicycle"
+id = "broken_bicycle"
 
 [palette.props."p"]
 tile = "ground"

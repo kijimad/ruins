@@ -56,6 +56,8 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return executeDrive(actor, target, world)
 	case gc.InteractionToggle:
 		return Execute(NewToggleActivity(target), actor, world)
+	case gc.InteractionRepair:
+		return Execute(NewRepairActivity(target), actor, world)
 	}
 	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
 	// panic せず error で loud に落とす
@@ -77,7 +79,7 @@ func executeOpenVehicleMenu(actor, vehicle ecs.Entity, world w.World) (*ActionRe
 }
 
 // executeDrive は actor が vehicle の運転を始めるかやめる。始められるかは query.CanStartDriving が決める。
-// やめるのは立ち位置を見ない。運転している間は運転する者が操縦盤の上にいる決まりなので、やめて崩れる決まりが無い。
+// やめるのは立ち位置を見ない。運転している間は運転する者が車体の上にいる決まりなので、やめて崩れる決まりが無い。
 // 運転の1歩は入力で動かす者を車体と一緒に動かすので、actor は入力で動かす者を前提にする
 func executeDrive(actor, vehicle ecs.Entity, world w.World) (*ActionResult, error) {
 	if !world.Components.Vehicle.Has(vehicle) {
@@ -85,7 +87,7 @@ func executeDrive(actor, vehicle ecs.Entity, world w.World) (*ActionResult, erro
 	}
 	if world.Components.Deployed.Has(vehicle) {
 		if !world.Components.GridElement.Has(actor) {
-			return nil, query.ErrNotOnVehicleControls
+			return nil, query.ErrNotOnVehicleBody
 		}
 		if err := query.CanStartDriving(world, vehicle, world.Components.GridElement.Get(actor).Coord); err != nil {
 			return nil, err

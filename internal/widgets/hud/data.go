@@ -51,10 +51,11 @@ type MacroMapData struct {
 	Vehicle VehicleStatusData   // 地図の下に出す乗り物の欄
 }
 
-// VehicleStatusData は地図の下に出す乗り物の欄の描画データ。名前と燃料ゲージを並べる。
+// VehicleStatusData は地図の下に出す乗り物の欄の描画データ。名前と、燃料タンクがあれば燃料ゲージを並べる。
 type VehicleStatusData struct {
 	Visible   bool    // 乗り物が同じステージにいるか。偽なら欄ごと出さない
 	Name      string  // 訳済みの名前
+	HasFuel   bool    // 燃料タンクを持つか。偽ならゲージを出さない
 	FuelRatio float64 // 燃料ゲージの充填率。0..1
 }
 

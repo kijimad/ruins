@@ -367,6 +367,8 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 		return "Too cold or hot to sleep.", true
 	case !sc.AreaSafe:
 		return "Cannot sleep because enemies are nearby.", true
+	case !sc.OffVehicle:
+		return "Cannot sleep on a vehicle.", true
 	}
 	return "", false
 }

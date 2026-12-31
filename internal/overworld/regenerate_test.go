@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -26,7 +27,9 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
@@ -72,20 +75,20 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	}
 }
 
-func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤に立ったまま(t *testing.T) {
+func TestDriver_Regenerate_運転しているならプレイヤーは乗り物の位置に立ったまま(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	seat, ok := query.VehicleControlsOf(world, vehicle)
-	require.True(t, ok)
-	require.NoError(t, lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord))
+	require.NoError(t, lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(vehicle).Coord))
 	lifecycle.StartDriving(world, vehicle)
 
 	p := DefaultGenParams(world.Resources.RawMaster)
@@ -93,7 +96,7 @@ func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤�
 	require.NoError(t, s.Regenerate(world, p))
 
 	assert.False(t, world.Components.Deployed.Has(vehicle), "運転したまま")
-	assert.Equal(t, world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(player).Coord)
+	assert.Equal(t, world.Components.GridElement.Get(vehicle).Coord, world.Components.GridElement.Get(player).Coord)
 }
 
 func TestDriver_Regenerate_使えない値なら帯を変えない(t *testing.T) {

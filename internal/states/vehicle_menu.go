@@ -7,10 +7,11 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// NewVehicleMenuState は乗り物のメニューを作る。停めた乗り物の車体のマスから開く。運転は操縦盤の上の space で始めるので、ここには出さない
+// NewVehicleMenuState は乗り物のメニューを作る。停めた乗り物の車体のマスから開く。見出しは乗り物の名前にする。
+// 運転は車体の上の space で始めるので、ここには出さない
 func NewVehicleMenuState(vehicle ecs.Entity) (es.State[w.World], error) {
 	return NewChoiceMenu(func(world w.World) (string, []Choice) {
-		return query.T(world, "Cube"), []Choice{
+		return query.GetEntityName(vehicle, world), []Choice{
 			{Label: query.T(world, "Module"), Run: pushChoice(func() (es.State[w.World], error) {
 				return NewVehicleModuleMenuState(vehicle)
 			})},

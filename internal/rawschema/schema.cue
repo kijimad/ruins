@@ -232,9 +232,6 @@ import (
 // 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 #Deployable: {
 	storage?: #StorageRaw
-	bedding?: #Bedding
-	// 操縦盤。上に立って乗り物メニューを開き、運転を始める
-	vehicleControls?: #VehicleControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #VehicleFrame
 	// 点けている間に照らす
@@ -245,9 +242,6 @@ import (
 
 // 車体の枠の印。値を持たない
 #VehicleFrame: {}
-
-// 操縦盤の印。値を持たない
-#VehicleControls: {}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100
@@ -1090,15 +1084,23 @@ import (
 // 乗り物 vehicles の行の id
 #VehicleId: #EntityID @rawgen(defined)
 
-// 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+// 乗って運転する物。車体は枠をつないだ形で、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
 #Vehicle: {
 	id!:          #VehicleId
 	name!:        #EntityName
 	description!: #EntityDescription
-	// 車体に1つ載る操縦盤の設備。vehicleControls を持つ装着アイテムを指す
-	controls!:    #ItemId
-	controls_ref: _itemIDs[controls] @rawgen(-)
-	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	// 車体のマス。形はこの行で決まり、遊びの中で変えない。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。
+	// 帯の形の条件を守るため30マスを超えない
+	body!:     [...#VehicleBodyTile] & [_, ...]
+	body_fits: true & len(body) <= 30 @rawgen(-)
+	// 燃料タンク
+	energyStore?: #EnergyStore
+}
+
+// 車体の1マス。frame を持つ装着アイテムを置く
+#VehicleBodyTile: {
+	dx!:       int
+	dy!:       int
 	frame!:    #ItemId
 	frame_ref: _itemIDs[frame] @rawgen(-)
 }
@@ -1690,6 +1692,7 @@ import (
 	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
+	repair?:          #Repair
 	// 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
 	tool?: #Tool
 
@@ -1944,13 +1947,34 @@ import (
 
 // レシピ
 #Recipe: {
-	id!:    #ItemId
-	id_ref: _itemIDs[id] @rawgen(-)
-	name!:  #EntityName
+	id!:       #ItemId
+	id_ref:    _itemIDs[id] @rawgen(-)
+	name!:     #EntityName
+	requires!: #Requirements
 	// 材料は1つ以上。道具だけでは作れない
-	inputs!: [...#RecipeInput] & [_, ...]
-	// 要る道具。手の届く範囲で働いている物の道具から満たす
-	tools?: [...#ToolRequirement]
+	inputs_nonempty: true & len(requires.inputs) > 0 @rawgen(-)
+}
+
+// 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
+#Requirements: {
+	inputs?: [...#RecipeInput]
+	// 手の届く範囲で働いている物の道具から満たす
+	tools?:  [...#ToolRequirement]
+	skills?: [...#SkillRequirement]
+}
+
+// 要る知識1つ。スキル id の値が level 以上なら満たす
+#SkillRequirement: {
+	id!:    #SkillId
+	id_ref: _skillIDs[id] @rawgen(-)
+	level!: #SkillLevel & >=1
+}
+
+// 壊れた置物の直し方。要る物が揃ったら一度に直し、置物は into の乗り物になる
+#Repair: {
+	into!:     #VehicleId
+	into_ref:  _vehicleIDs[into] @rawgen(-)
+	requires!: #Requirements
 }
 
 // レシピ素材

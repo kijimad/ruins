@@ -211,11 +211,11 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerID rawschema.MemberId, 
 	// 物流
 	fmt.Fprint(&b, "## 物流（燃料・重量・航続）\n\n")
 	fmt.Fprintf(&b, "**概要**: 乗り物をどれだけ運転できるか。1歩の燃費は基準%d+総重量%dkgごとに1で、積むほど悪化する。\n", consts.DriveFuelBase, consts.DriveFuelKgPerPoint)
-	fmt.Fprintf(&b, "燃料はくべた時点で燃料ポイントになり重量を持たない。燃料タンクの基準容量は%dで、新規開始時は満タン。積載容量は%dkg。\n\n", consts.VehicleFuelCapacityBase, consts.VehicleWeightCapacityKg)
+	fmt.Fprintf(&b, "燃料はくべた時点で燃料ポイントになり重量を持たない。燃料タンクの基準容量は%dで、新規開始時は満タン。積載容量は%dkg。\n\n", BaseFuelCapacity(master), consts.VehicleWeightCapacityKg)
 	var fuelCostRows [][]string
 	for _, kg := range []int{0, 100, 250, 500} {
 		load := consts.Milligram(kg) * consts.MilligramPerKg
-		fuelCostRows = append(fuelCostRows, []string{fmt.Sprintf("%d", kg), fmt.Sprintf("%d", query.DriveFuelCost(load)), fmt.Sprintf("%.0f", DriveRangeTiles(consts.VehicleFuelCapacityBase, load))})
+		fuelCostRows = append(fuelCostRows, []string{fmt.Sprintf("%d", kg), fmt.Sprintf("%d", query.DriveFuelCost(load)), fmt.Sprintf("%.0f", DriveRangeTiles(BaseFuelCapacity(master), load))})
 	}
 	writeMDTable(&b, []string{"積荷(kg)", "燃費(/歩)", "満タン航続(歩)"}, []tw.Align{alignR, alignR, alignR}, fuelCostRows)
 	materials, err := raw.NewMaterialDefs(master)

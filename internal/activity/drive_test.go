@@ -44,10 +44,8 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 		world.Components.GridElement.Get(player).Coord,
 		world.Components.GridElement.Get(loose).Coord,
 	}, "乗り物とプレイヤーは動き、車体にただ置いた物は残る")
-	seat, ok := query.FacilityAt(world, center.Add(north))
-	require.True(t, ok)
-	assert.True(t, world.Components.VehicleControls.Has(seat), "操縦盤は一緒に動き、プレイヤーはその上にいる")
-	_, ok = query.FacilityAt(world, plane.Coord[consts.Tile]{X: 8, Y: 12})
+	assert.True(t, query.PlayerOnVehicleBody(world, vehicle), "枠は一緒に動き、プレイヤーは車体の上にいる")
+	_, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 8, Y: 12})
 	assert.True(t, ok, "容器も相対位置を保って動く")
 	assert.Equal(t, fuel-cost, query.VehicleFuelTotal(world, vehicle), "1歩ぶんの燃料を使う")
 }
@@ -131,7 +129,7 @@ func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大き
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current, "車体の角が椅子の上を通る")
 }
 
-func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて歩く(t *testing.T) {
+func TestExecuteMoveAction_車体から外れていれば車体を停めて歩く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
@@ -143,7 +141,7 @@ func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて�
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionRight)
 	require.NoError(t, err)
-	require.False(t, handled, "操縦盤の上にいないので運転の入力にしない")
+	require.False(t, handled, "車体の上にいないので運転の入力にしない")
 	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
 
 	assert.Equal(t, []plane.Coord[consts.Tile]{center, {X: 12, Y: 11}}, []plane.Coord[consts.Tile]{
@@ -171,7 +169,7 @@ func TestExecuteInteraction_遺跡へ入るときは運転している乗り物�
 	assert.True(t, world.Components.Deployed.Has(vehicle))
 }
 
-func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向き直り動かない(t *testing.T) {
+func TestExecuteDriveAction_右の入力は立つマスを中心に右へ90度向き直り動かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
@@ -195,9 +193,9 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	assert.Equal(t, []plane.Coord[consts.Tile]{center, center}, []plane.Coord[consts.Tile]{
 		world.Components.GridElement.Get(vehicle).Coord,
 		world.Components.GridElement.Get(player).Coord,
-	}, "操縦盤とプレイヤーは動かない")
+	}, "乗り物の位置とプレイヤーは動かない")
 	_, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
-	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
+	assert.True(t, ok, "後ろの左の容器は、立つマスを中心に回ったマスへ移る")
 	assert.Equal(t, fuel-cost, query.VehicleFuelTotal(world, vehicle), "向き直りも1歩と同じ燃料を使う")
 }
 
@@ -209,7 +207,7 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 	require.NoError(t, err)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
-	// 東を向くと、車体は操縦盤から西へ伸び、北の2行も車体になる
+	// 東を向くと、車体は立つマスから西へ伸び、北の2行も車体になる
 	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 8, 8, nil)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
@@ -259,7 +257,7 @@ func TestDriveVehicle_停めた乗り物は動かさない(t *testing.T) {
 
 	moved := driveVehicle(world, vehicle, plane.Coord[consts.Tile]{Y: -1})
 
-	assert.Equal(t, []any{false, center}, []any{moved, world.Components.GridElement.Get(vehicle).Coord}, "操縦盤の上にいても、運転を始めていなければ動かない")
+	assert.Equal(t, []any{false, center}, []any{moved, world.Components.GridElement.Get(vehicle).Coord}, "車体の上にいても、運転を始めていなければ動かない")
 }
 
 func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き直りになる(t *testing.T) {
@@ -312,5 +310,36 @@ func TestExecuteDriveAction_運転していなければ受けない(t *testing.T
 	handled, err := ExecuteDriveAction(world, gc.DirectionUp)
 	require.NoError(t, err)
 
-	assert.False(t, handled, "停めた乗り物の操縦盤の上では、矢印はふつうの歩きになる")
+	assert.False(t, handled, "停めた乗り物の車体の上では、矢印はふつうの歩きになる")
+}
+
+func TestExecuteDriveAction_自転車は後ろの半分からも燃料を使わずに運転し立つマスを中心に向き直る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	front := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	rear := front.Add(plane.Coord[consts.Tile]{Y: 1})
+	player, err := lifecycle.SpawnPlayer(world, rear, "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", front)
+	require.NoError(t, err)
+	_, err = ExecuteInteraction(player, bike, gc.InteractionDrive, world)
+	require.NoError(t, err)
+
+	handled, err := ExecuteDriveAction(world, gc.DirectionUp)
+	require.NoError(t, err)
+	require.True(t, handled)
+	afterStep := []plane.Coord[consts.Tile]{world.Components.GridElement.Get(bike).Coord, world.Components.GridElement.Get(player).Coord}
+
+	handled, err = ExecuteDriveAction(world, gc.DirectionRight)
+	require.NoError(t, err)
+	require.True(t, handled)
+
+	north := plane.Coord[consts.Tile]{Y: -1}
+	assert.Equal(t, []plane.Coord[consts.Tile]{front.Add(north), rear.Add(north)}, afterStep, "燃料タンクが無くても前へ1歩進む")
+	assert.ElementsMatch(t, []plane.Coord[consts.Tile]{front, front.Add(plane.Coord[consts.Tile]{X: 1})}, query.BodyTiles(world, bike),
+		"後ろの半分に立って東へ向き直ると、前の半分が立つマスの東へ回る")
+	assert.Equal(t, []plane.Coord[consts.Tile]{front.Add(plane.Coord[consts.Tile]{X: 1}), front}, []plane.Coord[consts.Tile]{
+		world.Components.GridElement.Get(bike).Coord,
+		world.Components.GridElement.Get(player).Coord,
+	}, "乗り物の位置は前の半分と一緒に回り、運転する者は動かない")
 }

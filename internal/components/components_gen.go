@@ -27,6 +27,7 @@ type EntitySpec struct {
 	Value              *Value
 	Weight             *Weight
 	Recipe             *Recipe
+	Repair             *Repair
 	Wearable           *Wearable
 	Abilities          *Abilities
 	Ammo               *Ammo
@@ -54,7 +55,6 @@ type EntitySpec struct {
 	Vehicle            *Vehicle
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
-	VehicleControls    *VehicleControls
 	Switch             *Switch
 	VehicleFrame       *VehicleFrame
 	LightSource        *LightSource
@@ -134,6 +134,7 @@ type Components struct {
 	Value              *ecs.Map[Value]
 	Weight             *ecs.Map[Weight]
 	Recipe             *ecs.Map[Recipe]
+	Repair             *ecs.Map[Repair]
 	Wearable           *ecs.Map[Wearable]
 	Abilities          *ecs.Map[Abilities]
 	Ammo               *ecs.Map[Ammo]
@@ -161,7 +162,6 @@ type Components struct {
 	Vehicle            *ecs.Map[Vehicle]
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
-	VehicleControls    *ecs.Map[VehicleControls]
 	Switch             *ecs.Map[Switch]
 	VehicleFrame       *ecs.Map[VehicleFrame]
 	LightSource        *ecs.Map[LightSource]
@@ -241,6 +241,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Value = ecs.NewMap[Value](world)
 	c.Weight = ecs.NewMap[Weight](world)
 	c.Recipe = ecs.NewMap[Recipe](world)
+	c.Repair = ecs.NewMap[Repair](world)
 	c.Wearable = ecs.NewMap[Wearable](world)
 	c.Abilities = ecs.NewMap[Abilities](world)
 	c.Ammo = ecs.NewMap[Ammo](world)
@@ -268,7 +269,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Vehicle = ecs.NewMap[Vehicle](world)
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
-	c.VehicleControls = ecs.NewMap[VehicleControls](world)
 	c.Switch = ecs.NewMap[Switch](world)
 	c.VehicleFrame = ecs.NewMap[VehicleFrame](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
@@ -350,6 +350,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Value, entity, spec.Value)
 	addComp(c.Weight, entity, spec.Weight)
 	addComp(c.Recipe, entity, spec.Recipe)
+	addComp(c.Repair, entity, spec.Repair)
 	addComp(c.Wearable, entity, spec.Wearable)
 	addComp(c.Abilities, entity, spec.Abilities)
 	addComp(c.Ammo, entity, spec.Ammo)
@@ -377,7 +378,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Vehicle, entity, spec.Vehicle)
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
-	addComp(c.VehicleControls, entity, spec.VehicleControls)
 	addComp(c.Switch, entity, spec.Switch)
 	addComp(c.VehicleFrame, entity, spec.VehicleFrame)
 	addComp(c.LightSource, entity, spec.LightSource)

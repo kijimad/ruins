@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -29,11 +30,12 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, &overworld.NewGameParams{RunSeed: 42}).Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	// 停めた乗り物は読み込んだ後に帯を止め、置いた行が流れて消えないようにする
 	var placedAt plane.Coord[consts.Tile]
 	found := false
 	for _, c := range query.BodyTiles(world, vehicle) {
@@ -53,7 +55,9 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, nil).Start(fresh))
-	require.True(t, query.HasParkedVehicle(fresh), "前提: 読み込んだ後も拠点が置かれ、帯が止まる")
+	vehicles := query.VehiclesOnStage(fresh)
+	require.Len(t, vehicles, 1, "前提: 読み込んだ後も乗り物が置かれる")
+	require.True(t, fresh.Components.Deployed.Has(vehicles[0]), "前提: 停めたまま戻る")
 
 	assert.Equal(t, before, fieldProps(fresh), "地上へ戻っても作り直さず、置き物が増えも減りもしない")
 	var deployable []bool

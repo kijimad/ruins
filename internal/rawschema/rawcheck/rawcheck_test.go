@@ -423,9 +423,9 @@ func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
 	t.Parallel()
 	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Recipes)[0].Inputs = []rawschema.RecipeInput{}
+		(*r.Recipes)[0].Requires.Inputs = &[]rawschema.RecipeInput{}
 	})), &ce)
-	assert.Equal(t, []string{"recipes.0.inputs"}, ce.Paths())
+	assert.Equal(t, []string{"recipes.0.inputs_nonempty"}, ce.Paths())
 }
 
 func TestValidate_解体に使う分類の道具だけが近接の値を求められる(t *testing.T) {
@@ -453,7 +453,7 @@ func TestValidate_解体に使う分類の道具だけが近接の値を求め�
 func TestValidate_道具の要るレシピと道具を出す置物は通る(t *testing.T) {
 	t.Parallel()
 	assert.NoError(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Recipes)[0].Tools = &[]rawschema.ToolRequirement{{Category: "mining", Grade: 1}}
+		(*r.Recipes)[0].Requires.Tools = &[]rawschema.ToolRequirement{{Category: "mining", Grade: 1}}
 		(*r.Props)[0].Tool = &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1}
 	})))
 }

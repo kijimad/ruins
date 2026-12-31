@@ -64,18 +64,16 @@ type Visibility struct {
 // Renderable はフィールド上で描画できる
 type Renderable struct{}
 
-// Vehicle は乗り物であることを示すマーカー。SpawnVehicle が付与し、熱をためる EnergyStore を一緒に持たせる。
-// 車体を持つ乗り物は、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
+// Vehicle は乗り物であることを示す。位置は車体の1マスで、そこから上下左右につながる枠が車体になる。
+// 燃料タンクは EnergyStore で持ち、持たない乗り物は燃料を使わない。
+// 乗り物は、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
 type Vehicle struct {
 	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
 	Facing plane.Coord[consts.Tile]
 }
 
-// Deployed は乗り物が停めてあることを示す。無い乗り物は、プレイヤーが操縦盤に立って運転している
+// Deployed は乗り物が停めてあることを示す。無い乗り物は、プレイヤーが車体のマスに立って運転している
 type Deployed struct{}
-
-// VehicleControls は操縦盤の設備に付く。上に立って乗り物メニューを開き、運転を始める
-type VehicleControls struct{}
 
 // VehicleModule は乗り物に装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
 // 設定して保持し、実効範囲は装着関係から読み取り時に導く。

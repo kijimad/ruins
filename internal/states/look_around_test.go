@@ -211,3 +211,36 @@ func TestToolRequiredLine(t *testing.T) {
 		})
 	}
 }
+
+func TestRepairLines(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		prop string
+		want []string
+	}{
+		{"壊れた自転車は直した先と、要る物ごとに満たしたかの印を出す", "broken_bicycle", []string{
+			"Repair into Bicycle:",
+			"  " + consts.IconCheck + " Rusted Chain 1/1",
+			"  " + consts.IconClose + " Brown Gear 0/1",
+			"  " + consts.IconClose + " Prying 0/1",
+			"  " + consts.IconClose + " Mechanic 0/1",
+		}},
+		{"直し方を持たない物は出さない", "wooden_crate", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.GetUserSettings(world).Language = "en"
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 5}, "ash")
+			require.NoError(t, err)
+			_, err = lifecycle.SpawnBackpackItem(world, "rusted_chain", 1)
+			require.NoError(t, err)
+			prop, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 5, 5)
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.want, repairLines(world, prop))
+		})
+	}
+}

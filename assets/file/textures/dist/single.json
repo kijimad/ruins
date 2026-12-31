@@ -441,7 +441,7 @@
     "duration": 100
    },
    {
-    "filename": "bicycle_",
+    "filename": "bicycle_front_",
     "frame": { "x": 512, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -450,7 +450,7 @@
     "duration": 100
    },
    {
-    "filename": "big_tree_",
+    "filename": "bicycle_",
     "frame": { "x": 544, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -459,7 +459,7 @@
     "duration": 100
    },
    {
-    "filename": "biscuit_",
+    "filename": "bicycle_rear_",
     "frame": { "x": 576, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -468,7 +468,7 @@
     "duration": 100
    },
    {
-    "filename": "black_battle_axe_",
+    "filename": "big_tree_",
     "frame": { "x": 608, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -477,7 +477,7 @@
     "duration": 100
    },
    {
-    "filename": "black_boots_",
+    "filename": "biscuit_",
     "frame": { "x": 640, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -486,7 +486,7 @@
     "duration": 100
    },
    {
-    "filename": "black_chair_",
+    "filename": "black_battle_axe_",
     "frame": { "x": 160, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -495,7 +495,7 @@
     "duration": 100
    },
    {
-    "filename": "black_core_stone_",
+    "filename": "black_boots_",
     "frame": { "x": 512, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -504,7 +504,7 @@
     "duration": 100
    },
    {
-    "filename": "black_crystal_",
+    "filename": "black_chair_",
     "frame": { "x": 544, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -513,7 +513,7 @@
     "duration": 100
    },
    {
-    "filename": "black_gi_",
+    "filename": "black_core_stone_",
     "frame": { "x": 576, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -522,7 +522,7 @@
     "duration": 100
    },
    {
-    "filename": "black_katana_",
+    "filename": "black_crystal_",
     "frame": { "x": 608, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -531,7 +531,7 @@
     "duration": 100
    },
    {
-    "filename": "black_legs_",
+    "filename": "black_gi_",
     "frame": { "x": 640, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -540,7 +540,7 @@
     "duration": 100
    },
    {
-    "filename": "black_powder_",
+    "filename": "black_katana_",
     "frame": { "x": 672, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -549,7 +549,7 @@
     "duration": 100
    },
    {
-    "filename": "black_ring_",
+    "filename": "black_legs_",
     "frame": { "x": 704, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -558,7 +558,7 @@
     "duration": 100
    },
    {
-    "filename": "black_spider_",
+    "filename": "black_powder_",
     "frame": { "x": 736, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -567,7 +567,7 @@
     "duration": 100
    },
    {
-    "filename": "black_zombie_",
+    "filename": "black_ring_",
     "frame": { "x": 768, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -576,7 +576,7 @@
     "duration": 100
    },
    {
-    "filename": "bleed_claw_",
+    "filename": "black_spider_",
     "frame": { "x": 800, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -585,7 +585,7 @@
     "duration": 100
    },
    {
-    "filename": "bleeding_hound_",
+    "filename": "black_zombie_",
     "frame": { "x": 832, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -594,7 +594,7 @@
     "duration": 100
    },
    {
-    "filename": "blinder_",
+    "filename": "bleed_claw_",
     "frame": { "x": 864, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -603,7 +603,7 @@
     "duration": 100
    },
    {
-    "filename": "blind_powder_",
+    "filename": "bleeding_hound_",
     "frame": { "x": 480, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -612,7 +612,7 @@
     "duration": 100
    },
    {
-    "filename": "block_hammer_",
+    "filename": "blinder_",
     "frame": { "x": 928, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -621,7 +621,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_a_",
+    "filename": "blind_powder_",
     "frame": { "x": 0, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -630,7 +630,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_b_",
+    "filename": "block_hammer_",
     "frame": { "x": 32, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -639,7 +639,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_c_",
+    "filename": "blood_blue_a_",
     "frame": { "x": 64, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -648,7 +648,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_d_",
+    "filename": "blood_blue_b_",
     "frame": { "x": 96, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -657,7 +657,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_e_",
+    "filename": "blood_blue_c_",
     "frame": { "x": 128, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -666,7 +666,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_a_",
+    "filename": "blood_blue_d_",
     "frame": { "x": 160, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -675,7 +675,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_b_",
+    "filename": "blood_blue_e_",
     "frame": { "x": 192, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -684,7 +684,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_c_",
+    "filename": "blood_green_a_",
     "frame": { "x": 224, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -693,7 +693,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_d_",
+    "filename": "blood_green_b_",
     "frame": { "x": 256, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -702,7 +702,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_e_",
+    "filename": "blood_green_c_",
     "frame": { "x": 288, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -711,7 +711,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_",
+    "filename": "blood_green_d_",
     "frame": { "x": 320, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -720,7 +720,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_a_",
+    "filename": "blood_green_e_",
     "frame": { "x": 64, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -729,7 +729,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_b_",
+    "filename": "blood_",
     "frame": { "x": 608, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -738,7 +738,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_c_",
+    "filename": "blood_red_a_",
     "frame": { "x": 640, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -747,7 +747,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_d_",
+    "filename": "blood_red_b_",
     "frame": { "x": 672, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -756,7 +756,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_e_",
+    "filename": "blood_red_c_",
     "frame": { "x": 704, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -765,7 +765,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_battle_axe_",
+    "filename": "blood_red_d_",
     "frame": { "x": 736, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -774,7 +774,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_beast_",
+    "filename": "blood_red_e_",
     "frame": { "x": 768, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -783,7 +783,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_book_",
+    "filename": "blue_battle_axe_",
     "frame": { "x": 800, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -792,7 +792,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_crystal_",
+    "filename": "blue_beast_",
     "frame": { "x": 832, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -801,7 +801,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_crystal_stone_",
+    "filename": "blue_book_",
     "frame": { "x": 864, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -810,7 +810,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_cube_",
+    "filename": "blue_crystal_",
     "frame": { "x": 896, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -819,7 +819,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_flask_",
+    "filename": "blue_crystal_stone_",
     "frame": { "x": 928, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -828,7 +828,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_human_",
+    "filename": "blue_cube_",
     "frame": { "x": 0, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -837,7 +837,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_stone_",
+    "filename": "blue_flask_",
     "frame": { "x": 32, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -846,7 +846,7 @@
     "duration": 100
    },
    {
-    "filename": "bollard_",
+    "filename": "blue_human_",
     "frame": { "x": 576, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -855,7 +855,7 @@
     "duration": 100
    },
    {
-    "filename": "bone_in_meat_",
+    "filename": "blue_stone_",
     "frame": { "x": 96, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -864,7 +864,7 @@
     "duration": 100
    },
    {
-    "filename": "book_shelf_2_",
+    "filename": "bollard_",
     "frame": { "x": 128, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -873,7 +873,7 @@
     "duration": 100
    },
    {
-    "filename": "book_showcase_",
+    "filename": "bone_in_meat_",
     "frame": { "x": 160, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -882,7 +882,7 @@
     "duration": 100
    },
    {
-    "filename": "boomerang_",
+    "filename": "book_shelf_2_",
     "frame": { "x": 192, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -891,7 +891,7 @@
     "duration": 100
    },
    {
-    "filename": "booth_seat_",
+    "filename": "book_showcase_",
     "frame": { "x": 224, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -900,7 +900,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_bean_",
+    "filename": "boomerang_",
     "frame": { "x": 256, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -909,7 +909,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_blood_",
+    "filename": "booth_seat_",
     "frame": { "x": 288, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -918,7 +918,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_brown_",
+    "filename": "bottle_bean_",
     "frame": { "x": 320, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -927,7 +927,7 @@
     "duration": 100
    },
    {
-    "filename": "bottled_cola_",
+    "filename": "bottle_blood_",
     "frame": { "x": 352, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -936,7 +936,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_formalin_",
+    "filename": "bottle_brown_",
     "frame": { "x": 384, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -945,7 +945,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_mushroom_",
+    "filename": "bottled_cola_",
     "frame": { "x": 416, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -954,7 +954,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_sand_",
+    "filename": "bottle_formalin_",
     "frame": { "x": 448, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -963,7 +963,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_snake_",
+    "filename": "bottle_mushroom_",
     "frame": { "x": 352, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -972,7 +972,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_spore_",
+    "filename": "bottle_sand_",
     "frame": { "x": 160, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -981,7 +981,7 @@
     "duration": 100
    },
    {
-    "filename": "branch_",
+    "filename": "bottle_snake_",
     "frame": { "x": 192, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -990,7 +990,7 @@
     "duration": 100
    },
    {
-    "filename": "brazier_on_",
+    "filename": "bottle_spore_",
     "frame": { "x": 224, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -999,7 +999,7 @@
     "duration": 100
    },
    {
-    "filename": "brazier_",
+    "filename": "branch_",
     "frame": { "x": 256, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1008,7 +1008,7 @@
     "duration": 100
    },
    {
-    "filename": "bread_",
+    "filename": "brazier_on_",
     "frame": { "x": 288, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1017,7 +1017,7 @@
     "duration": 100
    },
    {
-    "filename": "bright_green_stone_",
+    "filename": "brazier_",
     "frame": { "x": 320, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1026,7 +1026,7 @@
     "duration": 100
    },
    {
-    "filename": "broccoli_",
+    "filename": "bread_",
     "frame": { "x": 352, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1035,7 +1035,7 @@
     "duration": 100
    },
    {
-    "filename": "broken_dishes_",
+    "filename": "bright_green_stone_",
     "frame": { "x": 384, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1044,7 +1044,7 @@
     "duration": 100
    },
    {
-    "filename": "broom_",
+    "filename": "broccoli_",
     "frame": { "x": 416, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1053,7 +1053,7 @@
     "duration": 100
    },
    {
-    "filename": "brown_book_",
+    "filename": "broken_dishes_",
     "frame": { "x": 448, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1062,7 +1062,7 @@
     "duration": 100
    },
    {
-    "filename": "brown_crystal_",
+    "filename": "broom_",
     "frame": { "x": 480, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1071,7 +1071,7 @@
     "duration": 100
    },
    {
-    "filename": "bush_dry_",
+    "filename": "brown_book_",
     "frame": { "x": 512, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1080,7 +1080,7 @@
     "duration": 100
    },
    {
-    "filename": "bush_",
+    "filename": "brown_crystal_",
     "frame": { "x": 544, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1089,7 +1089,7 @@
     "duration": 100
    },
    {
-    "filename": "butsudan_",
+    "filename": "bush_dry_",
     "frame": { "x": 128, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1098,7 +1098,7 @@
     "duration": 100
    },
    {
-    "filename": "butterfly_",
+    "filename": "bush_",
     "frame": { "x": 608, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1107,7 +1107,7 @@
     "duration": 100
    },
    {
-    "filename": "cable_bundle_",
+    "filename": "butsudan_",
     "frame": { "x": 640, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1116,7 +1116,7 @@
     "duration": 100
    },
    {
-    "filename": "cage_",
+    "filename": "butterfly_",
     "frame": { "x": 672, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1125,7 +1125,7 @@
     "duration": 100
    },
    {
-    "filename": "cake_",
+    "filename": "cable_bundle_",
     "frame": { "x": 704, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1134,7 +1134,7 @@
     "duration": 100
    },
    {
-    "filename": "camp_bed_",
+    "filename": "cage_",
     "frame": { "x": 736, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1143,7 +1143,7 @@
     "duration": 100
    },
    {
-    "filename": "candle_",
+    "filename": "cake_",
     "frame": { "x": 768, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1152,7 +1152,7 @@
     "duration": 100
    },
    {
-    "filename": "candy_",
+    "filename": "candle_",
     "frame": { "x": 800, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1161,7 +1161,7 @@
     "duration": 100
    },
    {
-    "filename": "canon_tank_",
+    "filename": "candy_",
     "frame": { "x": 832, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1170,7 +1170,7 @@
     "duration": 100
    },
    {
-    "filename": "captain_coat_",
+    "filename": "canon_tank_",
     "frame": { "x": 864, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1179,7 +1179,7 @@
     "duration": 100
    },
    {
-    "filename": "cardboard_box_",
+    "filename": "captain_coat_",
     "frame": { "x": 896, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1188,7 +1188,7 @@
     "duration": 100
    },
    {
-    "filename": "car_life_",
+    "filename": "cardboard_box_",
     "frame": { "x": 928, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1197,7 +1197,7 @@
     "duration": 100
    },
    {
-    "filename": "carpet_",
+    "filename": "car_life_",
     "frame": { "x": 0, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1206,7 +1206,7 @@
     "duration": 100
    },
    {
-    "filename": "castle_crest_shield_",
+    "filename": "carpet_",
     "frame": { "x": 672, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1215,7 +1215,7 @@
     "duration": 100
    },
    {
-    "filename": "cell_book_",
+    "filename": "castle_crest_shield_",
     "frame": { "x": 256, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1224,7 +1224,7 @@
     "duration": 100
    },
    {
-    "filename": "chadansu_",
+    "filename": "cell_book_",
     "frame": { "x": 288, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1233,7 +1233,7 @@
     "duration": 100
    },
    {
-    "filename": "chain_link_fence_",
+    "filename": "chadansu_",
     "frame": { "x": 320, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1242,7 +1242,7 @@
     "duration": 100
    },
    {
-    "filename": "chainmail_armor_",
+    "filename": "chain_link_fence_",
     "frame": { "x": 352, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1251,7 +1251,7 @@
     "duration": 100
    },
    {
-    "filename": "chainmail_",
+    "filename": "chainmail_armor_",
     "frame": { "x": 384, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1260,7 +1260,7 @@
     "duration": 100
    },
    {
-    "filename": "chair_",
+    "filename": "chainmail_",
     "frame": { "x": 416, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1269,7 +1269,7 @@
     "duration": 100
    },
    {
-    "filename": "charger_",
+    "filename": "chair_",
     "frame": { "x": 448, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1278,7 +1278,7 @@
     "duration": 100
    },
    {
-    "filename": "charred_shelf_",
+    "filename": "charger_",
     "frame": { "x": 480, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1287,7 +1287,7 @@
     "duration": 100
    },
    {
-    "filename": "charred_table_",
+    "filename": "charred_shelf_",
     "frame": { "x": 512, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1296,7 +1296,7 @@
     "duration": 100
    },
    {
-    "filename": "checkout_counter_",
+    "filename": "charred_table_",
     "frame": { "x": 544, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1305,7 +1305,7 @@
     "duration": 100
    },
    {
-    "filename": "check_shirt_",
+    "filename": "checkout_counter_",
     "frame": { "x": 576, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1314,7 +1314,7 @@
     "duration": 100
    },
    {
-    "filename": "chef_hat_",
+    "filename": "check_shirt_",
     "frame": { "x": 608, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1323,7 +1323,7 @@
     "duration": 100
    },
    {
-    "filename": "chemical_tank_",
+    "filename": "chef_hat_",
     "frame": { "x": 640, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1332,7 +1332,7 @@
     "duration": 100
    },
    {
-    "filename": "chemical_vessel_",
+    "filename": "chemical_tank_",
     "frame": { "x": 224, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1341,7 +1341,7 @@
     "duration": 100
    },
    {
-    "filename": "cherokee_",
+    "filename": "chemical_vessel_",
     "frame": { "x": 704, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1350,7 +1350,7 @@
     "duration": 100
    },
    {
-    "filename": "cherry_",
+    "filename": "cherokee_",
     "frame": { "x": 736, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1359,7 +1359,7 @@
     "duration": 100
    },
    {
-    "filename": "chicken_",
+    "filename": "cherry_",
     "frame": { "x": 768, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1368,7 +1368,7 @@
     "duration": 100
    },
    {
-    "filename": "chiken_",
+    "filename": "chicken_",
     "frame": { "x": 800, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1377,7 +1377,7 @@
     "duration": 100
    },
    {
-    "filename": "chill_slime_",
+    "filename": "chiken_",
     "frame": { "x": 832, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1386,7 +1386,7 @@
     "duration": 100
    },
    {
-    "filename": "chochin_",
+    "filename": "chill_slime_",
     "frame": { "x": 864, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1395,7 +1395,7 @@
     "duration": 100
    },
    {
-    "filename": "churrocky_",
+    "filename": "chochin_",
     "frame": { "x": 896, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1404,7 +1404,7 @@
     "duration": 100
    },
    {
-    "filename": "claymore_",
+    "filename": "churrocky_",
     "frame": { "x": 928, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1413,7 +1413,7 @@
     "duration": 100
    },
    {
-    "filename": "clay_",
+    "filename": "claymore_",
     "frame": { "x": 0, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1422,7 +1422,7 @@
     "duration": 100
    },
    {
-    "filename": "climbing_boots_",
+    "filename": "clay_",
     "frame": { "x": 32, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1431,7 +1431,7 @@
     "duration": 100
    },
    {
-    "filename": "clock_",
+    "filename": "climbing_boots_",
     "frame": { "x": 64, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1440,7 +1440,7 @@
     "duration": 100
    },
    {
-    "filename": "closet_",
+    "filename": "clock_",
     "frame": { "x": 96, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1449,7 +1449,7 @@
     "duration": 100
    },
    {
-    "filename": "clothes_pile_",
+    "filename": "closet_",
     "frame": { "x": 576, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1458,7 +1458,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_jacket_black_",
+    "filename": "clothes_pile_",
     "frame": { "x": 928, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1467,7 +1467,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_a_",
+    "filename": "cloth_jacket_black_",
     "frame": { "x": 0, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1476,7 +1476,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_b_",
+    "filename": "cloth_scraps_a_",
     "frame": { "x": 32, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1485,7 +1485,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_c_",
+    "filename": "cloth_scraps_b_",
     "frame": { "x": 64, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1494,7 +1494,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_d_",
+    "filename": "cloth_scraps_c_",
     "frame": { "x": 96, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1503,7 +1503,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_e_",
+    "filename": "cloth_scraps_d_",
     "frame": { "x": 128, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1512,7 +1512,7 @@
     "duration": 100
    },
    {
-    "filename": "coal_",
+    "filename": "cloth_scraps_e_",
     "frame": { "x": 160, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1521,7 +1521,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_bean_",
+    "filename": "coal_",
     "frame": { "x": 192, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1530,7 +1530,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_book_",
+    "filename": "coffee_bean_",
     "frame": { "x": 224, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1539,7 +1539,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_maker_",
+    "filename": "coffee_book_",
     "frame": { "x": 256, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1548,7 +1548,7 @@
     "duration": 100
    },
    {
-    "filename": "compass_",
+    "filename": "coffee_maker_",
     "frame": { "x": 288, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1557,7 +1557,7 @@
     "duration": 100
    },
    {
-    "filename": "construction_helmet_",
+    "filename": "compass_",
     "frame": { "x": 320, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1566,7 +1566,7 @@
     "duration": 100
    },
    {
-    "filename": "construction_sign_",
+    "filename": "construction_helmet_",
     "frame": { "x": 896, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1575,7 +1575,7 @@
     "duration": 100
    },
    {
-    "filename": "control_panel_",
+    "filename": "construction_sign_",
     "frame": { "x": 384, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1584,7 +1584,7 @@
     "duration": 100
    },
    {
-    "filename": "cookie_",
+    "filename": "control_panel_",
     "frame": { "x": 416, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1593,7 +1593,7 @@
     "duration": 100
    },
    {
-    "filename": "coolant_vial_",
+    "filename": "cookie_",
     "frame": { "x": 448, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1602,7 +1602,7 @@
     "duration": 100
    },
    {
-    "filename": "corn_",
+    "filename": "coolant_vial_",
     "frame": { "x": 480, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1611,7 +1611,7 @@
     "duration": 100
    },
    {
-    "filename": "cosmic_cornerstone_",
+    "filename": "corn_",
     "frame": { "x": 512, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1620,7 +1620,7 @@
     "duration": 100
    },
    {
-    "filename": "cosmic_stone_",
+    "filename": "cosmic_cornerstone_",
     "frame": { "x": 544, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1629,7 +1629,7 @@
     "duration": 100
    },
    {
-    "filename": "crimson_crystal_",
+    "filename": "cosmic_stone_",
     "frame": { "x": 576, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1638,7 +1638,7 @@
     "duration": 100
    },
    {
-    "filename": "croissant_",
+    "filename": "crimson_crystal_",
     "frame": { "x": 608, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1647,7 +1647,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_black_",
+    "filename": "croissant_",
     "frame": { "x": 640, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1656,7 +1656,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_blue_",
+    "filename": "crown_black_",
     "frame": { "x": 672, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1665,7 +1665,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_iron_",
+    "filename": "crown_blue_",
     "frame": { "x": 704, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1674,7 +1674,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_",
+    "filename": "crown_iron_",
     "frame": { "x": 736, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1683,7 +1683,7 @@
     "duration": 100
    },
    {
-    "filename": "crusader_outfit_",
+    "filename": "crown_",
     "frame": { "x": 480, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1692,7 +1692,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_ghost_",
+    "filename": "crusader_outfit_",
     "frame": { "x": 64, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1701,7 +1701,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_mace_",
+    "filename": "crystal_ghost_",
     "frame": { "x": 96, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1710,7 +1710,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_",
+    "filename": "crystal_mace_",
     "frame": { "x": 128, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1719,7 +1719,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_staff_",
+    "filename": "crystal_",
     "frame": { "x": 160, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1728,7 +1728,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_sword_",
+    "filename": "crystal_staff_",
     "frame": { "x": 192, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1737,7 +1737,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_zombie_",
+    "filename": "crystal_sword_",
     "frame": { "x": 224, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1746,7 +1746,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_control_panel_",
+    "filename": "crystal_zombie_",
     "frame": { "x": 256, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,

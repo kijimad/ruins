@@ -65,20 +65,20 @@ func macroCellPx(cfg MacroMapConfig, cols int) int {
 	return max(min(cfg.CellPx, cfg.Width/max(cols, 1)), 1)
 }
 
-// vehicleStatusItems は地図の下へ積む、乗り物の名前と、地図と同じ幅の燃料ゲージを返す
+// vehicleStatusItems は地図の下へ積む、乗り物の名前と、燃料タンクがあれば地図と同じ幅の燃料ゲージを返す
 func (m *MacroMap) vehicleStatusItems(vehicle VehicleStatusData, width int) []uicore.FlexItem {
 	_, labelH := uicore.MeasureText(vehicle.Name, m.labelFace)
 	label := uicore.Row([]int{0, width},
 		uicore.NewGroup(),
 		&uicore.Text{Value: vehicle.Name, Face: m.labelFace, Color: theme.TextPrimary, OutlineColor: theme.HUDTextOutline},
 	)
-	fuel := uicore.Row([]int{0, width}, uicore.NewGroup(), fuelGauge(m.gaugeFill, vehicle.FuelRatio))
-	return []uicore.FlexItem{
-		{Height: theme.Space2},
-		{W: label, Height: labelH},
-		{Height: gaugeSpacing},
-		{W: fuel, Height: gaugeHeight},
+	items := make([]uicore.FlexItem, 0, 4)
+	items = append(items, uicore.FlexItem{Height: theme.Space2}, uicore.FlexItem{W: label, Height: labelH})
+	if !vehicle.HasFuel {
+		return items
 	}
+	fuel := uicore.Row([]int{0, width}, uicore.NewGroup(), fuelGauge(m.gaugeFill, vehicle.FuelRatio))
+	return append(items, uicore.FlexItem{Height: gaugeSpacing}, uicore.FlexItem{W: fuel, Height: gaugeHeight})
 }
 
 // macroPanelWidget は右上のマクロ地図パネル。与えられた矩形に背景枠を敷き、帯全体を中央寄せで描く。

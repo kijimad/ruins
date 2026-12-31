@@ -104,12 +104,13 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 }
 
 // checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。塞がっているときと燃料が足りないときは UserError を返す。
-// 運転はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていれば検査していないマスへ移さないよう動かさない
+// 運転はプレイヤーを車体と同じだけ動かすので、車体から外れていれば検査していないマスへ移さないよう動かさない。
+// 燃料タンクを持たない乗り物は燃料を使わない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !world.ECS.Alive(p.Vehicle) || !world.Components.Vehicle.Has(p.Vehicle) || world.Components.Deployed.Has(p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
 	}
-	if !query.PlayerOnVehicleControls(world, p.Vehicle) {
+	if !query.PlayerOnVehicleBody(world, p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
 	}
 	tiles := query.BodyTiles(world, p.Vehicle)
@@ -120,6 +121,9 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	}
 	if !query.BodySpaceFree(world, p.Vehicle, tiles, dir) {
 		return 0, &UserError{Msg: query.T(world, "The vehicle cannot move that way.")}
+	}
+	if !world.Components.EnergyStore.Has(p.Vehicle) {
+		return 0, nil
 	}
 	cost := query.DriveFuelCost(query.VehicleWeight(world, p.Vehicle))
 	if query.VehicleFuelTotal(world, p.Vehicle) < cost {
@@ -138,7 +142,7 @@ func driveVehicle(world w.World, vehicle ecs.Entity, dir plane.Coord[consts.Tile
 	if err != nil {
 		return false
 	}
-	if !lifecycle.ConsumeEnergy(world, vehicle, gc.EnergyAmount(cost)) {
+	if cost > 0 && !lifecycle.ConsumeEnergy(world, vehicle, gc.EnergyAmount(cost)) {
 		return false
 	}
 	grid := world.Components.GridElement.Get(player)
@@ -149,11 +153,11 @@ func driveVehicle(world w.World, vehicle ecs.Entity, dir plane.Coord[consts.Tile
 	return true
 }
 
-// turnDrivenVehicle は運転している乗り物を、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
+// turnDrivenVehicle は運転している乗り物を、運転する者の立つマスを中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
 // いれば、または燃料が足りなければ回らず false を返す
 func turnDrivenVehicle(world w.World, vehicle ecs.Entity, to plane.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Vehicle: vehicle, Dir: to, Turn: true})
-	if err != nil || !lifecycle.ConsumeEnergy(world, vehicle, gc.EnergyAmount(cost)) {
+	if err != nil || (cost > 0 && !lifecycle.ConsumeEnergy(world, vehicle, gc.EnergyAmount(cost))) {
 		return false
 	}
 	lifecycle.TurnVehicle(world, vehicle, to)
