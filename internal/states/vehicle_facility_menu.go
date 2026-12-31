@@ -299,7 +299,11 @@ func installPart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[cons
 		return nil
 	}
 	if err := gameaction.InstallPart(world, player, vehicle, part, coord); err != nil {
-		return err
+		if !errors.Is(err, lifecycle.ErrSlotFilled) {
+			return err
+		}
+		logger.Markup(query.T(world, "Clear the way before installing %s.", name)).Log()
+		return nil
 	}
 	logger.Markup(query.T(world, "You installed %s.", name)).Log()
 	return nil

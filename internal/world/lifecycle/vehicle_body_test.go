@@ -111,8 +111,8 @@ func TestRemoveFrame_InstallFrame_部品を外しても車体のマスは残り�
 		len(query.BodyTiles(world, bike)),
 		len(query.MissingSlots(world, bike)),
 	}
-	mismatch := lifecycle.InstallFrame(world, bike, front, rear)
-	require.NoError(t, lifecycle.InstallFrame(world, bike, old, rear))
+	mismatch := lifecycle.InstallFrame(world, bike, front, player, rear)
+	require.NoError(t, lifecycle.InstallFrame(world, bike, old, player, rear))
 
 	assert.Equal(t, []any{player, 12, 2, 1}, afterRemove, "外した部品は耐久を持ったまま持ち物へ入り、車体は2マスのまま後ろが欠ける")
 	require.ErrorIs(t, mismatch, lifecycle.ErrFrameKindMismatch, "前の部品は後ろのマスに付かない")

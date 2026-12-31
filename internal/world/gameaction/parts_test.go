@@ -55,14 +55,18 @@ func TestRemovePart(t *testing.T) {
 func TestInstallPart(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name    string
-		part    rawschema.ItemId
-		tool    bool
-		wantErr error
+		name       string
+		part       rawschema.ItemId
+		tool       bool
+		litter     bool
+		othersPart bool
+		wantErr    error
 	}{
 		{name: "道具があり種類の合う部品なら付ける", part: "bicycle_rear", tool: true},
 		{name: "道具が無ければ付けない", part: "bicycle_rear", wantErr: errCannotMount},
 		{name: "種類の違う部品は付けない", part: "bicycle_front", tool: true, wantErr: lifecycle.ErrFrameKindMismatch},
+		{name: "欠けたマスに物が落ちていれば付けない", part: "bicycle_rear", tool: true, litter: true, wantErr: lifecycle.ErrSlotFilled},
+		{name: "ほかの者の持ち物の部品は付けない", part: "bicycle_rear", tool: true, othersPart: true, wantErr: lifecycle.ErrNotFrame},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -81,12 +85,23 @@ func TestInstallPart(t *testing.T) {
 				_, err := lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
 				require.NoError(t, err)
 			}
+			if tt.litter {
+				_, err := lifecycle.SpawnFieldItem(world, "stone", rearAt.X, rearAt.Y, 1)
+				require.NoError(t, err)
+			}
+			if tt.othersPart {
+				npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "merchant")
+				require.NoError(t, err)
+				world.Components.LocationInBackpack.Get(part).Owner = npc
+			}
 
 			err = InstallPart(world, player, bike, part, rearAt)
 
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)
 				assert.Equal(t, []any{true, 1}, []any{world.Components.LocationInBackpack.Has(part), len(query.MissingSlots(world, bike))}, "部品は持ち物のまま")
+				_, wrench := query.FindStackInInventory(world, player, "monkey_wrench")
+				assert.Equal(t, tt.tool, wrench, "道具は使わない")
 				return
 			}
 			require.NoError(t, err)

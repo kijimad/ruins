@@ -38,7 +38,8 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 
 // ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が within の中に収まり空く所へ、残骸の乗り物として置き換える。
 // within が nil なら区画で絞らない。部品は rng で少なくとも1つを欠かし、残りの耐久を1から上限までばらつかせる。
-// 耐久の尽きた部品は消えるので、壊れた部品は欠けたマスになる。車体が空く所が無ければ残骸を消すだけにし、ok は偽
+// 耐久の尽きた部品は消えるので、壊れた部品は欠けたマスになる。車体が空く所が無ければ残骸を消すだけにし、ok は偽。
+// 置いた部品を今のステージの絞り込みで引くので、SpawnVehicle と同じく今のステージの生成の中から呼ぶ
 func ReplaceWreck(world w.World, wreck ecs.Entity, within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
 	id := world.Components.Wreck.Get(wreck).Vehicle
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
@@ -88,20 +89,21 @@ func RemoveFrame(world w.World, frame, owner ecs.Entity) error {
 	return MoveToBackpack(world, frame, owner)
 }
 
-// InstallFrame は owner のバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。マスの部品の種類と
-// item の種類が違うか、マスに部品が付いていれば付けない
-func InstallFrame(world w.World, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
-	if !world.Components.VehicleFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {
+// InstallFrame は owner のバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。item が owner の持ち物で
+// ないか、マスの部品の種類と item の種類が違うか、マスに部品か置物か落ちた物があれば付けない。物を残して付けると、
+// 走り出したときに部品だけが運ばれ、物がその場に残る
+func InstallFrame(world w.World, vehicle, item, owner ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	if !world.Components.VehicleFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) ||
+		world.Components.LocationInBackpack.Get(item).Owner != owner {
 		return ErrNotFrame
 	}
 	slot, ok := query.SlotAt(world, vehicle, coord)
 	if !ok || slot.Frame != world.Components.ItemSource.Get(item).ID {
 		return ErrFrameKindMismatch
 	}
-	if _, ok := query.FrameAt(world, vehicle, coord); ok {
+	if !query.NewBodyView(world, vehicle).SlotMissing(coord) {
 		return ErrSlotFilled
 	}
-	owner := world.Components.LocationInBackpack.Get(item).Owner
 	ensureRemoved(world.Components.Item, item)
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
 	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
@@ -115,8 +117,8 @@ var (
 	ErrNotFrame = errors.New("not a vehicle frame")
 	// ErrFrameKindMismatch は付ける部品の種類がマスの部品の種類と違うことを表す
 	ErrFrameKindMismatch = errors.New("the part does not fit this slot")
-	// ErrSlotFilled は部品の付いたマスへ付けようとしたことを表す
-	ErrSlotFilled = errors.New("the slot already has a part")
+	// ErrSlotFilled は部品か物のあるマスへ付けようとしたことを表す。プレイヤーに知らせる理由なので公開する
+	ErrSlotFilled = errors.New("the slot is not empty")
 	// ErrFrameUnderFacility は設備の載った部品を外そうとしたことを表す。プレイヤーに知らせる理由なので公開する
 	ErrFrameUnderFacility = errors.New("a facility is on the part")
 )

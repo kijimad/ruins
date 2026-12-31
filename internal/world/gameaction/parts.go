@@ -51,7 +51,7 @@ func RemovePart(world w.World, actor, frame ecs.Entity) error {
 }
 
 // InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。
-// 要る物が揃っていないか、マスに合わない部品か、マスが埋まっていれば何も変えずに error を返す
+// 要る物が揃っていないか、actor の持ち物でないか、マスに合わない部品か、マスに部品か物があれば何も変えずに error を返す
 func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	check, ok := MountCheck(world, actor, item)
 	if !ok {
@@ -60,17 +60,20 @@ func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coo
 	if !check.Met() {
 		return errCannotMount
 	}
+	if !world.Components.LocationInBackpack.Has(item) || world.Components.LocationInBackpack.Get(item).Owner != actor {
+		return lifecycle.ErrNotFrame
+	}
 	slot, inBody := query.SlotAt(world, vehicle, coord)
 	if !inBody || slot.Frame != world.Components.ItemSource.Get(item).ID {
 		return lifecycle.ErrFrameKindMismatch
 	}
-	if _, filled := query.FrameAt(world, vehicle, coord); filled {
+	if !query.NewBodyView(world, vehicle).SlotMissing(coord) {
 		return lifecycle.ErrSlotFilled
 	}
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return err
 	}
-	return lifecycle.InstallFrame(world, vehicle, item, coord)
+	return lifecycle.InstallFrame(world, vehicle, item, actor, coord)
 }
 
 // WeldCheck は actor が部品 part を溶接するのに要る物を確かめる。part が溶接で直せる部品でなければ ok は偽

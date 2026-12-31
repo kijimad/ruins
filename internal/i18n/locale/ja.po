@@ -7463,5 +7463,8 @@ msgstr "%sを外した。"
 msgid "You installed %s."
 msgstr "%sを付けた。"
 
+msgid "Clear the way before installing %s."
+msgstr "%sを付ける前に、マスの物をどける。"
+
 msgid "You welded %s."
 msgstr "%sを溶接した。"
