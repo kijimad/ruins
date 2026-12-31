@@ -298,8 +298,8 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 	assert.Equal(t, 0, crates, "巣の建物は置かない")
 }
 
-// TestSelectCalamitySpawner_実データでは巣のスポナーを引く は、災厄で現れる置物の湧かせる敵と巣の施設を実データで固定する
-func TestSelectCalamitySpawner_実データでは巣のスポナーを引く(t *testing.T) {
+// TestEnemySpawnerSystem_実データでは災厄に巣のスポナーを引く は、災厄で現れる置物の湧かせる敵と巣の施設を実データで固定する
+func TestEnemySpawnerSystem_実データでは災厄に巣のスポナーを引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	prop, ok := raw.SelectCalamitySpawner(world.Resources.RawMaster, world.Resources.Config.RNG)

@@ -119,8 +119,9 @@ func InteractionSpecOf(kind gc.InteractionKind) InteractionSpec {
 				return query.FactionRelation(world, actor, target) == query.RelationHostile
 			},
 		}
+	// 点け消しとキューブの3つの行は、車体や設備の上に立つので上からも使える。
+	// メニューの行は states が足元と隣を走査して組むので、menuLabel を持たない
 	case gc.InteractionToggle:
-		// 点け消しとキューブの3つは、車体や設備の上に立つので上からも使える。メニューの行は states が足元と隣を走査して組む
 		return InteractionSpec{
 			Config: gc.InteractionConfig{ActivationRange: gc.ActivationRangeSameOrAdjacent, ActivationWay: gc.ActivationWayManual},
 			execute: func(actor, target ecs.Entity, world w.World) (*ActionResult, error) {
