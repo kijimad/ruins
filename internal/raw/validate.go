@@ -53,6 +53,7 @@ var (
 	errBiomeRangeGap                 = errors.New("no biome covers the temperature and precipitation")
 	errBiomeRangeOverlap             = errors.New("biome ranges overlap")
 	errBiomeNoVariant                = errors.New("biome has no variant")
+	errBiomeElevationDuplicate       = errors.New("biomes share the same minElevation")
 )
 
 // validateRules は行の間の決まりのうち、CUE のスキーマで書かないものを検証する。
@@ -83,15 +84,20 @@ func validateRules(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateBiomes は、生物群系の範囲の行がどの気温と降水でもちょうど1つ当たることと、どの生物群系も違いを持つことを検証する。
+// validateBiomes は、生物群系の範囲の行がどの気温と降水でもちょうど1つ当たることと、標高の行の下限が重ならないことと、
+// どの生物群系も違いを持つことを検証する。
 // 範囲の端は整数で、当たる行は端と端の間で変わらないので、端の値と最も低い端の1つ下だけを調べれば全部を調べたことになる
 func validateBiomes(raws rawschema.Raws) error {
 	biomes := PtrSlice(raws.Biomes)
+	if len(biomes) == 0 {
+		return nil
+	}
 	variants := map[rawschema.BiomeId]bool{}
 	for _, v := range PtrSlice(raws.BiomeVariants) {
 		variants[v.Biome] = true
 	}
 	var ranged []rawschema.Biome
+	elevations := map[int]bool{}
 	temps, precips := []int{}, []int{0}
 	for _, b := range biomes {
 		if !variants[b.Id] {
@@ -101,6 +107,10 @@ func validateBiomes(raws rawschema.Raws) error {
 			if b.MinTemp != nil || b.MaxTemp != nil || b.MinPrecip != nil || b.MaxPrecip != nil {
 				return fmt.Errorf("biome %q: %w", b.Id, errBiomeElevationWithRange)
 			}
+			if elevations[*b.MinElevation] {
+				return fmt.Errorf("biome %q: %w", b.Id, errBiomeElevationDuplicate)
+			}
+			elevations[*b.MinElevation] = true
 			continue
 		}
 		if (b.MinTemp != nil && b.MaxTemp != nil && *b.MinTemp >= *b.MaxTemp) || (b.MinPrecip != nil && b.MaxPrecip != nil && *b.MinPrecip >= *b.MaxPrecip) {
@@ -117,9 +127,6 @@ func validateBiomes(raws rawschema.Raws) error {
 				precips = append(precips, *p)
 			}
 		}
-	}
-	if len(ranged) == 0 {
-		return nil
 	}
 	if len(temps) == 0 {
 		temps = append(temps, 0)

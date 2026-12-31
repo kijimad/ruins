@@ -98,10 +98,14 @@ type macroCell struct {
 	harvest float64
 	// ore は鉱脈の濃さ。0から1
 	ore float64
-	sea bool
 	// biome と variant は陸のマスの生物群系。海のマスは nil
 	biome   *rawschema.Biome
 	variant *rawschema.BiomeVariant
+}
+
+// isSea は標高が海面より下のマスなら true を返す
+func (c macroCell) isSea() bool {
+	return c.elevation < 0
 }
 
 // macroBand は北へ順に並べる計画の1つの帯。帯の番号は墜落現場の帯を0として北へ数える
@@ -141,12 +145,11 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 			fx, fy := float64(c.X), float64(c.Y)
 			cell := macroCell{
 				elevation:     e,
-				sea:           e < 0,
 				temperature:   macroTemperature(depth, e, macroNoise(runSeed^macroTempChannel, fx, fy, macroTempCell)),
 				precipitation: macroPrecipitation(coastDistance(runSeed, c), e, upwind, macroNoise(runSeed^macroPrecipChannel, fx, fy, macroPrecipCell)),
 				ore:           macroOre(depth, e, macroNoise(runSeed^macroOreChannel, fx, fy, macroOreCell)),
 			}
-			if !cell.sea {
+			if !cell.isSea() {
 				cell.biome = biomeOf(biomes, e, cell.temperature, cell.precipitation)
 			}
 			if cell.biome != nil {

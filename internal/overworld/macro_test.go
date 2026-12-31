@@ -199,6 +199,12 @@ func TestVariantOf(t *testing.T) {
 	}
 }
 
+func TestVariantOf_違いの無い大分類ならnil(t *testing.T) {
+	t.Parallel()
+	variants := []rawschema.BiomeVariant{{Id: "dense", Biome: "forest", Weight: 1}}
+	assert.Nil(t, variantOf(variants, "grass", 0.5))
+}
+
 func TestPlanMacroBand_実データで陸は生物群系と違いと実りを持ち海は持たない(t *testing.T) {
 	t.Parallel()
 
@@ -211,8 +217,8 @@ func TestPlanMacroBand_実データで陸は生物群系と違いと実りを持
 		for r, row := range band.cells {
 			require.Len(t, row, int(macroCols))
 			for x, cell := range row {
-				if cell.sea {
-					assert.Equal(t, macroCell{elevation: cell.elevation, temperature: cell.temperature, precipitation: cell.precipitation, sea: true}, cell, "band %d row %d col %d", k, r, x)
+				if cell.isSea() {
+					assert.Equal(t, macroCell{elevation: cell.elevation, temperature: cell.temperature, precipitation: cell.precipitation}, cell, "band %d row %d col %d", k, r, x)
 					continue
 				}
 				require.NotNil(t, cell.biome, "band %d row %d col %d", k, r, x)
@@ -234,7 +240,7 @@ func TestPlanMacroBand_北の帯ほど平均の気温が低く鉱脈が濃い(t 
 		n := 0
 		for _, row := range planMacroBand(raws, seed, k, origin.Y).cells {
 			for _, cell := range row {
-				if !cell.sea {
+				if !cell.isSea() {
 					temp += cell.temperature
 					ore += cell.ore
 					n++

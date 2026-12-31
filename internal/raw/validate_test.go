@@ -880,6 +880,15 @@ func TestValidateBiomes(t *testing.T) {
 		{name: "標高の下限を持つ行が範囲を持つとエラー", biomes: []rawschema.Biome{
 			{Id: "alpine", MinElevation: new(1500), MaxTemp: new(0)},
 		}, wantErr: errBiomeElevationWithRange},
+		{name: "範囲の行が無く標高の行だけならエラー", biomes: []rawschema.Biome{
+			{Id: "alpine", MinElevation: new(1500)},
+		}, wantErr: errBiomeRangeGap},
+		{name: "標高の行の下限が重なるとエラー", biomes: []rawschema.Biome{
+			{Id: "all"},
+			{Id: "alpine", MinElevation: new(1500)},
+			{Id: "glacier", MinElevation: new(1500)},
+		}, wantErr: errBiomeElevationDuplicate},
+		{name: "表が空なら通る"},
 		{name: "違いを持たない生物群系はエラー", biomes: []rawschema.Biome{{Id: "all"}}, noVar: true, wantErr: errBiomeNoVariant},
 	}
 	for _, tt := range tests {
