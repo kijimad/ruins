@@ -78,11 +78,8 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: untranslated("Spawn prop: construction_sign (impassable)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "construction_sign") })},
 		{Label: untranslated("Spawn prop: wooden crate (storage, with items)"), Run: stayAfter(spawnStorageWithItems)},
 	}
-	// 乗り物の行ごとに、プレイヤーの近くへ停める選択肢を足す。車体は地上の帯に束縛するので地上でだけ出す
+	// 乗り物の行ごとに、プレイヤーの近くへ停める選択肢を足す。車体は今のステージに束縛するので、デバッグ街でも試せる
 	vehicles := raw.PtrSlice(world.Resources.RawMaster.Vehicles)
-	if !query.IsOnOverworld(world) {
-		vehicles = nil
-	}
 	if len(vehicles) > 0 {
 		choices = append(choices, Choice{Label: untranslated("Vehicles"), Header: true})
 	}

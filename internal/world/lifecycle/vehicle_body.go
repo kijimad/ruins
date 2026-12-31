@@ -15,7 +15,7 @@ import (
 )
 
 // SpawnVehicle は raw の vehicles の行 id の乗り物を、位置 at に停めて生成する。車体は行の body の枠で組む。
-// オーバーワールドの帯へ明示束縛する
+// 今のステージへ明示束縛する
 func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
 	if err != nil {
@@ -27,7 +27,7 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	}
 	spec.GridElement = &gc.GridElement{Coord: at}
 	spec.LocationOnField = &gc.LocationOnField{}
-	spec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
+	spec.StageBound = &gc.StageBound{Key: query.GetDungeon(world).CurrentStage}
 	for _, t := range row.Body {
 		if err := spawnFacility(world, t.Frame, at.Add(plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)})); err != nil {
 			return gc.InvalidEntity, err
@@ -98,7 +98,7 @@ var (
 	ErrFrameKindMismatch = errors.New("frames are of different kinds")
 )
 
-// spawnFacility は設備 id を、coord のマスに置いた状態で生成する。乗り物と同じくオーバーワールドの帯へ明示束縛する
+// spawnFacility は設備 id を、coord のマスに置いた状態で生成する。乗り物と同じく今のステージへ明示束縛する
 func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) error {
 	item, err := spawnItemBase(world, id)
 	if err != nil {
@@ -108,7 +108,7 @@ func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
 	MoveToField(world, item, nil)
 	world.Components.GridElement.Add(item, &gc.GridElement{Coord: coord})
-	world.Components.StageBound.Add(item, &gc.StageBound{Key: gc.NewOverworldStage()})
+	world.Components.StageBound.Add(item, &gc.StageBound{Key: query.GetDungeon(world).CurrentStage})
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
