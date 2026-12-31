@@ -270,7 +270,7 @@ func TestVehicleFacilityCellMenu_点け消しを出さず外すと閉じるだ�
 		}
 		return out
 	}
-	want := []string{query.T(world, "Move facility"), query.T(world, "Remove facility"), query.T(world, "Replace part"), query.T(world, "Close")}
+	want := []string{query.T(world, "Move facility"), query.T(world, "Remove facility"), query.T(world, "Close")}
 	assert.Equal(t, [][]string{want, want}, [][]string{labels(storage), labels(lamp)}, "点け消しは隣に立って行う")
 
 	_, err = choices(lamp)[1].Run(world)
@@ -295,7 +295,7 @@ func TestVehicleTileMenu_空きマスでは設備を置くかを選ぶ(t *testin
 		return out
 	}
 
-	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Replace part"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}))
+	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}), "傷んでいない部品は直す選択肢を出さない")
 }
 
 func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出す(t *testing.T) {

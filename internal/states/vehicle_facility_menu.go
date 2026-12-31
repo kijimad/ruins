@@ -191,18 +191,21 @@ func newVehicleFacilityCellMenuState(vehicle, facility ecs.Entity, move func()) 
 	}
 }
 
-// partChoices は車体の coord のマスの部品を、取り替えるか溶接するかの選択肢を返す。溶接は傷んだ部品で、溶接で直せるときだけ出す。
-// 要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
+// partChoices は車体の coord のマスの傷んだ部品を、取り替えるか溶接するかの選択肢を返す。溶接は溶接で直せるときだけ出す。
+// 傷んでいない部品は、より良い部品が無く直す所も無いので出さない。要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
 func partChoices(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []Choice {
 	frame, ok := query.FrameAt(world, vehicle, coord)
 	if !ok {
 		return nil
 	}
+	charge := world.Components.Charge.Get(frame)
+	if charge.Current >= charge.Max {
+		return nil
+	}
 	choices := []Choice{{Label: query.T(world, "Replace part"), Run: func(world w.World) (es.Transition[w.World], error) {
 		return es.Transition[w.World]{Type: es.TransPop}, replacePart(world, frame)
 	}}}
-	charge := world.Components.Charge.Get(frame)
-	if world.Components.VehicleFrame.Get(frame).Weld != nil && charge.Current < charge.Max {
+	if world.Components.VehicleFrame.Get(frame).Weld != nil {
 		choices = append(choices, Choice{Label: query.T(world, "Weld part"), Run: func(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, frame)
 		}})

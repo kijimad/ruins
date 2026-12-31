@@ -1,11 +1,9 @@
 package overworld
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"math/rand/v2"
-	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -182,13 +180,7 @@ func replaceWrecks(world w.World, area query.TileSet, rng *rand.Rand) error {
 			wrecks = append(wrecks, q.Entity())
 		}
 	}
-	slices.SortFunc(wrecks, func(a, b ecs.Entity) int {
-		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
-		if ca.Y != cb.Y {
-			return cmp.Compare(ca.Y, cb.Y)
-		}
-		return cmp.Compare(ca.X, cb.X)
-	})
+	query.SortByCoord(world, wrecks)
 	for _, wreck := range wrecks {
 		if _, _, err := lifecycle.ReplaceWreck(world, wreck, area, rng); err != nil {
 			return err

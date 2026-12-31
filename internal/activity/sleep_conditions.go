@@ -13,7 +13,7 @@ type SleepConditions struct {
 	Sleepy        bool // 疲労が眠れる段階にあるか。疲労を持たない者は眠れない
 	TemperatureOK bool // 気温が入眠可能な帯に収まるか
 	AreaSafe      bool // 周囲に敵対エンティティがいないか
-	OffVehicle    bool // 乗り物の車体のマスに立っていないか。暮らしは家に置き、乗り物の中では眠らせない
+	OffVehicle    bool // 乗り物の車体のマスに立っていないか。暮らしは家に置き、乗り物の中では眠らせない。運転できるかによらず残骸の上も含む
 }
 
 // EvaluateSleepConditions は actor の現在地での睡眠条件を評価する。

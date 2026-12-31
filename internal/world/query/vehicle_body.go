@@ -151,14 +151,19 @@ func BodyFrames(world w.World, vehicle ecs.Entity) []ecs.Entity {
 			out = append(out, e)
 		}
 	}
-	slices.SortFunc(out, func(a, b ecs.Entity) int {
+	SortByCoord(world, out)
+	return out
+}
+
+// SortByCoord は位置を持つ実体 es を、マスの上から下、左から右の順に並べ替える。乱数を引く順を決めるのに使う
+func SortByCoord(world w.World, es []ecs.Entity) {
+	slices.SortFunc(es, func(a, b ecs.Entity) int {
 		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
 		if ca.Y != cb.Y {
 			return cmp.Compare(ca.Y, cb.Y)
 		}
 		return cmp.Compare(ca.X, cb.X)
 	})
-	return out
 }
 
 // FrameAt は vehicle の車体の coord のマスの枠を返す。無ければ ok は偽
