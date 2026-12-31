@@ -9,8 +9,11 @@ concurrency:
   group: claude-code-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# review: のラベルは3つのジョブで決める。
+# label-by-path が変えたファイルのパスで下限を付け、claude-review が差分を読んで重さを答え、
+# raise-by-claude が両方を待って、claude-review の答えのほうが重いときだけ付け替える
 jobs:
-  review-floor:
+  label-by-path:
     # fork からの PR では GITHUB_TOKEN が読み取り専用になり書けないので飛ばす
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -20,7 +23,7 @@ jobs:
     outputs:
       labels: ${{ steps.labeler.outputs.all-labels }}
     steps:
-      - name: Label the floor from changed paths
+      - name: Label by changed paths
         id: labeler
         uses: actions/labeler@v7
         with:
@@ -76,28 +79,28 @@ jobs:
             --model claude-opus-5-5
             --json-schema '{"type":"object","properties":{"level":{"type":"string","enum":["review:none","review:optional","review:required"]},"reason":{"type":"string"}},"required":["level","reason"]}'
 
-  review-raise:
-    # 下限より重いと claude-review が判断したときだけ上げる。下げはしない
-    needs: [review-floor, claude-review]
+  raise-by-claude:
+    # claude-review の判断が label-by-path より重いときだけ付け替える。下げはしない
+    needs: [label-by-path, claude-review]
     if: needs.claude-review.outputs.result != ''
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
     steps:
-      - name: Raise the label above the floor
+      - name: Raise the label by claude-review
         uses: actions/github-script@v9
         env:
-          LABELS: ${{ needs.review-floor.outputs.labels }}
+          LABELS: ${{ needs.label-by-path.outputs.labels }}
           RESULT: ${{ needs.claude-review.outputs.result }}
         with:
           script: |
             const order = ['review:none', 'review:optional', 'review:required'];
-            const floor = process.env.LABELS.split(',').find(l => order.includes(l));
+            const byPath = process.env.LABELS.split(',').find(l => order.includes(l));
             const {level, reason} = JSON.parse(process.env.RESULT);
             await core.summary
-              .addRaw(`floor: ${floor}\n\nclaude-review: ${level}\n\n${reason}\n`)
+              .addRaw(`label-by-path: ${byPath}\n\nclaude-review: ${level}\n\n${reason}\n`)
               .write();
-            if (order.indexOf(level) <= order.indexOf(floor)) {
+            if (order.indexOf(level) <= order.indexOf(byPath)) {
               return;
             }
             const issue = {...context.repo, issue_number: context.issue.number};
