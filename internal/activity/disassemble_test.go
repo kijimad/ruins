@@ -247,6 +247,27 @@ func TestDisassembleBehavior_Finish_所持品に無い物は消さず素材も�
 	assert.Equal(t, before, itemCount(t, world, player, string(id)))
 }
 
+func TestDisassembleBehavior_Finish_ほかの者の所持品にある物は消さず素材も出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "fireball")
+	require.NoError(t, err)
+	hammer, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, enemy)
+	require.NoError(t, err)
+	require.True(t, world.Components.LocationInBackpack.Has(hammer))
+	require.Equal(t, enemy, world.Components.LocationInBackpack.Get(hammer).Owner)
+	id, _, ok := query.ItemDisassemblyYield(world, hammer)
+	require.True(t, ok)
+	before := itemCount(t, world, player, string(id))
+
+	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(hammer, world), player, world))
+
+	assert.True(t, world.ECS.Alive(hammer))
+	assert.Equal(t, before, itemCount(t, world, player, string(id)))
+}
+
 func TestDisassembleBehavior_Finish_分解できない物は消さず素材も出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
