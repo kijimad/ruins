@@ -32,8 +32,8 @@ func Layers() []Layer {
 	return []Layer{LayerBiome, LayerBait}
 }
 
-// Render は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上。
-// 陸は layer で選んだ値で、海は青で、墜落現場は赤で塗る。Layers に無い layer は LayerBiome として塗る。北の帯ほど上に描く。
+// Render は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上で、
+// layer は Layers のどれか。陸は layer で選んだ値で、海は青で、墜落現場は赤で塗る。北の帯ほど上に描く。
 // 生成の段が地形に合っているかを人が目で確かめるのに使う
 func Render(raws rawschema.Raws, runSeed uint64, bands, cellPx int, layer Layer) *image.RGBA {
 	crash := CrashSite(runSeed)
