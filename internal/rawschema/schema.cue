@@ -875,6 +875,13 @@ import (
 // 攻撃属性
 #Element: "NONE" | "FIRE" | "THUNDER" | "CHILL" | "PHOTON" @rawgen(prefix)
 
+// 予告付きの災厄。全体に1つ。省くと災厄は起きない
+#Calamity: {
+	// 拠点の北に現れるスポナーの置物。enemySpawner の欄を持つ行を指す
+	spawner!:    #PropId
+	spawner_ref: _enemySpawnerPropIDs[spawner] @rawgen(-)
+}
+
 // 巣の敵を呼び続けるスポナー
 #EnemySpawnerRaw: {
 	// 湧かせる敵を引く enemyTables の id
@@ -1548,7 +1555,6 @@ import (
 	factionType?:     #FactionMemberType
 	combatPolicy?:    #CombatPolicyType
 	movementPattern?: #MovementPatternType
-	viewDistance?:    #ViewDistance
 	dialog?:          #Dialog
 
 	// プレイヤーキャラクターでは省略可能
@@ -1832,6 +1838,7 @@ import (
 	dialogues?:        [...#Dialogue]
 	roadNetwork?:      #RoadNetwork
 	overworldGen?:     #OverworldGen
+	calamity?:         #Calamity
 	roads?:            [...#Road]
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く
@@ -2289,9 +2296,6 @@ import (
 
 // 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 #ToolGrade: int & >=1 & <=3
-
-// AI視界距離（タイル単位）
-#ViewDistance: int & >=1 & <=100
 
 // 体力。HPに影響する
 #Vitality: int & >=-100 & <=100

@@ -297,12 +297,27 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 	assert.Equal(t, 0, crates, "巣の建物は置かない")
 }
 
-// TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ は、Go が名指しするスポナーの置物の行を実データで確かめる。
-// 名前を変えたり欄を消したりすると、災厄が起きる時でなくテストで止まる
-func TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ(t *testing.T) {
+// TestEnemySpawnerSystem_災厄の行が指すスポナーを実データで確かめる は、calamity の行が指す置物の湧かせる敵と巣の施設を固定する
+func TestEnemySpawnerSystem_災厄の行が指すスポナーを実データで確かめる(t *testing.T) {
 	t.Parallel()
-	prop, err := raw.GetProp(testutil.InitTestWorld(t).Resources.RawMaster, enemySpawnerProp)
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	require.NotNil(t, raws.Calamity)
+	assert.Equal(t, rawschema.Calamity{Spawner: "enemy_spawner"}, *raws.Calamity)
+	prop, err := raw.GetProp(raws, raws.Calamity.Spawner)
 	require.NoError(t, err)
 	require.NotNil(t, prop.EnemySpawner)
 	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest"}, *prop.EnemySpawner)
+}
+
+func TestEnemySpawnerSystem_災厄の行が無ければ現れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster.Calamity = nil
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	assert.Empty(t, spawnerEntities(world))
 }

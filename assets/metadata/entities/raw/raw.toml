@@ -392,6 +392,9 @@
     base = 3
     spread = 3
 
+[calamity]
+  spawner = "enemy_spawner"
+
 [[clearingStarts]]
   id = "forest_clearings"
   [clearingStarts.clearingSize]

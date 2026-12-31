@@ -323,6 +323,12 @@ type BuildingStart struct {
 	Id StartId `json:"id"`
 }
 
+// Calamity 予告付きの災厄。全体に1つ。省くと災厄は起きない
+type Calamity struct {
+	// Spawner 拠点の北に現れるスポナーの置物。enemySpawner の欄を持つ行を指す
+	Spawner PropId `json:"spawner"`
+}
+
 // Chance 確率
 type Chance = float64
 
@@ -1969,8 +1975,6 @@ type Member struct {
 
 	// Stock 店の在庫。持つ member は店を開く
 	Stock *[]ProfessionItem `json:"stock,omitempty"`
-
-	ViewDistance *ViewDistance `json:"viewDistance,omitempty"`
 }
 
 // MemberId member の行の id
@@ -2599,6 +2603,8 @@ type Raws struct {
 	BodyParts *[]BodyPart `json:"bodyParts,omitempty"`
 
 	BuildingStarts *[]BuildingStart `json:"buildingStarts,omitempty"`
+
+	Calamity *Calamity `json:"calamity,omitempty"`
 
 	ClearingStarts *[]ClearingStart `json:"clearingStarts,omitempty"`
 
@@ -3641,9 +3647,6 @@ type TreeStep struct {
 	// LargeTreeChance 木の周りにも木を足す確率
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
-
-// ViewDistance AI視界距離（タイル単位）
-type ViewDistance = int
 
 // Vitality 体力。HPに影響する
 type Vitality = int

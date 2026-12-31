@@ -79,6 +79,9 @@ _remainsIDs:      {for x in remains {(x.id): true}}
 _decorIDs:        {for x in decors {(x.id): true}}
 _conditionIDs:    {for x in conditions {(x.id): true}}
 
+// スポナーの欄を持つ置物
+_enemySpawnerPropIDs: {for x in props if x.enemySpawner != _|_ {(x.id): true}}
+
 // 攻撃種別が命中で負わせる怪我
 _injuryIDs:        {for x in attackTypes {(x.injury): true}}
 _bodyPartIDs:      {for x in bodyParts {(x.id): true}}

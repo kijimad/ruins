@@ -571,6 +571,7 @@ func NewMemberSpec(raws rawschema.Raws, id rawschema.MemberId) (gc.EntitySpec, e
 		solo := gc.SoloAI{
 			CombatDefault: rawschema.Attack,
 			CombatCurrent: rawschema.Attack,
+			ViewDistance:  consts.AIVisionDistance,
 		}
 		if member.CombatPolicy != nil && *member.CombatPolicy != "" {
 			solo.CombatDefault = *member.CombatPolicy

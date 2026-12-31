@@ -18,8 +18,6 @@ import (
 )
 
 const (
-	// enemySpawnerProp は災厄で現れるスポナーの置物の id。湧かせる敵と巣の施設は、この行の enemySpawner の欄が持つ
-	enemySpawnerProp = "enemy_spawner"
 	// nestSpacing は巣どうしを離すチェビシェフ距離
 	nestSpacing consts.Tile = 30
 	// spawnerMinChunks と spawnerMaxChunks は、的から北へスポナーを置く距離のチャンク数
@@ -91,19 +89,24 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 	return nil
 }
 
-// appearSpawner は的から北にスポナーと最初の敵を置いて知らせる。巣の建物を置けなければ開けた地面にスポナーだけを置く
+// appearSpawner は的から北に、calamity の行が指すスポナーと最初の敵を置いて知らせる。巣の建物を置けなければ開けた地面にスポナーだけを置く。
+// calamity の行が無ければ置かない
 func appearSpawner(world w.World) error {
 	targets := query.RaidTargets(world)
 	if len(targets) == 0 {
 		return nil
 	}
 	center := targets[0]
-	prop, err := raw.GetProp(world.Resources.RawMaster, enemySpawnerProp)
+	calamity := world.Resources.RawMaster.Calamity
+	if calamity == nil {
+		return nil
+	}
+	prop, err := raw.GetProp(world.Resources.RawMaster, calamity.Spawner)
 	if err != nil {
 		return err
 	}
 	if prop.EnemySpawner == nil {
-		return fmt.Errorf("%w: %s", errSpawnerPropNotSpawner, enemySpawnerProp)
+		return fmt.Errorf("%w: %s", errSpawnerPropNotSpawner, calamity.Spawner)
 	}
 	spawner, ok, err := placeNest(world, center, prop.EnemySpawner.Facility)
 	if err != nil {
@@ -114,7 +117,7 @@ func appearSpawner(world w.World) error {
 		if !ok {
 			return nil
 		}
-		spawner, err = lifecycle.SpawnProp(world, enemySpawnerProp, pos.X, pos.Y)
+		spawner, err = lifecycle.SpawnProp(world, calamity.Spawner, pos.X, pos.Y)
 		if err != nil {
 			return err
 		}
