@@ -127,3 +127,29 @@ func TestRepair_停める所が無ければ何も変えない(t *testing.T) {
 	_, chain := query.FindStackInInventory(world, player, "rusted_chain")
 	assert.Equal(t, []bool{true, true}, []bool{world.ECS.Alive(bike), chain}, "置物も材料も残る")
 }
+
+func TestRepair_乗り物を作れなければ何も変えない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnProp(world, "broken_bicycle", 12, 10)
+	require.NoError(t, err)
+	for _, id := range []rawschema.ItemId{"rusted_chain", "brown_gear", "monkey_wrench"} {
+		_, err := lifecycle.SpawnBackpackItem(world, id, 1)
+		require.NoError(t, err)
+	}
+	world.Components.Skills.Get(player).Get("mechanic").Value = 1
+	raws := world.Resources.RawMaster
+	raws.Vehicles = &[]rawschema.Vehicle{{Id: "bicycle", Name: "Bicycle", Body: []rawschema.VehicleBodyTile{
+		{Frame: "bicycle_front"},
+		{Dy: 1, Frame: "no_such_frame"},
+	}}}
+	world.Resources.RawMaster = raws
+
+	_, err = Repair(world, player, bike)
+
+	require.Error(t, err)
+	_, chain := query.FindStackInInventory(world, player, "rusted_chain")
+	assert.Equal(t, []bool{true, true}, []bool{world.ECS.Alive(bike), chain}, "置物も材料も残る")
+}

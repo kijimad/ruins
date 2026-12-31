@@ -871,11 +871,17 @@ func VehicleName(raws rawschema.Raws, id rawschema.VehicleId) i18n.Msgid {
 	return i18n.Msgid(row.Name)
 }
 
-// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の枠と位置は呼ぶ側が置く。停めた状態で生まれる
+// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の枠と位置は呼ぶ側が置く。停めた状態で生まれる。
+// 枠の物を1つでも引けなければ error を返すので、呼ぶ側は枠を置き始める前に作れるかが分かる
 func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
 	row, err := GetVehicle(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
+	}
+	for _, t := range row.Body {
+		if _, err := NewItemSpec(raws, t.Frame); err != nil {
+			return gc.EntitySpec{}, err
+		}
 	}
 	spec := gc.EntitySpec{
 		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},

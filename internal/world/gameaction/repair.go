@@ -50,7 +50,7 @@ func RepairSpot(world w.World, target ecs.Entity) (plane.Coord[consts.Tile], err
 }
 
 // Repair は actor が壊れた置物 target を直し、出来た乗り物を返す。要る物が揃っていれば材料を使い、置物を消して、
-// RepairSpot の位置へ乗り物を停める。揃っていないか、停める所が無いか、乗り物の行を引けなければ何も変えずに error を返す
+// RepairSpot の位置へ乗り物を停める。揃っていないか、停める所が無いか、乗り物を作れなければ何も変えずに error を返す
 func Repair(world w.World, actor, target ecs.Entity) (ecs.Entity, error) {
 	check, ok := RepairCheck(world, actor, target)
 	if !ok {
@@ -64,6 +64,9 @@ func Repair(world w.World, actor, target ecs.Entity) (ecs.Entity, error) {
 		return gc.InvalidEntity, err
 	}
 	into := world.Components.Repair.Get(target).Into
+	if _, err := raw.NewVehicleSpec(world.Resources.RawMaster, into); err != nil {
+		return gc.InvalidEntity, err
+	}
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return gc.InvalidEntity, err
 	}
