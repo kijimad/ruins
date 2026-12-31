@@ -11,14 +11,14 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// 部品を付け外しも溶接もできない理由
+// 部品を付け外しも修理もできない理由
 var (
-	// ErrPartIntact は耐久の減っていない部品を溶接しようとしたことを表す
-	ErrPartIntact  = errors.New("the part is not damaged")
-	errNotPart     = errors.New("target is not a vehicle part")
-	errNotWeldable = errors.New("the part cannot be welded")
-	errCannotMount = errors.New("missing what is needed to mount the part")
-	errCannotWeld  = errors.New("missing what is needed to weld the part")
+	// ErrPartIntact は耐久の減っていない部品を修理しようとしたことを表す
+	ErrPartIntact    = errors.New("the part is not damaged")
+	errNotPart       = errors.New("target is not a vehicle part")
+	errNotRepairable = errors.New("the part cannot be repaired")
+	errCannotMount   = errors.New("missing what is needed to mount the part")
+	errCannotRepair  = errors.New("missing what is needed to repair the part")
 )
 
 // MountCheck は actor が部品 part を付け外しするのに要る物を確かめる。part が部品でなければ ok は偽
@@ -86,31 +86,34 @@ func MovePart(world w.World, actor, vehicle, part ecs.Entity, coord plane.Coord[
 	return lifecycle.MoveFacility(world, vehicle, part, coord)
 }
 
-// WeldCheck は actor が部品 part を溶接するのに要る物を確かめる。part が溶接で直せる部品でなければ ok は偽
-func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
-	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Weld == nil {
+// RepairCheck は actor が部品 part を修理するのに要る物を確かめる。part が修理で直せる部品でなければ ok は偽
+func RepairCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
+	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Repair == nil {
 		return RequirementCheck{}, false
 	}
-	req := *world.Components.Deployable.Get(part).Weld
+	req := *world.Components.Deployable.Get(part).Repair
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。できなければ何も変えずに error を返す
-func WeldPart(world w.World, actor, part ecs.Entity) error {
-	check, ok := WeldCheck(world, actor, part)
-	if !ok {
-		return errNotWeldable
+// RepairPart は actor が車体に付いた部品 part を修理し、耐久を上限まで満たす。できなければ何も変えずに error を返す
+func RepairPart(world w.World, actor, part ecs.Entity) error {
+	if !query.IsPlacedPart(world, part) {
+		return errNotPart
 	}
-	// 溶接で直せる部品は耐久を持つ。耐久を持たない部品は直す耐久が無い
+	check, ok := RepairCheck(world, actor, part)
+	if !ok {
+		return errNotRepairable
+	}
+	// 修理で直せる部品は耐久を持つ。耐久を持たない部品は直す耐久が無い
 	if !world.Components.Charge.Has(part) {
-		return errNotWeldable
+		return errNotRepairable
 	}
 	charge := world.Components.Charge.Get(part)
 	if charge.Current >= charge.Max {
 		return ErrPartIntact
 	}
 	if !check.Met() {
-		return errCannotWeld
+		return errCannotRepair
 	}
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return err

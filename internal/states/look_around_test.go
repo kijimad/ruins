@@ -231,10 +231,10 @@ func TestPartLines(t *testing.T) {
 		"Durability: 12/40",
 		"Mount:",
 		"  " + consts.IconClose + " Prying 0/1",
-		"Weld:",
+		"Repair:",
 		"  " + consts.IconCheck + " Scrap Iron 1/1",
 		"  " + consts.IconClose + " Welding 0/1",
 		"  " + consts.IconClose + " Mechanic 0/1",
-	}, partLines(world, rear), "耐久と、付け外しと溶接に要る物ごとに満たしたかの印を出す")
+	}, partLines(world, rear), "耐久と、付け外しと修理に要る物ごとに満たしたかの印を出す")
 	assert.Nil(t, partLines(world, crate), "部品でない物は出さない")
 }

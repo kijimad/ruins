@@ -47,7 +47,6 @@ const (
 	ActionVerbUse         inputmapper.ActionID = "verb_use"         // 使う
 	ActionVerbDisassemble inputmapper.ActionID = "verb_disassemble" // 分解する
 	ActionVerbThrow       inputmapper.ActionID = "verb_throw"       // 投げる
-	ActionVerbWeld        inputmapper.ActionID = "verb_weld"        // 溶接する
 )
 
 // ActionOpenItemDetail は動詞タブ画面で選択中アイテムの詳細モーダルを開く

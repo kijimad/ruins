@@ -342,7 +342,7 @@ func TestVehicleTileMenu_部品を外して付け直し結果をログに出す(
 	require.NoError(t, err)
 	require.NoError(t, placeFacilityChoice(world, bike, front, props.Candidates, 0))
 
-	assert.Equal(t, [][]string{{"Remove Bicycle Wheel", "Move Bicycle Wheel", "Weld Bicycle Wheel", "Close"}, {"Install part", "Close"}},
+	assert.Equal(t, [][]string{{"Remove Bicycle Wheel", "Move Bicycle Wheel", "Repair Bicycle Wheel", "Close"}, {"Install part", "Close"}},
 		[][]string{choiceLabels(attached), choiceLabels(missing)})
 	assert.Equal(t, []string{
 		"Not enough to remove Bicycle Wheel: Prying 0/1",

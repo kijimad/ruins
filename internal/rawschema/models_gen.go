@@ -632,13 +632,13 @@ type Deployable struct {
 	// Mount 車体から外すのにも付けるのにも要る物。省くと何も要らない
 	Mount *Requirements `json:"mount,omitempty"`
 
+	// Repair 耐久を満たすのに要る物。省くと修理で直せない
+	Repair *Requirements `json:"repair,omitempty"`
+
 	// Stats 付いていると乗り物が持つ性質の値
 	Stats *[]PartStat `json:"stats,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
-
-	// Weld 耐久を満たすのに要る物。省くと溶接で直せない
-	Weld *Requirements `json:"weld,omitempty"`
 }
 
 // Dexterity 器用さ。クリティカル率に影響する

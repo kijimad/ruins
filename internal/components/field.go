@@ -83,12 +83,12 @@ type VehicleModule struct {
 }
 
 // Deployable は乗り物の車体のマスに付ける部品であることを表す。設備の効果は付けた実体が持つコンポーネントに内在する。
-// Weld が nil なら溶接で直せない。耐久は Charge に持つ
+// Repair が nil なら修理で直せない。耐久は Charge に持つ
 type Deployable struct {
 	Location rawschema.PartLocation
 	Stats    []PartStat
 	Mount    Requirements
-	Weld     *Requirements
+	Repair   *Requirements
 }
 
 // PartStat は部品が乗り物へ足す性質の値1つ

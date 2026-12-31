@@ -238,8 +238,8 @@ import (
 
 	// 車体から外すのにも付けるのにも要る物。省くと何も要らない
 	mount?: #Requirements
-	// 耐久を満たすのに要る物。省くと溶接で直せない
-	weld?:    #Requirements
+	// 耐久を満たすのに要る物。省くと修理で直せない
+	repair?:  #Requirements
 	storage?: #StorageRaw
 	// 点けている間に照らす
 	lightSource?: #LightSource

@@ -239,7 +239,7 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 	}
 }
 
-// partLines は乗り物の部品なら、耐久の行と、付け外しと溶接に要る物ごとに満たしたかの印を付けた行を返す
+// partLines は乗り物の部品なら、耐久の行と、付け外しと修理に要る物ごとに満たしたかの印を付けた行を返す
 func partLines(world w.World, entity ecs.Entity) []string {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
@@ -254,9 +254,9 @@ func partLines(world w.World, entity ecs.Entity) []string {
 	for _, line := range mount.Lines(world) {
 		out = append(out, markLine(line.Met, line.Label))
 	}
-	if weld, ok := gameaction.WeldCheck(world, player, entity); ok {
-		out = append(out, query.T(world, "Weld:"))
-		for _, line := range weld.Lines(world) {
+	if repair, ok := gameaction.RepairCheck(world, player, entity); ok {
+		out = append(out, query.T(world, "Repair:"))
+		for _, line := range repair.Lines(world) {
 			out = append(out, markLine(line.Met, line.Label))
 		}
 	}

@@ -298,29 +298,3 @@ func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T)
 		query.GetEntityName(bandage, world),
 	}, []string{itemMenuRow(world, battery, 2).Cells[1].Text, itemMenuRow(world, bandage, 1).Cells[1].Text})
 }
-
-func TestVerbWeld_傷んだ部品だけを対象にし持ち物で耐久を満たす(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	query.GetUserSettings(world).Language = "en"
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
-	require.NoError(t, err)
-	world.Components.Charge.Get(worn).Current = 3
-	intact, err := lifecycle.SpawnBackpackItem(world, "bicycle_pedals", 1)
-	require.NoError(t, err)
-	for _, id := range []rawschema.ItemId{"welder", "scrap_iron"} {
-		_, err := lifecycle.SpawnBackpackItem(world, id, 1)
-		require.NoError(t, err)
-	}
-	world.Components.Skills.Get(player).Get("mechanic").Value = 1
-
-	accepted := []bool{acceptWeld(world, worn), acceptWeld(world, intact)}
-	_, err = execWeld(world, worn)
-	require.NoError(t, err)
-
-	assert.Equal(t, []any{[]bool{true, false}, 40, []string{"You welded Bicycle Wheel."}}, []any{
-		accepted, world.Components.Charge.Get(worn).Current, query.GetGameLog(world).GetHistory(),
-	}, "傷んだ部品だけを対象にし、持ち物のまま耐久を満たす")
-}

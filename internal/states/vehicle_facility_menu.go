@@ -165,9 +165,9 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile],
 					move(part)
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}})
-				if weldable(world, part) {
-					choices = append(choices, Choice{Label: query.T(world, "Weld %s", name), Run: func(world w.World) (es.Transition[w.World], error) {
-						return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, part)
+				if repairable(world, part) {
+					choices = append(choices, Choice{Label: query.T(world, "Repair %s", name), Run: func(world w.World) (es.Transition[w.World], error) {
+						return es.Transition[w.World]{Type: es.TransPop}, repairPart(world, part)
 					}})
 				}
 			}
@@ -179,9 +179,9 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile],
 	}
 }
 
-// weldable は部品 part が溶接で直せて、耐久が減っているかを返す
-func weldable(world w.World, part ecs.Entity) bool {
-	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Weld == nil || !world.Components.Charge.Has(part) {
+// repairable は部品 part が修理で直せて、耐久が減っているかを返す
+func repairable(world w.World, part ecs.Entity) bool {
+	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Repair == nil || !world.Components.Charge.Has(part) {
 		return false
 	}
 	charge := world.Components.Charge.Get(part)
@@ -260,26 +260,26 @@ func movePart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[consts.
 	return gameaction.MovePart(world, player, vehicle, part, coord)
 }
 
-// weldPart はプレイヤーが部品 part を溶接し、結果をログに出す
-func weldPart(world w.World, part ecs.Entity) error {
+// repairPart はプレイヤーが部品 part を修理し、結果をログに出す
+func repairPart(world w.World, part ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return err
 	}
 	name := gamelog.Tag("item", query.GetEntityName(part, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, ok := gameaction.WeldCheck(world, player, part)
+	check, ok := gameaction.RepairCheck(world, player, part)
 	if !ok {
 		return nil
 	}
 	if !check.Met() {
-		logger.Markup(query.T(world, "Not enough to weld %s: %s", name, missingLabels(world, check))).Log()
+		logger.Markup(query.T(world, "Not enough to repair %s: %s", name, missingLabels(world, check))).Log()
 		return nil
 	}
-	if err := gameaction.WeldPart(world, player, part); err != nil {
+	if err := gameaction.RepairPart(world, player, part); err != nil {
 		return err
 	}
-	logger.Markup(query.T(world, "You welded %s.", name)).Log()
+	logger.Markup(query.T(world, "You repaired %s.", name)).Log()
 	return nil
 }
 

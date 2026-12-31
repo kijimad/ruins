@@ -41,11 +41,11 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	var placedAt plane.Coord[consts.Tile]
 	found := false
 	for _, c := range query.BodyTiles(world, vehicle) {
-		if !found && lifecycle.PartLocationFree(world, vehicle, item, c) {
+		if !found && len(query.PartsAt(world, vehicle, c)) == 0 {
 			placedAt, found = c, true
 		}
 	}
-	require.True(t, found, "前提: 車体に空いたマスがある")
+	require.True(t, found, "前提: 車体に部品の無いマスがある")
 	_, err = lifecycle.PlaceFacility(world, vehicle, item, placedAt)
 	require.NoError(t, err)
 	before := fieldProps(world)

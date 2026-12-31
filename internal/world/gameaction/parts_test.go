@@ -116,7 +116,7 @@ func TestInstallPart(t *testing.T) {
 	}
 }
 
-func TestWeldPart(t *testing.T) {
+func TestRepairPart(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name       string
@@ -127,10 +127,10 @@ func TestWeldPart(t *testing.T) {
 		wantErr    error
 	}{
 		{name: "溶接機と材料と知識があれば耐久を満たし材料を使う", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3},
-		{name: "溶接機が無ければ直さない", items: []rawschema.ItemId{"scrap_iron"}, mechanic: 1, current: 3, wantErr: errCannotWeld},
-		{name: "溶接機と材料があっても知識が足りなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, current: 3, wantErr: errCannotWeld},
+		{name: "溶接機が無ければ直さない", items: []rawschema.ItemId{"scrap_iron"}, mechanic: 1, current: 3, wantErr: errCannotRepair},
+		{name: "溶接機と材料があっても知識が足りなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, current: 3, wantErr: errCannotRepair},
 		{name: "傷んでいなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 40, wantErr: ErrPartIntact},
-		{name: "持ち物の部品も付けずに直す", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3, inBackpack: true},
+		{name: "持ち物の部品は直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3, inBackpack: true, wantErr: errNotPart},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -153,7 +153,7 @@ func TestWeldPart(t *testing.T) {
 			}
 			world.Components.Skills.Get(player).Get("mechanic").Value = tt.mechanic
 
-			err = WeldPart(world, player, part)
+			err = RepairPart(world, player, part)
 
 			_, scrap := query.FindStackInInventory(world, player, "scrap_iron")
 			if tt.wantErr != nil {

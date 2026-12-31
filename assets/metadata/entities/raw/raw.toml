@@ -10836,23 +10836,23 @@
       [[items.deployable.mount.tools]]
         category = "prying"
         grade = 1
+    [items.deployable.repair]
+
+      [[items.deployable.repair.inputs]]
+        amount = 1
+        id = "scrap_iron"
+
+      [[items.deployable.repair.skills]]
+        id = "mechanic"
+        level = 1
+
+      [[items.deployable.repair.tools]]
+        category = "welding"
+        grade = 1
 
     [[items.deployable.stats]]
       amount = 20
       stat = "rotation"
-    [items.deployable.weld]
-
-      [[items.deployable.weld.inputs]]
-        amount = 1
-        id = "scrap_iron"
-
-      [[items.deployable.weld.skills]]
-        id = "mechanic"
-        level = 1
-
-      [[items.deployable.weld.tools]]
-        category = "welding"
-        grade = 1
 
 [[items]]
   description = "A leather bicycle saddle on its seat post. It bolts onto a bicycle frame."
@@ -10895,23 +10895,23 @@
       [[items.deployable.mount.tools]]
         category = "prying"
         grade = 1
+    [items.deployable.repair]
+
+      [[items.deployable.repair.inputs]]
+        amount = 1
+        id = "scrap_iron"
+
+      [[items.deployable.repair.skills]]
+        id = "mechanic"
+        level = 1
+
+      [[items.deployable.repair.tools]]
+        category = "welding"
+        grade = 1
 
     [[items.deployable.stats]]
       amount = 40
       stat = "power"
-    [items.deployable.weld]
-
-      [[items.deployable.weld.inputs]]
-        amount = 1
-        id = "scrap_iron"
-
-      [[items.deployable.weld.skills]]
-        id = "mechanic"
-        level = 1
-
-      [[items.deployable.weld.tools]]
-        category = "welding"
-        grade = 1
 
 [[items]]
   description = "A portable arc welder with its cable and torch. It joins steel, so a damaged vehicle part can be mended without taking it off."

@@ -7364,14 +7364,11 @@ msgstr "溶接"
 msgid "Install part"
 msgstr "部品を付ける"
 
-msgid "Weld"
-msgstr "溶接する"
-
 msgid "Mount:"
 msgstr "付け外し:"
 
-msgid "Weld:"
-msgstr "溶接:"
+msgid "Repair:"
+msgstr "修理:"
 
 msgid "Not enough to remove %s: %s"
 msgstr "%sを外すのに足りない: %s"
@@ -7379,8 +7376,8 @@ msgstr "%sを外すのに足りない: %s"
 msgid "Not enough to install %s: %s"
 msgstr "%sを付けるのに足りない: %s"
 
-msgid "Not enough to weld %s: %s"
-msgstr "%sを溶接するのに足りない: %s"
+msgid "Not enough to repair %s: %s"
+msgstr "%sを修理するのに足りない: %s"
 
 msgid "Not enough to move %s: %s"
 msgstr "%sを移すのに足りない: %s"
@@ -7394,8 +7391,8 @@ msgstr "%sを付けた。"
 msgid "Clear the way before installing %s."
 msgstr "%sを付ける前に、マスの物をどける。"
 
-msgid "You welded %s."
-msgstr "%sを溶接した。"
+msgid "You repaired %s."
+msgstr "%sを修理した。"
 
 msgid "Bicycle Wheel"
 msgstr "自転車の車輪"
@@ -7430,8 +7427,8 @@ msgstr "%sを外す"
 msgid "Move %s"
 msgstr "%sを移す"
 
-msgid "Weld %s"
-msgstr "%sを溶接する"
+msgid "Repair %s"
+msgstr "%sを修理する"
 
 msgid "The vehicle lacks parts: %s"
 msgstr "乗り物の部品が足りない: %s"

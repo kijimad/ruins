@@ -441,9 +441,9 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 	if dep.Mount != nil {
 		entitySpec.Deployable.Mount = toGCRequirements(*dep.Mount)
 	}
-	if dep.Weld != nil {
-		weld := toGCRequirements(*dep.Weld)
-		entitySpec.Deployable.Weld = &weld
+	if dep.Repair != nil {
+		repair := toGCRequirements(*dep.Repair)
+		entitySpec.Deployable.Repair = &repair
 	}
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{}}
 	// 置くと置物になる。通り方と見通しを持たない置物は判定から漏れるので、通れて見通せる値を持たせる
