@@ -76,7 +76,7 @@ func TestMacroTemperature(t *testing.T) {
 		{name: "上限より北も同じ寒さ", depth: 500, jitter: 0.5, want: -30},
 		{name: "1000m上がると6.5度下がる", elevation: 1000, jitter: 0.5, want: -1.5},
 		{name: "海の深さは暖めない", elevation: -100, jitter: 0.5, want: 5},
-		{name: "揺れの下の端で暖かい側へ寄る", want: 2.5},
+		{name: "揺れの下の端で寒い側へ寄る", want: 2.5},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

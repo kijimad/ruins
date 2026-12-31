@@ -874,6 +874,10 @@ func TestValidateBiomes(t *testing.T) {
 			{Id: "warm", MinTemp: new(0)},
 			{Id: "cold", MaxTemp: new(1)},
 		}, wantErr: errBiomeRangeOverlap},
+		{name: "降水の範囲が重なるとエラー", biomes: []rawschema.Biome{
+			{Id: "dry", MaxPrecip: new(400)},
+			{Id: "wet", MinPrecip: new(300)},
+		}, wantErr: errBiomeRangeOverlap},
 		{name: "下限が上限より小さくないとエラー", biomes: []rawschema.Biome{
 			{Id: "odd", MinTemp: new(5), MaxTemp: new(5)},
 		}, wantErr: errBiomeRangeReversed},
