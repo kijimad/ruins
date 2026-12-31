@@ -9,9 +9,10 @@ concurrency:
   group: claude-code-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-# review: のラベルは3つのジョブで決める。
-# label-by-path が変えたファイルのパスで下限を付け、claude-review が差分を読んで重さを答え、
-# raise-by-claude が両方を待って、claude-review の答えのほうが重いときだけ付け替える
+# review: のラベルは CLAUDE.md の PR 作成時の節の定義で、次の順に決める。
+# 1. label-by-path が、変えたファイルのパスで下限を付ける
+# 2. claude-review の Claude が、差分を読んでレビューを書き、重さを答える
+# 3. claude-review の最後の段が、答えが下限より重いときだけ付け替える。下げはしない
 jobs:
   label-by-path:
     # fork からの PR では GITHUB_TOKEN が読み取り専用になり書けないので飛ばす
@@ -30,23 +31,26 @@ jobs:
           sync-labels: true
 
   claude-review:
+    needs: label-by-path
+    # label-by-path が落ちても飛んでもレビューは走らせる。
     # dependabot が起こした実行にはトークンのシークレットが渡らず、Action も bot を拒むので飛ばす
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    if: ${{ !cancelled() && github.event.pull_request.user.login != 'dependabot[bot]' }}
 
     runs-on: ubuntu-latest
+    # pull-requests: write は最後の段の付け替えに使う。
+    # Action は Claude を起動する前に workflow のトークンを環境から消し、checkout も資格情報を残さないので、Claude のセッションからは書けない
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
       issues: read
       id-token: write
-    outputs:
-      result: ${{ steps.claude-review.outputs.structured_output }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Run Claude Code Review
         id: claude-review
@@ -68,30 +72,20 @@ jobs:
 
             Be constructive and helpful in your feedback.
 
-            Also classify how much a human needs to read this pull request, from its diff, into exactly one level.
-            Return it only as the structured output. Do not mention the level in the review comment and do not post any other comment.
-            - review:required: changes to gameplay behavior or mechanics, feat, fix, large refactors, changes to raw values, decisions in design docs
-            - review:optional: no behavior change, tests only, renames only, wording in docs, small CI tweaks
-            - review:none: mechanical changes only, dependency updates, regenerated files, re-taken golden images
-            When unsure between two levels, choose the higher one.
+            Also classify how much a human needs to read this pull request into exactly one review: label,
+            following the definitions of the review: labels in the "PR 作成時" section of CLAUDE.md.
+            Return it only as the structured output. Do not mention the label in the review comment and do not post any other comment.
 
           claude_args: |
             --model claude-opus-5-5
             --json-schema '{"type":"object","properties":{"level":{"type":"string","enum":["review:none","review:optional","review:required"]},"reason":{"type":"string"}},"required":["level","reason"]}'
 
-  raise-by-claude:
-    # claude-review の判断が label-by-path より重いときだけ付け替える。下げはしない
-    needs: [label-by-path, claude-review]
-    if: needs.claude-review.outputs.result != ''
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
       - name: Raise the label by claude-review
+        if: steps.claude-review.outputs.structured_output != ''
         uses: actions/github-script@v9
         env:
           LABELS: ${{ needs.label-by-path.outputs.labels }}
-          RESULT: ${{ needs.claude-review.outputs.result }}
+          RESULT: ${{ steps.claude-review.outputs.structured_output }}
         with:
           script: |
             const order = ['review:none', 'review:optional', 'review:required'];

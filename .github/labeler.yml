@@ -1,16 +1,20 @@
-# 人が読む必要の下限を、変えたファイルのパスで決める。どの PR にも1つだけが当たる。
-# 1つ目のブレースは none のパス、2つ目は none と optional を合わせたパスで、どちらにも当たらないものは required になる。
+# 変えたファイルのパスで、人が読む必要の下限を決める。どの PR にも1つだけが当たる。
+# N は none のパス、U は none と optional を合わせたパス、R はこの判定の規則と定義を書いたファイル。
+# R を変えた PR は、自分を判定する規則を軽くできないよう required にする。
 # any-glob-to-all-files は1つのグロブが全ファイルに当たるかを見るので、パスの集まりは1つのブレースにまとめる
 
 review:required:
-  - changed-files:
-      - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
+  - any:
+      - changed-files:
+          - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
+          - any-glob-to-any-file: ['{CLAUDE.md,.github/labeler.yml,.github/workflows/claude-code-review.yml}']
 
 review:optional:
   - all:
       - changed-files:
           - any-glob-to-all-files: ['{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
+          - all-globs-to-all-files: ['!{CLAUDE.md,.github/labeler.yml,.github/workflows/claude-code-review.yml}']
 
 review:none:
   - changed-files:
