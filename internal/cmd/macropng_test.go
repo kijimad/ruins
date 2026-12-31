@@ -89,6 +89,6 @@ func TestRunMacroPNG_範囲の外の引数はエラー(t *testing.T) {
 func TestRunMacroPNG_知らない塗り分けはエラー(t *testing.T) {
 	t.Parallel()
 
-	args := []string{"macropng", "--out", filepath.Join(t.TempDir(), "x.png"), "--layer", "ore"}
+	args := []string{"macropng", "--out", filepath.Join(t.TempDir(), "x.png"), "--layer", "unknown"}
 	require.ErrorIs(t, macroPNGApp().Run(context.Background(), args), errMacroLayer)
 }
