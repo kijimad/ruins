@@ -32,7 +32,7 @@ review:2:
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
           - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/**,.github/actions/**}']
 
-# 読まなくてよい。依存・生成物・golden だけ
+# 読まなくてよい。依存・生成物・画像の golden だけ
 review:1:
   - changed-files:
       - any-glob-to-all-files: ['{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
