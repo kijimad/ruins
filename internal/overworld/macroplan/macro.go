@@ -107,6 +107,19 @@ func (c macroCell) isSea() bool {
 	return c.elevation < 0
 }
 
+// harvest は実りの濃さを、生物群系の大分類の行から返す。海のマスは0
+func (c macroCell) harvest() float64 {
+	if c.biome == nil {
+		return 0
+	}
+	return c.biome.Harvest
+}
+
+// bait は餌の濃さを返す。実りと鉱脈の和を2で割り、0から1にする
+func (c macroCell) bait() float64 {
+	return (c.harvest() + c.ore) / 2
+}
+
 // macroBand は北へ順に並べる計画の1つの帯。帯の番号は墜落現場の帯を0として北へ数える
 type macroBand struct {
 	// cells は北の端の行から南へ、各行は西の端の列から東へ並べたマス
