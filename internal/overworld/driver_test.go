@@ -80,7 +80,7 @@ func TestDriver_MaybeShift_停めた乗り物があってもシフトする(t *t
 	start := s.NorthIndex()
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	_, err = lifecycle.SpawnVehicle(world, "test_van", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 	world.Components.GridElement.Get(player).Y = 0
 
@@ -454,7 +454,7 @@ func TestDriver_MaybeShift_乗り物が南端の行に入ると警告する(t *t
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, vehicle)
 			if tt.broken {
-				lifecycle.Destroy(world, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})[:1])
+				lifecycle.Destroy(world, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY + 1})[1:2])
 			}
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
@@ -480,7 +480,7 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
-	driven, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: testChunkH + 5})
+	driven, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 20, Y: testChunkH + 5})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
@@ -503,7 +503,7 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 			parts++
 		}
 	}
-	assert.Equal(t, 0, parts, "消えた自転車の部品は残らない。運転しているキューブには部品が付いていない")
+	assert.Equal(t, len(query.BodyFacilities(world, driven)), parts, "消えた自転車の部品は残らず、運転している乗り物の部品だけが残る")
 }
 
 // 運転している車体が南端の行に届かないことは、帯の形と車体のマス数の上限の条件で守る。帯をずらす直前から、ずらして

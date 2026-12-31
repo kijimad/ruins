@@ -1,6 +1,7 @@
 package states
 
 import (
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -25,7 +26,7 @@ func parkedFacilityState(t *testing.T) (w.World, *VehicleFacilityMenuState, ecs.
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	return world, &VehicleFacilityMenuState{vehicle: vehicle, moving: gc.InvalidEntity}, vehicle
 }
@@ -99,7 +100,7 @@ func TestVehicleFacilityMenu_cursorContentがマスの内容名を返す(t *test
 		"設備": st.cursorContent(world, query.NewBodyView(world, st.vehicle), used),
 	}
 	assert.Equal(t, map[string]string{
-		"位置": query.T(world, "Empty"),
+		"位置": "Test Engine 100/100",
 		"空き": query.T(world, "Empty"),
 		"外":  "",
 		"設備": query.GetEntityName(item, world) + " 60/60",
@@ -181,8 +182,9 @@ func TestVehicleFacilityMenu_部品を移すを選ぶと付く場所の空いた
 		choice, ok := menu.(*ChoiceMenuState)
 		require.True(t, ok)
 		_, cs := choice.provide(world)
-		require.Equal(t, query.T(world, "Move %s", query.GetEntityName(item, world)), cs[1].Label)
-		_, err = cs[1].Run(world)
+		i := slices.IndexFunc(cs, func(c Choice) bool { return c.Label == query.T(world, "Move %s", query.GetEntityName(item, world)) })
+		require.NotEqual(t, -1, i)
+		_, err = cs[i].Run(world)
 		require.NoError(t, err)
 	}
 

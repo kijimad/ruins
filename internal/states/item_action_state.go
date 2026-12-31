@@ -146,12 +146,12 @@ var verbList = []itemVerb{
 	},
 }
 
-// acceptWeld は溶接で直せる傷んだ部品を溶接するの対象とする。外して持ち帰った部品も、付けずに直せる
+// acceptWeld は溶接で直せる傷んだ部品を対象とする
 func acceptWeld(world w.World, entity ecs.Entity) bool {
 	return weldable(world, entity)
 }
 
-// execWeld は選択した部品を溶接し、結果をログに出してダンジョンへ戻る。判定と文言は設備の画面の溶接と同じ
+// execWeld は選択した部品を溶接し、結果をログに出してダンジョンへ戻る
 func execWeld(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
 	return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, entity)
 }

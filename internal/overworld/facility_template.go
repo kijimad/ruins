@@ -180,8 +180,7 @@ type wreckSpot struct {
 	at      plane.Coord[consts.Tile]
 }
 
-// placeWrecks は施設の絵が残骸を置くマス spots に、絵の上から下、左から右の順で部品の欠けた乗り物を置く。順を決めて同じ種から
-// 同じ傷みにする。車体は施設のマス area の中に収める。施設の外は街区の塀や道があとから置かれ、車体と重なる
+// placeWrecks は spots に部品の欠けた乗り物を置く。車体は施設のマス area の中に収める。施設の外は塀や道があとから置かれ、車体と重なる
 func placeWrecks(world w.World, spots []wreckSpot, area query.TileSet, rng *rand.Rand) error {
 	for _, spot := range spots {
 		if _, _, err := lifecycle.PlaceWreck(world, spot.vehicle, spot.at, area, rng); err != nil {

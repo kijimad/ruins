@@ -30,7 +30,6 @@ type Params struct {
 	// 倍率つまみ。1が現状
 	EnemyWeaponScale    float64 // 敵武器の近接ダメージ倍率
 	PlayerStrengthScale float64 // 基準プレイヤーの筋力倍率
-	FuelHeatScale       float64 // 燃料熱量の倍率
 	LootValueScale      float64 // loot期待価値の倍率
 }
 
@@ -53,7 +52,6 @@ func DefaultParams(master rawschema.Raws) Params {
 
 		EnemyWeaponScale:    1,
 		PlayerStrengthScale: 1,
-		FuelHeatScale:       1,
 		LootValueScale:      1,
 	}
 }

@@ -21,9 +21,9 @@ func TestSaveWorld_停めているか運転しているかをロードで復元�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	_, err = lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	driven, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 10})
+	driven, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 20, Y: 10})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
@@ -46,7 +46,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
 	require.NoError(t, err)
@@ -74,7 +74,8 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 		}
 	}
 	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
-		{X: 8, Y: 13}: "deployable_storage",
+		{X: 10, Y: 10}: "test_engine",
+		{X: 8, Y: 13}:  "deployable_storage",
 	}, got, "容器が相対位置を保って戻る")
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }
@@ -87,7 +88,7 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 	world := testutil.InitTestWorld(t)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)

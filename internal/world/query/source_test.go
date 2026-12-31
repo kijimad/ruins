@@ -26,8 +26,8 @@ func TestSourceIDOf_どの表から生まれた実体もその行のidを返す(
 		{"member", func(world w.World, e ecs.Entity) { world.Components.MemberSource.Add(e, &gc.MemberSource{ID: "bat"}) }, "bat"},
 		{"地面の飾り", func(world w.World, e ecs.Entity) { world.Components.DecorSource.Add(e, &gc.DecorSource{ID: "grass"}) }, "grass"},
 		{"乗り物", func(world w.World, e ecs.Entity) {
-			world.Components.VehicleSource.Add(e, &gc.VehicleSource{ID: "cube"})
-		}, "cube"},
+			world.Components.VehicleSource.Add(e, &gc.VehicleSource{ID: "test_van"})
+		}, "test_van"},
 		{"行から生まれていない", func(w.World, ecs.Entity) {}, ""},
 	}
 	for _, tt := range tests {

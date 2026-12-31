@@ -62,14 +62,10 @@ func TestBaselineSnapshot_生存圧(t *testing.T) {
 	assert.InDelta(t, 83.3, MinutesToHypothermia(0), 0.5, "0度で低体温までの分")
 }
 
-func TestBaselineSnapshot_物流(t *testing.T) {
+func TestBaselineSnapshot_燃料(t *testing.T) {
 	t.Parallel()
 	defs, err := raw.NewMaterialDefs(loadTestMaster(t))
 	require.NoError(t, err)
-	fuel := BaseFuelCapacity(loadTestMaster(t))
-	assert.InDelta(t, 600, DriveRangeTiles(fuel, 0), 1, "満タンで積荷0の航続")
-	assert.InDelta(t, 375, DriveRangeTiles(fuel, 39*consts.MilligramPerKg), 1, "満タンで39kgを運ぶ航続")
-	assert.InDelta(t, 51, DriveRangeTiles(fuel, 539*consts.MilligramPerKg), 1, "満タンで39kgに積載の上限500kgを足して運ぶ航続")
 	assert.Equal(t, 10000*consts.Minute, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
 	assert.Equal(t, 2000*consts.Minute, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
 }
@@ -153,7 +149,7 @@ func TestDomainTargets_全ドメインが健全な帯を持つ(t *testing.T) {
 	t.Parallel()
 	// 目標帯そのものは assert しない。ドメインが揃い帯が妥当な向きかだけを検証する。
 	checks := DomainTargets(loadTestMaster(t))
-	assert.Len(t, checks, 5, "戦闘以外のスカラー5ドメイン")
+	assert.Len(t, checks, 4, "戦闘以外のスカラー4ドメイン")
 	for _, c := range checks {
 		assert.Less(t, c.Lo, c.Hi, c.Domain+" の目標帯は下限<上限")
 	}

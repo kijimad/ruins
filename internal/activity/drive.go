@@ -107,9 +107,8 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 	return nil
 }
 
-// checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。部品が欠けているときと塞がっているときと燃料が足りないときは UserError を返す。
-// 運転はプレイヤーを車体と同じだけ動かすので、車体から外れていれば検査していないマスへ移さないよう動かさない。
-// 燃料タンクを持たない乗り物は燃料を使わない
+// checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。できなければ UserError を返す。
+// 運転はプレイヤーを車体と同じだけ動かすので、車体から外れていれば検査していないマスへ移さないよう動かさない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !world.ECS.Alive(p.Vehicle) || !world.Components.Vehicle.Has(p.Vehicle) || world.Components.Deployed.Has(p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
@@ -120,7 +119,7 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if short := query.DriveShortfall(world, p.Vehicle); len(short) > 0 {
 		lines := make([]string, len(short))
 		for i, s := range short {
-			lines[i] = fmt.Sprintf("%s %d/%d", query.T(world, raw.PartRoleName(world.Resources.RawMaster, s.Role)), s.Have, s.Need)
+			lines[i] = fmt.Sprintf("%s %d/%d", query.T(world, raw.VehicleStatName(world.Resources.RawMaster, s.Stat)), s.Have, s.Need)
 		}
 		return 0, &UserError{Msg: query.T(world, "The vehicle lacks parts: %s", strings.Join(lines, ", "))}
 	}

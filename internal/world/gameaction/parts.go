@@ -11,7 +11,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// 部品を付け外しも溶接もできない理由。呼び出し側とテストが errors.Is で同定できるよう sentinel にする
+// 部品を付け外しも溶接もできない理由
 var (
 	// ErrPartIntact は耐久の減っていない部品を溶接しようとしたことを表す
 	ErrPartIntact  = errors.New("the part is not damaged")
@@ -21,8 +21,7 @@ var (
 	errCannotWeld  = errors.New("missing what is needed to weld the part")
 )
 
-// MountCheck は actor が部品 part を車体から外すか車体へ付けるのに要る物を確かめる。要る物は部品ごとの行の mount で、
-// 外すのにも付けるのにも同じ物を使う。mount を持たない部品は何も要らない。part が部品でなければ ok は偽
+// MountCheck は actor が部品 part を付け外しするのに要る物を確かめる。part が部品でなければ ok は偽
 func MountCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
 	if !world.Components.Deployable.Has(part) {
 		return RequirementCheck{}, false
@@ -31,8 +30,7 @@ func MountCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) 
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// RemovePart は actor が車体の部品 part を外し、耐久を持ったまま actor のバックパックへ入れる。
-// 車体に付いた部品でないか、要る物が揃っていないか、収納に中身が残っていれば何も変えずに error を返す
+// RemovePart は actor が車体の部品 part を外し、actor のバックパックへ入れる。できなければ何も変えずに error を返す
 func RemovePart(world w.World, actor, part ecs.Entity) error {
 	check, ok := MountCheck(world, actor, part)
 	if !ok || !query.IsPlacedPart(world, part) {
@@ -50,8 +48,7 @@ func RemovePart(world w.World, actor, part ecs.Entity) error {
 	return lifecycle.RemoveFacility(world, part, actor)
 }
 
-// InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord のマスへ付ける。
-// 要る物が揃っていないか、actor の持ち物でないか、そのマスで item の付く場所が空いていなければ何も変えずに error を返す
+// InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord のマスへ付ける。できなければ何も変えずに error を返す
 func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	check, ok := MountCheck(world, actor, item)
 	if !ok || !world.Components.LocationInBackpack.Has(item) || world.Components.LocationInBackpack.Get(item).Owner != actor {
@@ -70,6 +67,25 @@ func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coo
 	return err
 }
 
+// MovePart は actor が車体の部品 part を、同じ車体 vehicle の coord のマスへ移す。付け外しと同じ物が要る。
+// できなければ何も変えずに error を返す
+func MovePart(world w.World, actor, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	check, ok := MountCheck(world, actor, part)
+	if !ok || !query.IsPlacedPart(world, part) {
+		return errNotPart
+	}
+	if !check.Met() {
+		return errCannotMount
+	}
+	if !lifecycle.PartLocationFree(world, vehicle, part, coord) {
+		return lifecycle.ErrLocationTaken
+	}
+	if err := consumeRequirements(world, actor, check); err != nil {
+		return err
+	}
+	return lifecycle.MoveFacility(world, vehicle, part, coord)
+}
+
 // WeldCheck は actor が部品 part を溶接するのに要る物を確かめる。part が溶接で直せる部品でなければ ok は偽
 func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
 	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Weld == nil {
@@ -79,8 +95,7 @@ func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。車体に付いた部品も、バックパックの部品も同じに直す。
-// 傷みの深さによらず要る物は同じ。溶接で直せないか、傷んでいないか、要る物が揃っていなければ何も変えずに error を返す
+// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。できなければ何も変えずに error を返す
 func WeldPart(world w.World, actor, part ecs.Entity) error {
 	check, ok := WeldCheck(world, actor, part)
 	if !ok {

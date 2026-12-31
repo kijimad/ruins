@@ -635,7 +635,7 @@ func TestBlastVictims_乗り物と車体の設備は巻き込まない(t *testin
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)

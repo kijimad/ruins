@@ -37,11 +37,11 @@ type bodyXform struct {
 	sin float64
 	// cos は見た目の角度の余弦
 	cos float64
-	// facing は判定の前の向きの、北を0とする時計回りの角度。フレームと部品の絵は北を前に描くので、この角度だけ回して敷く
+	// facing は判定の前の向きの、北を0とする時計回りの角度
 	facing float64
-	// floor はそのマスに敷く乗り物のフレームの絵。甲板として敷く
+	// floor はそのマスに敷くフレームの絵
 	floor gc.SpriteRender
-	// parts はそのマスに付いた部品の絵を、付く場所の下から上の順に並べる。フレームの上に重ねる
+	// parts はそのマスに付いた部品の絵。付く場所の下から上の順
 	parts []gc.SpriteRender
 	// facility は車体と一緒に回る部品が付いたマスか
 	facility bool

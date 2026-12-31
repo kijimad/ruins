@@ -82,16 +82,19 @@ type VehicleModule struct {
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
-// Deployable は乗り物の車体のマスに付ける部品であることを表す。車輪も座席も収納も灯りも同じ部品で、設備の効果は付けた実体が
-// 持つコンポーネントに内在する。付けても実体を削除せずロケーションを移すだけ。付け外しは設備画面からのみ行い、
-// フィールドで歩いて拾えないよう拾得から除外する。同じマスでは Location ごとに1つまで付く。Provides は付いていると乗り物が
-// 持つ働きで、乗り物の行の drive が数を求める。Mount は外すのにも付けるのにも要る物。Weld は耐久を満たすのに要る物で、
-// nil なら溶接で直せない。耐久は Charge に持つ
+// Deployable は乗り物の車体のマスに付ける部品であることを表す。設備の効果は付けた実体が持つコンポーネントに内在する。
+// Weld が nil なら溶接で直せない。耐久は Charge に持つ
 type Deployable struct {
 	Location rawschema.PartLocation
-	Provides []rawschema.PartRoleId
+	Stats    []PartStat
 	Mount    Requirements
 	Weld     *Requirements
+}
+
+// PartStat は部品が乗り物へ足す性質の値1つ
+type PartStat struct {
+	Stat   rawschema.VehicleStatId
+	Amount int
 }
 
 // LocationInstalled は乗り物に装着したモジュールであることを示すロケーション。Backpack・Storage・

@@ -326,9 +326,9 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 	t.Run("モジュールを地面へ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+		vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 		require.NoError(t, err)
-		item, err := spawnItemBase(world, "cube_fuel_module")
+		item, err := spawnItemBase(world, testutil.TestFuelModule)
 		require.NoError(t, err)
 		MoveToInstalled(world, item, vehicle, 0)
 		capacity, _ := query.EnergyCapacity(world, vehicle)
@@ -336,7 +336,7 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 
 		MoveToField(world, item, nil)
 
-		assert.Equal(t, gc.EnergyAmount(cubeFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount)
+		assert.Equal(t, gc.EnergyAmount(vanFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount)
 	})
 }
 

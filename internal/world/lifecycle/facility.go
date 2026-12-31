@@ -16,12 +16,11 @@ import (
 var (
 	// ErrFacilityNotEmpty は中身が残る収納の部品を外そうとしたときのエラー
 	ErrFacilityNotEmpty = errors.New("facility storage is not empty")
-	// ErrLocationTaken は部品の付く場所が埋まっているか、マスに部品でない物があることを表す。プレイヤーに知らせる理由なので公開する
+	// ErrLocationTaken は部品の付く場所が埋まっているか、マスに部品でない物があることを表す
 	ErrLocationTaken = errors.New("the location on the tile is not free")
 )
 
-// PartLocationFree は vehicle の車体の coord のマスへ部品 part を付けられるかを返す。判定は query.BodyView.LocationFree と同じで、
-// part の付く場所が空いているかを見る
+// PartLocationFree は vehicle の車体の coord のマスへ部品 part を付けられるかを返す
 func PartLocationFree(world w.World, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) bool {
 	return query.NewBodyView(world, vehicle).LocationFree(world, coord, world.Components.Deployable.Get(part).Location)
 }
@@ -52,7 +51,6 @@ func PlaceFacility(world w.World, vehicle ecs.Entity, item ecs.Entity, coord pla
 
 // RemoveFacility は車体に付けた部品をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
 // 移す。点け消しする部品は消して戻す。収納に中身が残るときは孤児化を避けるため戻さず error を返す。
-// 部品を外しても車体のマスは行の形で決まるので、車体は切れない
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !query.IsPlacedPart(world, facility) {
 		return errors.New("remove facility: entity is not a placed part")

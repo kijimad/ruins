@@ -3,6 +3,8 @@ package states
 import (
 	"fmt"
 
+	"github.com/kijimaD/ruins/internal/raw"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -18,7 +20,6 @@ import (
 const vehicleInfoMenuKey = "vehicle_info"
 
 // VehicleInfoState は乗り物の情報をタブで見る読み取り専用画面。
-// いまは基本タブだけで、収納の総重量と燃料残量を出す。タブは後で増やす。
 type VehicleInfoState struct {
 	es.BaseState[w.World]
 
@@ -92,8 +93,7 @@ func (st *VehicleInfoState) ViewUI(world w.World, env menuloop.Env, props Vehicl
 	return menuframe.TabScreen(env.Frame, query.T(world, "Vehicle info"), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
-// vehicleInfoItems は乗り物の基本情報を表の行に組む。車体の大きさ、運ぶ物の総重量、燃料タンクがあれば燃料残量。
-// 値は表示時に都度算出する。死んだ乗り物には空を返す
+// vehicleInfoItems は乗り物の基本情報を表の行に組む。死んだ乗り物には空を返す
 func vehicleInfoItems(world w.World, vehicle ecs.Entity) []statusItemData {
 	if !world.ECS.Alive(vehicle) {
 		return nil
@@ -103,6 +103,9 @@ func vehicleInfoItems(world w.World, vehicle ecs.Entity) []statusItemData {
 	items := []statusItemData{
 		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", hi.X-lo.X+1, hi.Y-lo.Y+1)},
 		{Label: query.T(world, "Total weight"), Value: weight.KgString()},
+	}
+	for _, st := range query.DriveStats(world, vehicle) {
+		items = append(items, statusItemData{Label: query.T(world, raw.VehicleStatName(world.Resources.RawMaster, st.Stat)), Value: fmt.Sprintf("%d/%d", st.Have, st.Need)})
 	}
 	if world.Components.EnergyStore.Has(vehicle) {
 		items = append(items, statusItemData{Label: query.T(world, "Fuel"), Value: vehicleFuelText(world, vehicle)})

@@ -35,7 +35,7 @@ func TestEnergyUseSystem_車体の暖房は乗り物から引く(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 			require.NoError(t, err)
 			heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 			require.NoError(t, err)
@@ -157,7 +157,7 @@ func TestEnergyUseSystem_乗り物が尽きると分け合う設備がすべて�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -189,7 +189,7 @@ func TestEnergyUseSystem_車体から外れた設備は消して外れたとロ�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -208,7 +208,7 @@ func TestPassTurnEnd_EnergyUseSystemが点けた物から引く(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -232,7 +232,7 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	for _, stack := range query.BackpackStacks(world, player) {
 		lifecycle.SwitchOff(world, stack.Rep)
 	}
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -254,7 +254,7 @@ func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点
 	for _, stack := range query.BackpackStacks(world, player) {
 		lifecycle.SwitchOff(world, stack.Rep)
 	}
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)
 	require.NoError(t, err)

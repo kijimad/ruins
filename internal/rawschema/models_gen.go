@@ -632,8 +632,8 @@ type Deployable struct {
 	// Mount 車体から外すのにも付けるのにも要る物。省くと何も要らない
 	Mount *Requirements `json:"mount,omitempty"`
 
-	// Provides 付いていると乗り物が持つ働き。乗り物の行の drive がこの数を求める
-	Provides *[]PartRoleId `json:"provides,omitempty"`
+	// Stats 付いていると乗り物が持つ性質の値
+	Stats *[]PartStat `json:"stats,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 
@@ -838,13 +838,6 @@ type DoorStep struct {
 
 	// PropId 置く扉の置物。扉の欄を持つ行を指す
 	PropId PropId `json:"propId"`
-}
-
-// DriveRequirement 運転に要る働き1つと、その数
-type DriveRequirement struct {
-	Count int `json:"count"`
-
-	Role PartRoleId `json:"role"`
 }
 
 // DropTable ドロップテーブル
@@ -2286,7 +2279,7 @@ func PaletteColorValues() []PaletteColor {
 	return []PaletteColor{PaletteColorBlack, PaletteColorGray1, PaletteColorGray2, PaletteColorGray3, PaletteColorGray4, PaletteColorGray5, PaletteColorGray6, PaletteColorGray7, PaletteColorGray8, PaletteColorGray9, PaletteColorWhite, PaletteColorSlate1, PaletteColorSlate2, PaletteColorSlate3, PaletteColorSlate4, PaletteColorSlate5, PaletteColorRed1, PaletteColorRed2, PaletteColorRed3, PaletteColorRed4, PaletteColorOrange2, PaletteColorOrange3, PaletteColorOrange4, PaletteColorOrange5, PaletteColorAmber2, PaletteColorAmber3, PaletteColorYellow3, PaletteColorYellow5, PaletteColorOlive2, PaletteColorOlive3, PaletteColorOlive4, PaletteColorGreen1, PaletteColorGreen2, PaletteColorGreen3, PaletteColorGreen4, PaletteColorTeal3, PaletteColorCyan3, PaletteColorBlue2, PaletteColorBlue3, PaletteColorBlue4, PaletteColorBlue5, PaletteColorIndigo3, PaletteColorIndigo4, PaletteColorViolet3, PaletteColorPurple2, PaletteColorPurple3, PaletteColorMagenta3, PaletteColorPink2, PaletteColorPink3, PaletteColorPeach5, PaletteColorBrown1, PaletteColorBrown2, PaletteColorTan3, PaletteColorTan4}
 }
 
-// PartLocation 部品の付く場所。下は車輪、真ん中は座席や収納や灯り、動力はペダルのような動かす仕組み
+// PartLocation 部品の付く場所
 type PartLocation string
 
 // Defines values for PartLocation.
@@ -2315,15 +2308,12 @@ func PartLocationValues() []PartLocation {
 	return []PartLocation{PartLocationUnder, PartLocationCenter, PartLocationEngine}
 }
 
-// PartRole 部品の働き。raw の partRoles の行で、乗り物の行の drive が数を求める
-type PartRole struct {
-	Id PartRoleId `json:"id"`
+// PartStat 部品が乗り物へ足す性質の値1つ
+type PartStat struct {
+	Amount int `json:"amount"`
 
-	Name EntityName `json:"name"`
+	Stat VehicleStatId `json:"stat"`
 }
-
-// PartRoleId 部品の働きの行の id
-type PartRoleId TableId
 
 // PassCost 上へ移るときに標準の移動に足す移動コスト
 type PassCost = int
@@ -2724,8 +2714,6 @@ type Raws struct {
 
 	OverworldGen *OverworldGen `json:"overworldGen,omitempty"`
 
-	PartRoles *[]PartRole `json:"partRoles,omitempty"`
-
 	PointFeatures *[]PointFeature `json:"pointFeatures,omitempty"`
 
 	Professions *[]Profession `json:"professions,omitempty"`
@@ -2780,6 +2768,8 @@ type Raws struct {
 
 	TreeSteps *[]TreeStep `json:"treeSteps,omitempty"`
 
+	VehicleStats *[]VehicleStat `json:"vehicleStats,omitempty"`
+
 	Vehicles *[]Vehicle `json:"vehicles,omitempty"`
 
 	WaterEffects *[]WaterEffect `json:"waterEffects,omitempty"`
@@ -2802,6 +2792,7 @@ type Recipe struct {
 
 	Name EntityName `json:"name"`
 
+	// Requires 材料は1つ以上。道具だけでは作れない
 	Requires Requirements `json:"requires"`
 }
 
@@ -3723,16 +3714,12 @@ type TreeStep struct {
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
 
-// Vehicle 乗って運転する物。車体は行の形のマスに部品を1つずつ付けたもので、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
+// Vehicle 乗って運転する物。車体は行の形のマスに部品を付けたもの
 type Vehicle struct {
-	// Body 車体のマス。形はこの行で決まり、遊びの中で変えない。マスにはいつもフレームがあり、部品はその上に付ける。
-	// 先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
+	// Body 車体のマス。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
 	Body []VehicleBodyTile `json:"body"`
 
 	Description EntityDescription `json:"description"`
-
-	// Drive 運転に要る働きと数。付いた部品の provides を数えて足りれば走れる。省くといつでも走れる
-	Drive *[]DriveRequirement `json:"drive,omitempty"`
 
 	// EnergyStore 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
 	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
@@ -3740,12 +3727,15 @@ type Vehicle struct {
 	// FrameSpriteKey 車体のどのマスにも敷くフレームの絵。シートは field
 	FrameSpriteKey SpriteKey `json:"frameSpriteKey"`
 
+	// FrameWeight フレームの重さ。総重量に入る。省くと0
+	FrameWeight *Weight `json:"frameWeight,omitempty"`
+
 	Id VehicleId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
 
-// VehicleBodyTile 車体の1マス。parts は生まれたときに付いている部品で、車体に付ける物の行を並べる
+// VehicleBodyTile 車体の1マス。parts は生まれたときに付いている部品
 type VehicleBodyTile struct {
 	Dx int `json:"dx"`
 
@@ -3761,6 +3751,18 @@ type VehicleId EntityID
 type VehicleModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
 }
+
+// VehicleStat 乗り物の性質。総重量1kgあたりに要る値 perKg を持つ
+type VehicleStat struct {
+	Id VehicleStatId `json:"id"`
+
+	Name EntityName `json:"name"`
+
+	PerKg float64 `json:"perKg"`
+}
+
+// VehicleStatId 乗り物の性質の行の id
+type VehicleStatId TableId
 
 // Vitality 体力。HPに影響する
 type Vitality = int

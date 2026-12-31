@@ -817,7 +817,7 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
 }
 
-func TestNewItemSpec_部品は付く場所と働きと付け外しと溶接に要る物と耐久を持つ(t *testing.T) {
+func TestNewItemSpec_部品は付く場所と性質と付け外しと溶接に要る物と耐久を持つ(t *testing.T) {
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
@@ -828,7 +828,7 @@ func TestNewItemSpec_部品は付く場所と働きと付け外しと溶接に�
 	require.NotNil(t, spec.Deployable)
 	assert.Equal(t, gc.Deployable{
 		Location: rawschema.PartLocationUnder,
-		Provides: []rawschema.PartRoleId{"wheel"},
+		Stats:    []gc.PartStat{{Stat: "rotation", Amount: 20}},
 		Mount:    gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
 		Weld: &gc.Requirements{
 			Inputs: []gc.RecipeInput{{ID: "scrap_iron", Amount: 1}},

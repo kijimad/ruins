@@ -37,11 +37,8 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	return world.Components.AddEntity(world.ECS, &spec), nil
 }
 
-// PlaceWreck は行 id の乗り物を、from のマスから探して車体が within の中に収まり空く所へ、残骸として置く。
-// within が nil なら区画で絞らない。運転に要る働きを持つ部品を rng で少なくとも1つ欠かし、ほかの部品も wreckLossChance で欠かす。
-// 残る部品の耐久は1から上限までばらつかせる。耐久の尽きた部品は消えるので、壊れた部品は欠けた部品として表れる。
-// 車体が空く所が無ければ置かず、ok は偽。置いた部品を今のステージの絞り込みで引くので、SpawnVehicle と同じく
-// 今のステージの生成の中から呼ぶ
+// PlaceWreck は行 id の乗り物を、from から探して車体が within の中に収まり空く所へ、走れない残骸として置く。within が nil なら絞らない。
+// 空く所が無ければ ok は偽。置いた部品を今のステージの絞り込みで引くので、今のステージの生成の中から呼ぶ
 func PlaceWreck(world w.World, id rawschema.VehicleId, from plane.Coord[consts.Tile], within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
 	if err != nil {
@@ -57,40 +54,33 @@ func PlaceWreck(world w.World, id rawschema.VehicleId, from plane.Coord[consts.T
 	}
 	parts := query.BodyFacilities(world, vehicle)
 	query.SortParts(world, parts)
-	required := map[rawschema.PartRoleId]bool{}
-	for _, d := range raw.PtrSlice(row.Drive) {
-		required[d.Role] = true
-	}
-	var needed []int
-	for i, p := range parts {
-		for _, r := range world.Components.Deployable.Get(p).Provides {
-			if required[r] {
-				needed = append(needed, i)
-				break
-			}
-		}
-	}
-	lost := map[int]bool{}
-	if len(needed) > 0 {
-		lost[needed[rng.IntN(len(needed))]] = true
-	}
+	var kept []ecs.Entity
 	var drop []ecs.Entity
-	for i, p := range parts {
-		if lost[i] || rng.Float64() < wreckLossChance {
+	for _, p := range parts {
+		if rng.Float64() < wreckLossChance {
 			drop = append(drop, p)
 			continue
 		}
+		kept = append(kept, p)
+	}
+	Destroy(world, drop)
+	// 部品が尽きれば重さに見合う値は無いので、このループは終わる
+	for len(kept) > 0 && query.Drivable(world, vehicle) {
+		i := rng.IntN(len(kept))
+		Destroy(world, []ecs.Entity{kept[i]})
+		kept = append(kept[:i], kept[i+1:]...)
+	}
+	for _, p := range kept {
 		if world.Components.Charge.Has(p) {
 			c := world.Components.Charge.Get(p)
 			c.Current = 1 + rng.IntN(c.Max)
 		}
 	}
-	Destroy(world, drop)
 	query.InvalidateSpatialIndex(world)
 	return vehicle, true, nil
 }
 
-// wreckLossChance は残骸で、運転に要るかによらず部品が欠ける見込み
+// wreckLossChance は残骸で部品が欠ける見込み
 const wreckLossChance = 0.25
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。乗り物と同じく今のステージへ明示束縛する

@@ -471,7 +471,7 @@ func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
 			require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
 				(*r.Recipes)[0].Requires.Inputs = tt.inputs
 			})), &ce)
-			assert.Equal(t, []string{"recipes.0.inputs_nonempty"}, ce.Paths())
+			assert.Equal(t, []string{"recipes.0.requires.inputs"}, ce.Paths())
 		})
 	}
 }

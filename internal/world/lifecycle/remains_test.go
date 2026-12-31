@@ -49,7 +49,7 @@ func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 func TestShiftVehicle_跡と草はその場に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	remains, err := SpawnRemains(world, "wood_splinters", plane.Coord[consts.Tile]{X: 9, Y: 12})
 	require.NoError(t, err)

@@ -38,8 +38,8 @@ func BodySets(world w.World, vehicles []ecs.Entity) map[ecs.Entity]TileSet {
 	return out
 }
 
-// BodySet は vehicle の車体のマスの集まりを、乗り物の行の形を前の向きへ回して位置へずらして返す。車体のマスにはいつも
-// フレームがあり、部品はその上に付く。部品の有無によらないので、部品を外しても車体は変わらない。位置か行を持たなければ空を返す
+// BodySet は vehicle の車体のマスの集まりを、乗り物の行の形を前の向きへ回して位置へずらして返す。部品の有無によらない。
+// 位置か行を持たなければ空を返す
 func BodySet(world w.World, vehicle ecs.Entity) TileSet {
 	out := TileSet{}
 	if !world.Components.GridElement.Has(vehicle) || !world.Components.VehicleSource.Has(vehicle) {
@@ -101,7 +101,7 @@ func InVehicleBody(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.T
 	return BodySet(world, vehicle)[coord]
 }
 
-// BodyFacilities は vehicle の車体のマスに付いた部品を返す。車輪も座席も収納も部品で、どれも車体と一緒に動く。位置を持たなければ空を返す
+// BodyFacilities は vehicle の車体のマスに付いた部品を返す。位置を持たなければ空を返す
 func BodyFacilities(world w.World, vehicle ecs.Entity) []ecs.Entity {
 	set := BodySet(world, vehicle)
 	var out []ecs.Entity
@@ -142,8 +142,7 @@ func PartsAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) 
 	return out
 }
 
-// locationRank は付く場所を下から上へ重ねる順。下の車輪の上に動力のペダル、その上に真ん中の座席や収納を描く。
-// 上から見ると座席はクランクの上にある
+// locationRank は付く場所を下から上へ重ねる順。上から見ると座席はクランクの上にある
 func locationRank(l rawschema.PartLocation) int {
 	switch l {
 	case rawschema.PartLocationUnder:
@@ -166,39 +165,43 @@ func PartAtLocation(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.
 	return gc.InvalidEntity, false
 }
 
-// Shortfall は運転に要る働き1つと、付いた部品が持つ数
-type Shortfall struct {
-	Role rawschema.PartRoleId
+// StatLevel は乗り物の性質1つの、付いた部品が持つ値と、総重量に見合って要る値
+type StatLevel struct {
+	Stat rawschema.VehicleStatId
 	Have int
 	Need int
 }
 
-// DriveShortfall は vehicle の行の drive のうち、付いた部品の働きで足りないものを行の順に返す。空なら運転できる。
-// 耐久の尽きた部品は消えるので、壊れた部品は働きの欠けとして表れる
-func DriveShortfall(world w.World, vehicle ecs.Entity) []Shortfall {
-	if !world.Components.VehicleSource.Has(vehicle) {
-		return nil
-	}
-	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
-	if err != nil {
-		return nil
-	}
-	have := map[rawschema.PartRoleId]int{}
+// DriveStats は vehicle の性質ごとに、付いた部品の値の合計と、総重量に1kgあたりの量を掛けて切り上げた要る値を、
+// raw の vehicleStats の行の順に返す
+func DriveStats(world w.World, vehicle ecs.Entity) []StatLevel {
+	have := map[rawschema.VehicleStatId]int{}
 	for _, e := range BodyFacilities(world, vehicle) {
-		for _, r := range world.Components.Deployable.Get(e).Provides {
-			have[r]++
+		for _, st := range world.Components.Deployable.Get(e).Stats {
+			have[st.Stat] += st.Amount
 		}
 	}
-	var out []Shortfall
-	for _, d := range raw.PtrSlice(row.Drive) {
-		if have[d.Role] < d.Count {
-			out = append(out, Shortfall{Role: d.Role, Have: have[d.Role], Need: d.Count})
+	kg := float64(VehicleWeight(world, vehicle)) / float64(consts.MilligramPerKg)
+	stats := raw.PtrSlice(world.Resources.RawMaster.VehicleStats)
+	out := make([]StatLevel, len(stats))
+	for i, st := range stats {
+		out[i] = StatLevel{Stat: st.Id, Have: have[st.Id], Need: int(math.Ceil(kg * st.PerKg))}
+	}
+	return out
+}
+
+// DriveShortfall は DriveStats のうち、付いた部品の値が要る値に届かない性質を返す。空なら運転できる
+func DriveShortfall(world w.World, vehicle ecs.Entity) []StatLevel {
+	var out []StatLevel
+	for _, st := range DriveStats(world, vehicle) {
+		if st.Have < st.Need {
+			out = append(out, st)
 		}
 	}
 	return out
 }
 
-// Drivable は vehicle の付いた部品が行の drive を満たし、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
+// Drivable は vehicle の付いた部品の性質の値が総重量に見合い、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
 // 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
 func Drivable(world w.World, vehicle ecs.Entity) bool {
 	return len(DriveShortfall(world, vehicle)) == 0

@@ -65,8 +65,7 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら乗り物の位置に乗せて運転を始める。
-// bare なら乗り物の位置のマスの部品を外しておき、フレームだけを見せる
+// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら運転を始め、bare なら位置のマスの部品を外す
 type vehicleOverworldState struct {
 	*gs.DungeonState
 
@@ -678,8 +677,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Overworld_DriveTurn は Overworld_2_Day で乗り物を運転し、東へ向き直った後を撮る。車体の枠と設備は運転する者の立つマスを中心に
-	// 回ったマスへ移る
+	// Overworld_DriveTurn は Overworld_2_Day で自転車を運転し、東へ向き直った後を撮る
 	{
 		name: "Overworld_DriveTurn",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -691,12 +689,11 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", drive: true}}, nil
 		},
 		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
 	},
-	// Overworld_ParkedBicycle は Overworld_2_Day でプレイヤーの東に自転車を停めて撮る。車体は前と後ろの2マスで、
-	// フレームの上に、前は車輪、後ろは車輪と座席とペダルを重ねる
+	// Overworld_ParkedBicycle は Overworld_2_Day でプレイヤーの東に自転車を停めて撮る
 	{
 		name: "Overworld_ParkedBicycle",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -712,8 +709,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Overworld_ParkedBicycle_MissingFrontWheel は Overworld_ParkedBicycle から前の車輪だけを外して撮る。部品の無いマスには
-	// 自転車のフレームだけが見える
+	// Overworld_ParkedBicycle_MissingFrontWheel は Overworld_ParkedBicycle から前の車輪だけを外して撮る
 	{
 		name: "Overworld_ParkedBicycle_MissingFrontWheel",
 		build: func(world w.World) ([]es.State[w.World], error) {

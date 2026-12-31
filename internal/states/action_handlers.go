@@ -68,7 +68,6 @@ func GetInteractionActions(world w.World) []InteractionAction {
 }
 
 // appendVehicleActions は、足元の乗り物のアクションを足す。出すかは実行と同じ query.CanOpenVehicleMenu と query.CanStartDriving が決める。
-// 停めた乗り物なら車体のどのマスからもメニューを開け、運転を始める。運転している間は車体の上で運転をやめる
 func appendVehicleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
 	q := query.ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
 	for q.Next() {

@@ -9,22 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestDriveRangeTiles_手計算と一致(t *testing.T) {
-	t.Parallel()
-	// 燃料1000、積載0kg。燃費は基準5なので 1000/5 = 200 歩。
-	assert.InDelta(t, 200, DriveRangeTiles(1000, 0), 1e-9)
-	// 積載150kg なら燃費 5+15=20。1000/20 = 50 歩。積荷が航続を直接削る
-	assert.InDelta(t, 50, DriveRangeTiles(1000, 150*consts.MilligramPerKg), 1e-9)
-}
-
-func TestDriveRangeTiles_燃費が0以下なら0除算を避けて0(t *testing.T) {
-	t.Parallel()
-	// 燃費が0になる負の積載。基準燃料を、燃料1ポイントぶんの重さの倍数で打ち消す
-	zeroKg := consts.Milligram(-consts.DriveFuelBase * consts.DriveFuelKgPerPoint)
-	assert.Equal(t, 0.0, DriveRangeTiles(1000, zeroKg*consts.MilligramPerKg), "燃費がちょうど0")
-	assert.Equal(t, 0.0, DriveRangeTiles(1000, (zeroKg-consts.DriveFuelKgPerPoint)*consts.MilligramPerKg), "燃費が負")
-}
-
 func TestFuelBurnTurns_熱量と炉の速さで決まる(t *testing.T) {
 	t.Parallel()
 	defs, err := raw.NewMaterialDefs(loadTestMaster(t))

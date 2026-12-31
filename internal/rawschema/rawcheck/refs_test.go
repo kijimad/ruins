@@ -218,12 +218,9 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 				Mount: &rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}},
 			}
 		}, "items.0.deployable.mount.skills.0.id_ref"},
-		{"部品の働き", func(r *rawschema.Raws) {
-			(*r.Items)[0].Deployable = &rawschema.Deployable{Location: rawschema.PartLocationUnder, Provides: &[]rawschema.PartRoleId{"none"}}
-		}, "items.0.deployable.provides_ref.0"},
-		{"運転に要る働き", func(r *rawschema.Raws) {
-			(*r.Vehicles)[0].Drive = &[]rawschema.DriveRequirement{{Role: "none", Count: 1}}
-		}, "vehicles.0.drive.0.role_ref"},
+		{"部品の性質", func(r *rawschema.Raws) {
+			(*r.Items)[0].Deployable = &rawschema.Deployable{Location: rawschema.PartLocationUnder, Stats: &[]rawschema.PartStat{{Stat: "none", Amount: 1}}}
+		}, "items.0.deployable.stats.0.stat_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},

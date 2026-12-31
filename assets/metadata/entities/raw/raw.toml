@@ -7495,11 +7495,6 @@
 
   [[itemCollections.entries]]
     chance = 100
-    id = "cube_fuel_module"
-    pack = "4d1"
-
-  [[itemCollections.entries]]
-    chance = 100
     id = "deployable_storage"
     pack = "2d1"
 
@@ -10836,12 +10831,15 @@
     max = 40
   [items.deployable]
     location = "under"
-    provides = ["wheel"]
     [items.deployable.mount]
 
       [[items.deployable.mount.tools]]
         category = "prying"
         grade = 1
+
+    [[items.deployable.stats]]
+      amount = 20
+      stat = "rotation"
     [items.deployable.weld]
 
       [[items.deployable.weld.inputs]]
@@ -10869,12 +10867,15 @@
     max = 30
   [items.deployable]
     location = "center"
-    provides = ["seat"]
     [items.deployable.mount]
 
       [[items.deployable.mount.tools]]
         category = "prying"
         grade = 1
+
+    [[items.deployable.stats]]
+      amount = 40
+      stat = "control"
 
 [[items]]
   description = "A crank set with pedals and a chain. Someone sitting on the same frame can pedal it."
@@ -10889,12 +10890,15 @@
     max = 40
   [items.deployable]
     location = "engine"
-    provides = ["pedals"]
     [items.deployable.mount]
 
       [[items.deployable.mount.tools]]
         category = "prying"
         grade = 1
+
+    [[items.deployable.stats]]
+      amount = 40
+      stat = "power"
     [items.deployable.weld]
 
       [[items.deployable.weld.inputs]]
@@ -18377,18 +18381,6 @@
   weight = "300 g"
 
 [[items]]
-  description = "A fuel module. Installed on a vehicle, it enlarges the fuel tank."
-  id = "cube_fuel_module"
-  material = "metal"
-  name = "Fuel Module"
-  spriteKey = "gear_iron"
-  spriteSheetName = "field"
-  value = 200
-  weight = "3 kg"
-  [items.vehicleModule]
-    fuelCapacityBonus = 1500
-
-[[items]]
   description = "A storage chest. Place it on a vehicle's body to hold cargo."
   id = "deployable_storage"
   material = "metal"
@@ -22887,18 +22879,6 @@
     roadsideRange = 1
     spacingMultiplier = 1
 
-[[partRoles]]
-  id = "wheel"
-  name = "Wheel"
-
-[[partRoles]]
-  id = "seat"
-  name = "Seat"
-
-[[partRoles]]
-  id = "pedals"
-  name = "Pedals"
-
 [[pointFeatures]]
   id = "settlement"
   salt = 1
@@ -23307,10 +23287,6 @@
   [[professions.equips]]
     name = "cloth_shoes"
     slot = "FEET"
-
-  [[professions.items]]
-    count = 1
-    name = "cube_fuel_module"
 
   [[professions.items]]
     count = 1
@@ -29698,9 +29674,25 @@
   id = "forest_trees"
   largeTreeChance = 0.2
 
+[[vehicleStats]]
+  id = "power"
+  name = "Power"
+  perKg = 1
+
+[[vehicleStats]]
+  id = "rotation"
+  name = "Rotation"
+  perKg = 1
+
+[[vehicleStats]]
+  id = "control"
+  name = "Control"
+  perKg = 1
+
 [[vehicles]]
   description = "A bicycle with a front basket. It needs no fuel and fits through narrow places."
   frameSpriteKey = "bicycle_frame"
+  frameWeight = "5 kg"
   id = "bicycle"
   name = "Bicycle"
 
@@ -29713,75 +29705,6 @@
     dx = 0
     dy = 1
     parts = ["bicycle_wheel", "bicycle_saddle", "bicycle_pedals"]
-
-  [[vehicles.drive]]
-    count = 2
-    role = "wheel"
-
-  [[vehicles.drive]]
-    count = 1
-    role = "seat"
-
-  [[vehicles.drive]]
-    count = 1
-    role = "pedals"
-
-[[vehicles]]
-  description = "The body of a mobile base. Drive it from any tile of its body."
-  frameSpriteKey = "cube_frame"
-  id = "cube"
-  name = "Cube"
-
-  [[vehicles.body]]
-    dx = 0
-    dy = 0
-
-  [[vehicles.body]]
-    dx = -2
-    dy = 0
-
-  [[vehicles.body]]
-    dx = -1
-    dy = 0
-
-  [[vehicles.body]]
-    dx = -2
-    dy = 1
-
-  [[vehicles.body]]
-    dx = -1
-    dy = 1
-
-  [[vehicles.body]]
-    dx = 0
-    dy = 1
-
-  [[vehicles.body]]
-    dx = -2
-    dy = 2
-
-  [[vehicles.body]]
-    dx = -1
-    dy = 2
-
-  [[vehicles.body]]
-    dx = 0
-    dy = 2
-
-  [[vehicles.body]]
-    dx = -2
-    dy = 3
-
-  [[vehicles.body]]
-    dx = -1
-    dy = 3
-
-  [[vehicles.body]]
-    dx = 0
-    dy = 3
-  [vehicles.energyStore]
-    kind = "heat"
-    max = 3000
 
 [[waterEffects]]
   id = "nearby"

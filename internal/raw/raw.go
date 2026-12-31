@@ -116,13 +116,21 @@ func ItemName(raws rawschema.Raws, id rawschema.ItemId) i18n.Msgid {
 	return i18n.Msgid(item.Name)
 }
 
-// PartRoleName は部品の働きの表示名の msgid を返す。表に無い働きは id をそのまま返す
-func PartRoleName(raws rawschema.Raws, id rawschema.PartRoleId) i18n.Msgid {
-	row, ok := FindByKey(raws.PartRoles, func(r rawschema.PartRole) rawschema.PartRoleId { return r.Id }, id)
+// VehicleStatName は乗り物の性質の表示名の msgid を返す。表に無い性質は id をそのまま返す
+func VehicleStatName(raws rawschema.Raws, id rawschema.VehicleStatId) i18n.Msgid {
+	row, ok := FindByKey(raws.VehicleStats, func(r rawschema.VehicleStat) rawschema.VehicleStatId { return r.Id }, id)
 	if !ok {
 		return i18n.Msgid(id)
 	}
 	return i18n.Msgid(row.Name)
+}
+
+// VehicleFrameWeight は乗り物の行のフレームの重さを返す。書かなければ0
+func VehicleFrameWeight(row rawschema.Vehicle) (consts.Milligram, error) {
+	if row.FrameWeight == nil {
+		return 0, nil
+	}
+	return consts.ParseWeight(*row.FrameWeight)
 }
 
 // ToolCategoryName は道具の分類の表示名の msgid を返す。表に無い分類は id をそのまま返す
@@ -427,8 +435,8 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 // 能力枝を持たない装着、raw の空 [items.deployable] は Deployable マーカーだけを付ける。工作台が例。
 func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id rawschema.ItemId) error {
 	entitySpec.Deployable = &gc.Deployable{Location: dep.Location}
-	if dep.Provides != nil {
-		entitySpec.Deployable.Provides = *dep.Provides
+	for _, st := range PtrSlice(dep.Stats) {
+		entitySpec.Deployable.Stats = append(entitySpec.Deployable.Stats, gc.PartStat{Stat: st.Stat, Amount: st.Amount})
 	}
 	if dep.Mount != nil {
 		entitySpec.Deployable.Mount = toGCRequirements(*dep.Mount)
@@ -878,8 +886,7 @@ func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle,
 	return vehicle, nil
 }
 
-// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の部品と位置は呼ぶ側が置く。停めた状態で生まれる。
-// 生まれたときに付く部品を1つでも引けなければ error を返すので、呼ぶ側は部品を置き始める前に作れるかが分かる
+// NewVehicleSpec は id の乗り物の実体の EntitySpec を生成する。車体の部品と位置は呼ぶ側が置く。生まれたときに付く部品を引けなければ error を返す
 func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
 	row, err := GetVehicle(raws, id)
 	if err != nil {

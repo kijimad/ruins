@@ -22,7 +22,7 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -91,7 +91,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, center, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, vehicle)
 			tt.setup(t, world, vehicle)
@@ -125,7 +125,7 @@ func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(
 	require.True(t, handled)
 
 	assert.Equal(t, front, world.Components.GridElement.Get(bike).Coord)
-	assert.Equal(t, []string{"The vehicle lacks parts: Wheel 1/2, Pedals 0/1"}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"The vehicle lacks parts: Power 0/7"}, query.GetGameLog(world).GetHistory())
 }
 
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {
@@ -134,7 +134,7 @@ func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大き
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "chair", 8, 9)
 	require.NoError(t, err)
@@ -154,7 +154,7 @@ func TestExecuteMoveAction_車体から外れていれば車体を停めて歩�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1, Y: 1}), "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, vehicle)
 
@@ -176,7 +176,7 @@ func TestExecuteInteraction_遺跡へ入るときは運転している乗り物�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, vehicle)
 	entrance, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", center.X, center.Y, "亡者の森")
@@ -194,7 +194,7 @@ func TestExecuteDriveAction_右の入力は立つマスを中心に右へ90度�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -223,7 +223,7 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	// 東を向くと、車体は立つマスから西へ伸び、北の2行も車体になる
 	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 8, 8, nil)
@@ -247,7 +247,7 @@ func TestExecuteDriveAction_回る途中に塞ぐ物があれば回らない(t *
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	// 後ろの左の角が回る途中に通るマス。回り終えた車体には入らない
 	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 6, 11, nil)
@@ -269,7 +269,7 @@ func TestDriveVehicle_停めた乗り物は動かさない(t *testing.T) {
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
@@ -301,7 +301,7 @@ func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, center, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
 			lifecycle.TurnVehicle(world, vehicle, tt.facing)
 			query.InvalidateSpatialIndex(world)
@@ -322,7 +322,7 @@ func TestExecuteDriveAction_運転していなければ受けない(t *testing.T
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnVehicle(world, "cube", center)
+	_, err = lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionUp)

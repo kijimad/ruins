@@ -18,10 +18,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spawnTestVehicle は位置を seat に置いたキューブを作る
+// spawnTestVehicle は位置を seat に置いた testutil.TestVan を作る
 func spawnTestVehicle(t *testing.T, world w.World, seat plane.Coord[consts.Tile]) ecs.Entity {
 	t.Helper()
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", seat)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", seat)
 	require.NoError(t, err)
 	return vehicle
 }
@@ -98,7 +98,7 @@ func TestFindBodySpace(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnFieldItem(world, "iron", 10, 10, 1)
 	require.NoError(t, err)
-	row, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	row, err := raw.GetVehicle(world.Resources.RawMaster, "test_van")
 	require.NoError(t, err)
 	shape := raw.VehicleBodyShape(row)
 
@@ -130,7 +130,7 @@ func TestTurnSweep_後ろへ長い車体の遠い角が通るマスを飛ばさ�
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
 	require.NoError(t, err)
-	// キューブの3×4の後ろへ、位置の列を12マス先まで伸ばした行にする
+	// 3×4の後ろへ、位置の列を12マス先まで伸ばした行にする
 	body := []rawschema.VehicleBodyTile{{}}
 	for dy := range 4 {
 		for dx := -2; dx <= 0; dx++ {
@@ -143,7 +143,7 @@ func TestTurnSweep_後ろへ長い車体の遠い角が通るマスを飛ばさ�
 		body = append(body, rawschema.VehicleBodyTile{Dy: dy})
 	}
 	raws := world.Resources.RawMaster
-	raws.Vehicles = &[]rawschema.Vehicle{{Id: "cube", Name: "Cube", FrameSpriteKey: "cube_frame", Body: body}}
+	raws.Vehicles = &[]rawschema.Vehicle{{Id: "test_van", Name: "Long Van", FrameSpriteKey: "field_item", Body: body}}
 	world.Resources.RawMaster = raws
 	vehicle := spawnTestVehicle(t, world, at(10, 10))
 
@@ -173,7 +173,7 @@ func TestBodyShape_乗り物の位置からの相対位置を返す(t *testing.T
 	world := testutil.InitTestWorld(t)
 	vehicle := spawnTestVehicle(t, world, at(10, 10))
 
-	row, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	row, err := raw.GetVehicle(world.Resources.RawMaster, "test_van")
 	require.NoError(t, err)
 
 	assert.ElementsMatch(t, raw.VehicleBodyShape(row), query.BodyShape(world, vehicle))
@@ -346,7 +346,7 @@ func TestOnAnyVehicleBody_どれかの車体のマスか(t *testing.T) {
 	})
 }
 
-func TestDriveShortfall_PartsAt_付いた部品の働きを数え足りない働きを返す(t *testing.T) {
+func TestDriveShortfall_PartsAt_付いた部品の性質を足し総重量に届かない性質を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
@@ -359,9 +359,9 @@ func TestDriveShortfall_PartsAt_付いた部品の働きを数え足りない働
 
 	_, saddle := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationCenter)
 	_, pedals := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationEngine)
-	assert.Equal(t, []any{[]query.Shortfall{{Role: "wheel", Have: 1, Need: 2}, {Role: "pedals", Have: 0, Need: 1}}, true, false, false, 2}, []any{
+	assert.Equal(t, []any{[]query.StatLevel{{Stat: "power", Have: 0, Need: 7}}, true, false, false, 2}, []any{
 		query.DriveShortfall(world, bike), saddle, pedals, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
-	}, "後ろの車輪とペダルを外すと、車輪が1つとペダルが足りず運転できない。部品を外しても車体は2マス")
+	}, "後ろの車輪とペダルを外すと総重量は7kgになり、車輪1つの回転20は届くが動力が無く運転できない。部品を外しても車体は2マス")
 }
 
 func TestBodySet_行の形を前の向きへ回して位置へずらす(t *testing.T) {

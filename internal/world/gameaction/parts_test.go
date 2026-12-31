@@ -34,14 +34,14 @@ func TestRemovePart(t *testing.T) {
 			require.NoError(t, err)
 			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 			require.NoError(t, err)
-			wheel := query.PartsAt(world, bike, at)[0]
+			pedals := query.PartsAt(world, bike, at.Add(plane.Coord[consts.Tile]{Y: 1}))[1]
 			for _, id := range tt.items {
 				_, err := lifecycle.SpawnBackpackItem(world, id, 1)
 				require.NoError(t, err)
 			}
-			target := wheel
+			target := pedals
 			if tt.loose {
-				target, err = lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
+				target, err = lifecycle.SpawnBackpackItem(world, "bicycle_pedals", 1)
 				require.NoError(t, err)
 			}
 
@@ -49,13 +49,13 @@ func TestRemovePart(t *testing.T) {
 
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)
-				assert.Equal(t, []any{true, true}, []any{world.Components.Prop.Has(wheel), query.Drivable(world, bike)}, "部品は付いたまま")
+				assert.Equal(t, []any{true, true}, []any{world.Components.Prop.Has(pedals), query.Drivable(world, bike)}, "部品は付いたまま")
 				return
 			}
 			require.NoError(t, err)
 			assert.Equal(t, []any{player, false, 2}, []any{
-				world.Components.LocationInBackpack.Get(wheel).Owner, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
-			}, "外した車輪は持ち物へ入り、運転できなくなり、車体は2マスのまま")
+				world.Components.LocationInBackpack.Get(pedals).Owner, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
+			}, "外したペダルは持ち物へ入り、運転できなくなり、車体は2マスのまま")
 		})
 	}
 }
@@ -70,11 +70,11 @@ func TestInstallPart(t *testing.T) {
 		othersPart bool
 		wantErr    error
 	}{
-		{name: "道具があり付く場所の空いた部品なら付ける", part: "bicycle_wheel", tool: true},
-		{name: "道具が無ければ付けない", part: "bicycle_wheel", wantErr: errCannotMount},
-		{name: "付く場所が埋まっていれば付けない", part: "bicycle_pedals", tool: true, wantErr: lifecycle.ErrLocationTaken},
-		{name: "マスに物が落ちていれば付けない", part: "bicycle_wheel", tool: true, litter: true, wantErr: lifecycle.ErrLocationTaken},
-		{name: "ほかの者の持ち物の部品は付けない", part: "bicycle_wheel", tool: true, othersPart: true, wantErr: errNotPart},
+		{name: "道具があり付く場所の空いた部品なら付ける", part: "bicycle_pedals", tool: true},
+		{name: "道具が無ければ付けない", part: "bicycle_pedals", wantErr: errCannotMount},
+		{name: "付く場所が埋まっていれば付けない", part: "bicycle_saddle", tool: true, wantErr: lifecycle.ErrLocationTaken},
+		{name: "マスに物が落ちていれば付けない", part: "bicycle_pedals", tool: true, litter: true, wantErr: lifecycle.ErrLocationTaken},
+		{name: "ほかの者の持ち物の部品は付けない", part: "bicycle_pedals", tool: true, othersPart: true, wantErr: errNotPart},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -86,7 +86,7 @@ func TestInstallPart(t *testing.T) {
 			require.NoError(t, err)
 			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 			require.NoError(t, err)
-			lifecycle.Destroy(world, query.PartsAt(world, bike, rearAt)[:1])
+			lifecycle.Destroy(world, query.PartsAt(world, bike, rearAt)[1:2])
 			part, err := lifecycle.SpawnBackpackItem(world, tt.part, 1)
 			require.NoError(t, err)
 			if tt.tool {
@@ -211,15 +211,15 @@ func TestInstallPart_部品は乗り物の種類によらずどのフレーム�
 	at := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, at, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnVehicle(world, "cube", at)
+	van, err := lifecycle.SpawnVehicle(world, "test_van", at)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
 	require.NoError(t, err)
 	wheel, err := lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
 	require.NoError(t, err)
 
-	require.NoError(t, InstallPart(world, player, cube, wheel, at))
+	require.NoError(t, InstallPart(world, player, van, wheel, at))
 
 	assert.Equal(t, []any{at, true}, []any{world.Components.GridElement.Get(wheel).Coord, query.IsPlacedPart(world, wheel)},
-		"自転車の車輪もキューブのフレームに付く")
+		"自転車の車輪もほかの乗り物のフレームに付く")
 }

@@ -275,8 +275,7 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 		return overlay.DetailContent{}, false
 	}
 
-	// 必要材料と要る道具と知識を先頭に置き、足りていれば成功色、足りなければ警告色で示す。色は作れるかの判定と同じ
-	// gameaction.CheckRequirements の値で決める。その後ろに生成物の性能行を続ける
+	// 要る物を先頭に置き、満たせば成功色、足りなければ警告色で示す。その後ろに生成物の性能行を続ける
 	var rows []entityspec.SpecRow
 	if spec.Recipe != nil {
 		raws := world.Resources.RawMaster

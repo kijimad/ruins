@@ -20,7 +20,7 @@ func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にす�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -34,14 +34,14 @@ func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にす�
 
 	at := func(x, y consts.Tile) bodyXform { return v.tiles[plane.Coord[consts.Tile]{X: x, Y: y}] }
 	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "設備を置いたマスは設備、枠だけのマスは設備でない")
-	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
+	assert.Equal(t, "field_item", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
 
 func TestVehicleViewUpdate_車体のマスに落とした部品があっても床はフレームの絵で部品にしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
 	dropped, err := lifecycle.SpawnFieldItem(world, "bicycle_wheel", at.X, at.Y, 1)
@@ -52,14 +52,14 @@ func TestVehicleViewUpdate_車体のマスに落とした部品があっても�
 	var v vehicleView
 	v.update(world)
 
-	assert.Equal(t, []any{"cube_frame", 0}, []any{v.tiles[at].floor.SpriteKey, len(v.tiles[at].parts)})
+	assert.Equal(t, []any{"field_item", 0}, []any{v.tiles[at].floor.SpriteKey, len(v.tiles[at].parts)})
 }
 
 func TestVehicleView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
 	require.NoError(t, err)

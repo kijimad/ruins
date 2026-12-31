@@ -91,7 +91,7 @@ func TestApplyVehicleModuleChoice_プレイヤー不在はエラー(t *testing.T
 func TestApplyVehicleModuleChoice_バックパックから装着する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
@@ -114,7 +114,7 @@ func TestApplyVehicleModuleChoice_バックパックから装着する(t *testin
 func TestApplyVehicleModuleChoice_外してバックパックへ戻す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
@@ -136,7 +136,7 @@ func TestApplyVehicleModuleChoice_外してバックパックへ戻す(t *testin
 func TestApplyVehicleModuleChoice_スロットを外しても他は繰り上がらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})

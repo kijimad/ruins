@@ -193,8 +193,7 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateVehicles は乗り物の先頭のマスが位置 0,0 にあり、マスが重ならずに上下左右でつながることと、生まれたときに付く部品が
-// 車体に付ける物で、同じマスで付く場所が重ならないことを検証する
+// validateVehicles は乗り物の車体の形と、生まれたときに付く部品を検証する
 func validateVehicles(raws rawschema.Raws) error {
 	for _, v := range PtrSlice(raws.Vehicles) {
 		if v.Body[0].Dx != 0 || v.Body[0].Dy != 0 {

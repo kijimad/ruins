@@ -348,8 +348,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 	return draws
 }
 
-// collectVehicleDecks は各乗り物の車体のマスに、乗り物のフレームの絵を床として敷き、その上にマスに付いた部品の絵を付く場所の順に重ねる。
-// 上に人が乗るよう甲板の段で描く。安定な並べ替えなので、足した順に重なる
+// collectVehicleDecks は各乗り物の車体のマスにフレームの絵を敷き、その上に部品の絵を付く場所の順に重ねる。安定な並べ替えなので足した順に重なる
 func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
 	var ge gc.GridElement
 	for _, c := range sys.vehicle.deckTiles() {

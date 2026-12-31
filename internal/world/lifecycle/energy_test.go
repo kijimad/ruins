@@ -21,7 +21,7 @@ func TestAddFuel_炉と乗り物は燃やせる物の熱量を受ける(t *testi
 	world := testutil.InitTestWorld(t)
 	hearth, err := lifecycle.SpawnProp(world, "fireplace", 2, 2)
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(vehicle).Amount = 0
 	// wood 200/kg × 50g で熱量10
@@ -45,7 +45,7 @@ func TestAddFuel_点いた松明を乗り物にくべると燃えて消える(t 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(vehicle).Amount = 0
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
@@ -61,7 +61,7 @@ func TestAddFuel_点いた松明を乗り物にくべると燃えて消える(t 
 func TestAddFuel_上限まで満ちた乗り物には入れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	fuel := world.ECS.NewEntity()
 	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
@@ -144,7 +144,7 @@ func TestTransferEnergy(t *testing.T) {
 func TestDrainEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(vehicle).Amount = 4
 
@@ -157,7 +157,7 @@ func TestDrainEnergy(t *testing.T) {
 func TestConsumeEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(vehicle).Amount = 10
 

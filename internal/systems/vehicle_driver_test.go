@@ -30,7 +30,7 @@ func TestPassTurnEnd_VehicleDriverSystemが車体から外れた運転を停め�
 			world := testutil.InitTestWorld(t, testutil.WithUI())
 			_, err := lifecycle.SpawnPlayer(world, tt.player, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, vehicle)
 

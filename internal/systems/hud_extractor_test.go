@@ -589,7 +589,7 @@ func TestExtractVehicleStatus_燃料ゲージは燃料ポイントの割合(t *t
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(tt.current)
 

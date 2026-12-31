@@ -241,16 +241,16 @@ func TestCollectVehicleDecks(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
-			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"field_item": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnVehicle(world, "cube", center)
+		_, err := lifecycle.SpawnVehicle(world, "test_van", center)
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
 		sys.vehicle.update(world)
 		draws := sys.collectVehicleDecks(world, nil, view, visible)
 
-		require.Len(t, draws, 12, "最初の車体は幅3×長さ4")
+		require.Len(t, draws, 13, "幅3×長さ4のフレームと、エンジン1つ")
 		for _, d := range draws {
 			assert.Equal(t, []any{drawLayerVehicle, rawschema.SpriteDepthRug.Rank()}, []any{d.layer, d.depth})
 		}
@@ -287,7 +287,7 @@ func TestCollectVehicleDecks(t *testing.T) {
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
+		_, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
@@ -343,7 +343,7 @@ func TestCollectShadows_車体に付いた部品は甲板なので影を落と�
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)

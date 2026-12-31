@@ -57,17 +57,17 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "cube")
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "test_van")
 	require.NoError(t, err)
 	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
-	first, err := lifecycle.SpawnVehicle(world, "cube", at)
+	first, err := lifecycle.SpawnVehicle(world, "test_van", at)
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, first, chest, at.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
 	require.NoError(t, err)
-	second, err := lifecycle.SpawnVehicle(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 5}))
+	second, err := lifecycle.SpawnVehicle(world, "test_van", at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "farm"))
@@ -86,7 +86,7 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	for _, f := range query.BodyFacilities(world, first) {
 		firstIDs[query.SourceIDOf(world, f)] = true
 	}
-	assert.Equal(t, map[string]bool{"deployable_storage": true}, firstIDs, "容器も一緒に動く")
+	assert.Equal(t, map[string]bool{"deployable_storage": true, "test_engine": true}, firstIDs, "容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

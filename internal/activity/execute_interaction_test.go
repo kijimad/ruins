@@ -454,7 +454,7 @@ func TestExecuteInteraction_Drive_車体の上で運転を始めてやめる(t *
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	parked := make([]bool, 0, 2)
@@ -473,7 +473,7 @@ func TestExecuteInteraction_Drive_やめるのは車体の外からでもでき�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, vehicle)
 
@@ -496,7 +496,7 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 		{name: "車体の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: 1}), setup: func(*testing.T, w.World) {}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrNotOnVehicleBody},
 		{name: "ほかの乗り物を運転している", at: center, setup: func(t *testing.T, world w.World) {
 			t.Helper()
-			other, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+			other, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 30, Y: 10})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, other)
 		}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrAnotherVehicleDriven},
@@ -507,7 +507,7 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 			world := testutil.InitTestWorld(t)
 			player, err := lifecycle.SpawnPlayer(world, tt.at, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
 			tt.setup(t, world)
 
@@ -524,7 +524,7 @@ func TestExecuteInteraction_OpenVehicleMenu_停めた乗り物だけメニュー
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(player, vehicle, gc.InteractionOpenVehicleMenu, world)
@@ -544,7 +544,7 @@ func TestExecuteInteraction_OpenVehicleMenu_車体の外からは開かない(t 
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(player, vehicle, gc.InteractionOpenVehicleMenu, world)

@@ -87,8 +87,7 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// InstallableParts は owner のバックパックにある部品のうち、vehicle の車体の coord のマスへ付けられる物を、名前と耐久の
-// 多い順に返す。付けられるのは、そのマスで付く場所が空いている部品
+// InstallableParts は owner のバックパックの部品のうち、vehicle の車体の coord のマスで付く場所が空いている物を、名前と耐久の多い順に返す
 func InstallableParts(world w.World, owner, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []ecs.Entity {
 	view := NewBodyView(world, vehicle)
 	var out []ecs.Entity
@@ -173,9 +172,16 @@ func VehicleFuelCapacity(world w.World, vehicle ecs.Entity) (consts.Heat, bool) 
 	return c, true
 }
 
-// VehicleWeight は乗り物が運ぶ物の総重量を返す。燃料タンクの中身、車体の設備とその収納の中身、装着モジュールを合算する
+// VehicleWeight は乗り物の総重量を返す。行のフレームの重さ、燃料タンクの中身、車体の部品とその収納の中身、装着モジュールを合算する
 func VehicleWeight(world w.World, vehicle ecs.Entity) consts.Milligram {
 	var total consts.Milligram
+	if world.Components.VehicleSource.Has(vehicle) {
+		if row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID); err == nil {
+			if frame, err := raw.VehicleFrameWeight(row); err == nil {
+				total += frame
+			}
+		}
+	}
 	for _, item := range GetStorageItems(world, vehicle) {
 		total += GetEntityWeight(world, item)
 	}

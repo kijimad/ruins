@@ -21,7 +21,7 @@ func TestSpawnVehicle_停めた乗り物と行の形のフレームを作る(t *
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 7, Y: 8}
 
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	assert.Equal(t, []bool{true, true, true, true, true}, []bool{
@@ -40,7 +40,7 @@ func TestSpawnVehicle_停めた乗り物と行の形のフレームを作る(t *
 	_, onChar := si.CharacterAt(center)
 	assert.Equal(t, []bool{false, false}, []bool{onChar, si.IsBlocked(center)}, "中心のマスを塞がない")
 
-	assert.Equal(t, []int{12, 0}, []int{len(query.BodyTiles(world, vehicle)), len(query.BodyFacilities(world, vehicle))}, "幅3×長さ4のフレームで、部品は付いていない")
+	assert.Equal(t, []int{12, 1}, []int{len(query.BodyTiles(world, vehicle)), len(query.BodyFacilities(world, vehicle))}, "幅3×長さ4のフレームに、エンジンが1つ付く")
 	assert.True(t, query.InVehicleBody(world, vehicle, center), "位置は車体のマス")
 }
 
@@ -69,13 +69,13 @@ func TestSpawnVehicle_引けない部品があれば何も置かない(t *testin
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	raws := world.Resources.RawMaster
-	raws.Vehicles = &[]rawschema.Vehicle{{Id: "cube", Name: "Cube", FrameSpriteKey: "cube_frame", Body: []rawschema.VehicleBodyTile{
+	raws.Vehicles = &[]rawschema.Vehicle{{Id: "test_van", Name: "Test Van", FrameSpriteKey: "field_item", Body: []rawschema.VehicleBodyTile{
 		{Parts: &[]rawschema.ItemId{"bicycle_wheel"}},
 		{Dy: 1, Parts: &[]rawschema.ItemId{"no_such_part"}},
 	}}}
 	world.Resources.RawMaster = raws
 
-	_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
+	_, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 7, Y: 8})
 
 	require.Error(t, err)
 	vehicles := ecs.NewFilter1[gc.Vehicle](world.ECS).Query()
@@ -135,7 +135,7 @@ func TestPlaceWreck_車体が空かなければ置かない(t *testing.T) {
 func TestStartDriving_StopDriving(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 
 	lifecycle.StartDriving(world, vehicle)
@@ -150,7 +150,7 @@ func TestStartDriving_StopDriving(t *testing.T) {
 func TestShiftVehicle_車体の設備と容器の中身だけを動かす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
 	require.NoError(t, err)
@@ -184,7 +184,7 @@ func TestShiftVehicle_車体の設備と容器の中身だけを動かす(t *tes
 func TestShiftVehicle_床に落とした設備のアイテムは車体の設備にしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	weight := query.VehicleWeight(world, vehicle)
 	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 6, 9, 1)
@@ -202,7 +202,7 @@ func TestTurnVehicle_運転する者の立つマスを中心に回る(t *testing
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, at(8, 13), "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at(10, 10))
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", at(10, 10))
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, vehicle)
 
@@ -220,7 +220,7 @@ func TestTurnVehicle_停めた乗り物は位置を中心に回る(t *testing.T)
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	lifecycle.TurnVehicle(world, vehicle, plane.Coord[consts.Tile]{X: 1})

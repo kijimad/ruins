@@ -1815,12 +1815,6 @@ msgstr "扉"
 msgid "An openable door"
 msgstr "開閉できる扉"
 
-msgid "Cube"
-msgstr "キューブ"
-
-msgid "The body of a mobile base. Drive it from any tile of its body."
-msgstr "移動拠点の車体。車体のどのマスからでも運転できる"
-
 msgid "Storage"
 msgstr "収納"
 
@@ -6446,12 +6440,6 @@ msgstr "運転する"
 msgid "Stop driving"
 msgstr "運転をやめる"
 
-msgid "Fuel Module"
-msgstr "燃料モジュール"
-
-msgid "A fuel module. Installed on a vehicle, it enlarges the fuel tank."
-msgstr "燃料モジュール。乗り物に装着すると燃料タンクを広げる"
-
 msgid "The fuel tank is full."
 msgstr "燃料タンクは満タンだ。"
 
@@ -7394,6 +7382,9 @@ msgstr "%sを付けるのに足りない: %s"
 msgid "Not enough to weld %s: %s"
 msgstr "%sを溶接するのに足りない: %s"
 
+msgid "Not enough to move %s: %s"
+msgstr "%sを移すのに足りない: %s"
+
 msgid "You removed %s."
 msgstr "%sを外した。"
 
@@ -7424,14 +7415,14 @@ msgstr "自転車のペダル"
 msgid "A crank set with pedals and a chain. Someone sitting on the same frame can pedal it."
 msgstr "ペダルとチェーンの付いたクランク。同じフレームに座った者がこげる。"
 
-msgid "Wheel"
-msgstr "車輪"
+msgid "Power"
+msgstr "動力"
 
-msgid "Seat"
-msgstr "座席"
+msgid "Rotation"
+msgstr "回転"
 
-msgid "Pedals"
-msgstr "ペダル"
+msgid "Control"
+msgstr "制御"
 
 msgid "Remove %s"
 msgstr "%sを外す"

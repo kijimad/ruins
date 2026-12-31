@@ -144,8 +144,8 @@ func (st *VehicleFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy
 	st.cursor = next.Sub(base)
 }
 
-// newVehicleTileMenuState は車体の coord のマスで、部品を付けるか、付いた部品ごとに外すか移すか溶接するかを選ぶメニューを開く
-// ファクトリを返す。move は部品を移し始める。点け消しは隣に立って行う
+// newVehicleTileMenuState は車体の coord のマスで、部品を付けるか、付いた部品をどうするかを選ぶメニューを開くファクトリを返す。
+// move は部品を移し始める
 func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile], move func(part ecs.Entity)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
@@ -242,15 +242,33 @@ func installPart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[cons
 	return nil
 }
 
-// weldPart はプレイヤーが部品 frame を溶接し、結果をログに出す。設備の画面と持ち物の溶接するの動詞が使う
-func weldPart(world w.World, frame ecs.Entity) error {
+// movePart はプレイヤーが部品 part を同じ車体の coord のマスへ移し、要る物が揃わなければ足りない物をログに出す
+func movePart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return err
 	}
-	name := gamelog.Tag("item", query.GetEntityName(frame, world))
+	check, ok := gameaction.MountCheck(world, player, part)
+	if !ok {
+		return nil
+	}
+	if !check.Met() {
+		name := gamelog.Tag("item", query.GetEntityName(part, world))
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "Not enough to move %s: %s", name, missingLabels(world, check))).Log()
+		return nil
+	}
+	return gameaction.MovePart(world, player, vehicle, part, coord)
+}
+
+// weldPart はプレイヤーが部品 part を溶接し、結果をログに出す
+func weldPart(world w.World, part ecs.Entity) error {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	name := gamelog.Tag("item", query.GetEntityName(part, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, ok := gameaction.WeldCheck(world, player, frame)
+	check, ok := gameaction.WeldCheck(world, player, part)
 	if !ok {
 		return nil
 	}
@@ -258,7 +276,7 @@ func weldPart(world w.World, frame ecs.Entity) error {
 		logger.Markup(query.T(world, "Not enough to weld %s: %s", name, missingLabels(world, check))).Log()
 		return nil
 	}
-	if err := gameaction.WeldPart(world, player, frame); err != nil {
+	if err := gameaction.WeldPart(world, player, part); err != nil {
 		return err
 	}
 	logger.Markup(query.T(world, "You welded %s.", name)).Log()
@@ -276,15 +294,14 @@ func missingLabels(world w.World, check gameaction.RequirementCheck) string {
 	return strings.Join(missing, ", ")
 }
 
-// selectCell はカーソルのマスを決定する。部品を移しているなら、そのマスで部品の付く場所が空いていれば移す。そうでなければ、
-// 車体のマスなら部品を付けるか、付いた部品をどうするかを選ぶ
+// selectCell はカーソルのマスを決定する。部品を移しているなら移し、そうでなければ車体のマスのメニューを開く
 func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.vehicle).Coord
 	coord := base.Add(st.cursor)
 	kind, _ := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), coord)
 	if st.moving != gc.InvalidEntity {
 		if lifecycle.PartLocationFree(world, st.vehicle, st.moving, coord) {
-			if err := lifecycle.MoveFacility(world, st.vehicle, st.moving, coord); err != nil {
+			if err := movePart(world, st.vehicle, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
 			st.cursor = coord.Sub(world.Components.GridElement.Get(st.vehicle).Coord)
@@ -367,8 +384,7 @@ func chargeText(world w.World, e ecs.Entity) string {
 	return fmt.Sprintf("%d/%d", charge.Current, charge.Max)
 }
 
-// VehicleFacilitySelectState は車体のマスへ付ける部品を選ぶメニュー。モジュール選択と同型で、
-// バックパックの部品のうちそのマスで付く場所が空いている物を並べ、選ぶと coord へ付けて閉じる。
+// VehicleFacilitySelectState は車体のマスへ付ける部品を選ぶメニュー
 type VehicleFacilitySelectState struct {
 	es.BaseState[w.World]
 
@@ -408,8 +424,7 @@ func (st *VehicleFacilitySelectState) Draw(_ w.World, screen *ebiten.Image) erro
 	return nil
 }
 
-// Fetch は世界から表示 props を構築する。候補はプレイヤーのバックパックから集める。
-// プレイヤー不在は握りつぶさず error で返して早期に検知する。
+// Fetch は世界から表示 props を構築する。候補はプレイヤーのバックパックから集める
 func (st *VehicleFacilitySelectState) Fetch(world w.World) (VehicleFacilitySelectProps, error) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
@@ -451,7 +466,6 @@ func (st *VehicleFacilitySelectState) DoAction(world w.World, action inputmapper
 }
 
 // placeFacilityChoice は候補一覧の idx の部品を coord へ付ける。範囲外の idx は付けず nil を返す。
-// 画面の選択状態から付けることを切り出し、UI ループを介さずに試験できるようにする。
 func placeFacilityChoice(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile], candidates []ecs.Entity, idx int) error {
 	if idx < 0 || idx >= len(candidates) {
 		return nil

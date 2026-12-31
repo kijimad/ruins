@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// cubeFuelCapacity は raw のキューブの行の燃料タンクの容量
-const cubeFuelCapacity consts.Heat = 3000
+// vanFuelCapacity は testutil.TestVan の燃料タンクの容量
+const vanFuelCapacity consts.Heat = 3000
 
 func TestMoveToBackpack_装備を外した直後にAPを上限で切り詰める(t *testing.T) {
 	t.Parallel()
@@ -113,35 +113,35 @@ func TestMoveToInstalled_モジュールの着脱で乗り物の燃料を上限�
 	world := testutil.InitTestWorld(t)
 	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
-	module, err := SpawnBackpackItem(world, "cube_fuel_module", 1)
+	module, err := SpawnBackpackItem(world, testutil.TestFuelModule, 1)
 	require.NoError(t, err)
 
 	// 装着で上限が伸びる。満タンだった現在値はそのまま
 	MoveToInstalled(world, module, vehicle, 0)
 	capacity, _ := query.EnergyCapacity(world, vehicle)
-	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(cubeFuelCapacity + 1500), gc.EnergyAmount(cubeFuelCapacity)}, []gc.EnergyAmount{capacity, world.Components.EnergyStore.Get(vehicle).Amount})
+	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(vanFuelCapacity + 1500), gc.EnergyAmount(vanFuelCapacity)}, []gc.EnergyAmount{capacity, world.Components.EnergyStore.Get(vehicle).Amount})
 
 	// 上限まで給油してから外すと、下がった上限まで切り詰める
-	world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(cubeFuelCapacity + 1500)
+	world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(vanFuelCapacity + 1500)
 	require.NoError(t, MoveToBackpack(world, module, player))
-	assert.Equal(t, gc.EnergyAmount(cubeFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount)
+	assert.Equal(t, gc.EnergyAmount(vanFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount)
 }
 
 func TestRefitOwner_能力値と燃料タンクを両方持つ実体はどちらも合わせ直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.Abilities.Add(vehicle, &gc.Abilities{Agility: gc.Ability{Base: 5}})
 	world.Components.TurnBased.Add(vehicle, &gc.TurnBased{AP: gc.IntPool{Current: 999, Max: 999}})
-	world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(cubeFuelCapacity) + 100
+	world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(vanFuelCapacity) + 100
 
 	refitOwner(world, vehicle)
 
 	assert.Equal(t, gc.IntPool{Current: 115, Max: 115}, world.Components.TurnBased.Get(vehicle).AP)
-	assert.Equal(t, gc.EnergyAmount(cubeFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount, "上限で切り詰める")
+	assert.Equal(t, gc.EnergyAmount(vanFuelCapacity), world.Components.EnergyStore.Get(vehicle).Amount, "上限で切り詰める")
 }
 
 func TestRemoveItem_持ち主が先に消えた物も消せる(t *testing.T) {

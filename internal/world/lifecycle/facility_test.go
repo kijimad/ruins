@@ -21,7 +21,7 @@ func parkedVehicleWithPlayer(t *testing.T) (w.World, ecs.Entity) {
 	world := testutil.InitTestWorld(t)
 	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	return world, vehicle
 }
@@ -140,7 +140,7 @@ func TestLocationFree_退避中ステージのpropは障害物にしない(t *te
 func TestLocationFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.Nil(t, query.GetSpatialIndex(world))
 

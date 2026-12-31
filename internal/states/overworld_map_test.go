@@ -28,7 +28,7 @@ func TestOverworldMapState_乗り物のチャンク位置を出す(t *testing.T)
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	_, err = lifecycle.SpawnVehicle(world, "test_van", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 
 	// プレイヤーを中央の乗り物と別チャンクへ動かす。同じチャンクだと乗り物は向きポインタに隠れる

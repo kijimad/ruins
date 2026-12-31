@@ -233,11 +233,8 @@ import (
 #Deployable: {
 	// 車体のマスのどこに付くか。同じマスでは場所ごとに1つまで付く
 	location!: #PartLocation
-	// 付いていると乗り物が持つ働き。乗り物の行の drive がこの数を求める
-	provides?: [...#PartRoleId]
-	if provides != _|_ {
-		provides_ref: [for x in provides {_partRoleIDs[x]}] @rawgen(-)
-	}
+	// 付いていると乗り物が持つ性質の値
+	stats?: [...#PartStat]
 
 	// 車体から外すのにも付けるのにも要る物。省くと何も要らない
 	mount?: #Requirements
@@ -250,23 +247,24 @@ import (
 	heatSource?: #HeatSource
 }
 
-// 部品の付く場所。下は車輪、真ん中は座席や収納や灯り、動力はペダルのような動かす仕組み
+// 部品の付く場所
 #PartLocation: "under" | "center" | "engine" @rawgen(prefix)
 
-// 部品の働き。raw の partRoles の行で、乗り物の行の drive が数を求める
-#PartRole: {
-	id!:   #PartRoleId
-	name!: #EntityName
+// 乗り物の性質。総重量1kgあたりに要る値 perKg を持つ
+#VehicleStat: {
+	id!:    #VehicleStatId
+	name!:  #EntityName
+	perKg!: number & >0
 }
 
-// 部品の働きの行の id
-#PartRoleId: #TableId @rawgen(defined)
+// 乗り物の性質の行の id
+#VehicleStatId: #TableId @rawgen(defined)
 
-// 運転に要る働き1つと、その数
-#DriveRequirement: {
-	role!:    #PartRoleId
-	role_ref: _partRoleIDs[role] @rawgen(-)
-	count!:   int & >=1
+// 部品が乗り物へ足す性質の値1つ
+#PartStat: {
+	stat!:    #VehicleStatId
+	stat_ref: _vehicleStatIDs[stat] @rawgen(-)
+	amount!:  int & >=1
 }
 
 // 器用さ。クリティカル率に影響する
@@ -1112,24 +1110,23 @@ import (
 // 乗り物 vehicles の行の id
 #VehicleId: #EntityID @rawgen(defined)
 
-// 乗って運転する物。車体は行の形のマスに部品を1つずつ付けたもので、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
+// 乗って運転する物。車体は行の形のマスに部品を付けたもの
 #Vehicle: {
 	id!:          #VehicleId
 	name!:        #EntityName
 	description!: #EntityDescription
-	// 車体のマス。形はこの行で決まり、遊びの中で変えない。マスにはいつもフレームがあり、部品はその上に付ける。
-	// 先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
+	// 車体のマス。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
 	body!:     [...#VehicleBodyTile] & [_, ...]
 	body_fits: true & len(body) <= 30 @rawgen(-)
 	// 車体のどのマスにも敷くフレームの絵。シートは field
 	frameSpriteKey!: #SpriteKey
-	// 運転に要る働きと数。付いた部品の provides を数えて足りれば走れる。省くといつでも走れる
-	drive?: [...#DriveRequirement]
+	// フレームの重さ。総重量に入る。省くと0
+	frameWeight?: #Weight
 	// 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
 	energyStore?: #EnergyStore & {max!: _}
 }
 
-// 車体の1マス。parts は生まれたときに付いている部品で、車体に付ける物の行を並べる
+// 車体の1マス。parts は生まれたときに付いている部品
 #VehicleBodyTile: {
 	dx!:    int
 	dy!:    int
@@ -1879,7 +1876,7 @@ import (
 	freshnessStages?:  [...#FreshnessStage]
 	materials?:        [...#Material]
 	toolCategories?:   [...#ToolCategory]
-	partRoles?:        [...#PartRole]
+	vehicleStats?:     [...#VehicleStat]
 	ammoKinds?:        [...#AmmoKind]
 	zones?:            [...#Zone]
 	timesOfDay?:       [...#TimeOfDay]
@@ -1917,7 +1914,7 @@ import (
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
 	facilityIds_unique:       {for i, x in facilities {(x.id): i}}         @rawgen(-)
 	toolCategoryIds_unique:   {for i, x in toolCategories {(x.id): i}}     @rawgen(-)
-	partRoleIds_unique:       {for i, x in partRoles {(x.id): i}}          @rawgen(-)
+	vehicleStatIds_unique:    {for i, x in vehicleStats {(x.id): i}}       @rawgen(-)
 	ammoKindIds_unique:       {for i, x in ammoKinds {(x.id): i}}          @rawgen(-)
 	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)
 	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
@@ -2023,12 +2020,11 @@ import (
 
 // レシピ
 #Recipe: {
-	id!:       #ItemId
-	id_ref:    _itemIDs[id] @rawgen(-)
-	name!:     #EntityName
-	requires!: #Requirements
+	id!:    #ItemId
+	id_ref: _itemIDs[id] @rawgen(-)
+	name!:  #EntityName
 	// 材料は1つ以上。道具だけでは作れない
-	inputs_nonempty: true & len(requires.inputs) > 0 @rawgen(-)
+	requires!: #Requirements & {inputs!: [_, ...]}
 }
 
 // 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする

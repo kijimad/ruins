@@ -38,7 +38,7 @@ func TestNewVehicleMenuState_モジュールと設備と情報を並べ運転は
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{
@@ -73,7 +73,7 @@ func TestGetInteractionActions_車体のどのマスからもメニューと運�
 			lifecycle.StartDriving(world, vehicle)
 		}, want: []string{"Stop driving"}},
 		{name: "他の乗り物を運転している間は運転するを出さない", at: center, setup: func(world w.World, _ ecs.Entity) {
-			other, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+			other, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 30, Y: 10})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, other)
 		}, want: []string{"Open vehicle menu"}},
@@ -84,7 +84,7 @@ func TestGetInteractionActions_車体のどのマスからもメニューと運�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, tt.at, "ash")
 			require.NoError(t, err)
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
 			tt.setup(world, vehicle)
 
@@ -99,7 +99,7 @@ func TestExecuteInteraction_運転するとやめるで停めた印を付け外�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	parked := make([]bool, 0, 2)
