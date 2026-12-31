@@ -69,8 +69,6 @@ const (
 	BehaviorSearch BehaviorName = "Search"
 	// BehaviorToggle は持っている物か隣に置いてある物のスイッチを点け消しする
 	BehaviorToggle BehaviorName = "Toggle"
-	// BehaviorRepair は隣にある壊れた置物を、要る物を揃えて直す
-	BehaviorRepair BehaviorName = "Repair"
 )
 
 // Activity は実行中のアクティビティを保持するコンポーネント

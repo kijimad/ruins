@@ -3,6 +3,7 @@ package overworld
 import (
 	"fmt"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"testing"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -811,4 +813,23 @@ func TestSpawnFacility_敵のマスに倍率を確率として掛ける(t *testi
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestReplaceWrecks_施設のマスの残骸だけを乗り物に置き換える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	require.NoError(t, err)
+	inside, err := lifecycle.SpawnProp(world, "broken_bicycle", 5, 5)
+	require.NoError(t, err)
+	outside, err := lifecycle.SpawnProp(world, "broken_bicycle", 20, 5)
+	require.NoError(t, err)
+
+	require.NoError(t, replaceWrecks(world, map[plane.Coord[consts.Tile]]bool{{X: 5, Y: 5}: true}, rand.New(rand.NewPCG(1, 0x7))))
+
+	vehicles := query.VehiclesOnStage(world)
+	require.Len(t, vehicles, 1)
+	assert.Equal(t, []any{false, true, plane.Coord[consts.Tile]{X: 5, Y: 5}}, []any{
+		world.ECS.Alive(inside), world.ECS.Alive(outside), world.Components.GridElement.Get(vehicles[0]).Coord,
+	}, "施設のマスの残骸は乗り物になり、外の残骸は残る")
 }

@@ -426,11 +426,13 @@ func TestDriver_MaybeShift_乗り物が南端の行に入ると警告する(t *t
 		name     string
 		vehicleY consts.Tile
 		wantLog  bool
+		broken   bool
 	}{
 		// 中央行の乗り物はシフトで南端の行へ移る
-		{"中央行の乗り物は南端に入るので警告する", testChunkH + 5, true},
+		{"中央行の乗り物は南端に入るので警告する", testChunkH + 5, true, false},
 		// 北端行の乗り物はシフトで中央行へ移るだけ
-		{"北端行の乗り物は南端に入らないので警告しない", 5, false},
+		{"北端行の乗り物は南端に入らないので警告しない", 5, false, false},
+		{"壊れた部品を持つ乗り物は残骸と見分けられないので警告しない", testChunkH + 5, false, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -441,6 +443,9 @@ func TestDriver_MaybeShift_乗り物が南端の行に入ると警告する(t *t
 			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, vehicle)
+			if tt.broken {
+				world.Components.Charge.Get(query.BodyFrames(world, vehicle)[0]).Current = 0
+			}
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
 			world.Components.GridElement.Get(player).Y = 0

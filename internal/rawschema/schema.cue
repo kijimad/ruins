@@ -240,8 +240,13 @@ import (
 	heatSource?: #HeatSource
 }
 
-// 車体の枠の印。値を持たない
-#VehicleFrame: {}
+// 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が0の枠を持つ乗り物は運転できない
+#VehicleFrame: {
+	// 同じ種類の枠と取り替えるのに要る物。外すことと付けることを1回で行う
+	replace!: #Requirements
+	// 外さずにその場で耐久を満たすのに要る物。省くと溶接で直せない
+	weld?: #Requirements
+}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100
@@ -1263,6 +1268,11 @@ import (
 		charge!: _ @rawgen(-)
 	}
 
+	// 車体の枠は耐久を部品の傷みに使う
+	if deployable != _|_ if deployable.frame != _|_ {
+		charge!: _ @rawgen(-)
+	}
+
 	// 耐久とためた量は同じ残りとして束ねと表示に出るので、1つの行は片方だけを持つ
 	if charge != _|_ {
 		energyStore_absent: true & energyStore == _|_ @rawgen(-)
@@ -1693,7 +1703,7 @@ import (
 	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
-	repair?:          #Repair
+	wreck?:           #Wreck
 	// 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
 	tool?: #Tool
 
@@ -1971,11 +1981,10 @@ import (
 	level!: #SkillLevel & >=1
 }
 
-// 壊れた置物の直し方。要る物が揃ったら一度に直し、置物は into の乗り物になる
-#Repair: {
-	into!:     #VehicleId
-	into_ref:  _vehicleIDs[into] @rawgen(-)
-	requires!: #Requirements
+// 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、傷んだ枠を持つ vehicle の乗り物として置き換わる
+#Wreck: {
+	vehicle!:    #VehicleId
+	vehicle_ref: _vehicleIDs[vehicle] @rawgen(-)
 }
 
 // レシピ素材

@@ -371,3 +371,40 @@ func TestOnAnyVehicleBody_どれかの車体のマスか(t *testing.T) {
 		query.OnAnyVehicleBody(world, at(11, 10)),
 	})
 }
+
+func TestBrokenFrames_FrameAt_耐久の尽きた枠とマスの枠を引く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
+	require.NoError(t, err)
+	frames := query.BodyFrames(world, bike)
+	require.Len(t, frames, 2)
+	world.Components.Charge.Get(frames[1]).Current = 0
+
+	rear, ok := query.FrameAt(world, bike, at(10, 11))
+	_, outside := query.FrameAt(world, bike, at(10, 12))
+	assert.Equal(t, []any{[]ecs.Entity{frames[1]}, frames[1], true, false}, []any{query.BrokenFrames(world, bike), rear, ok, outside})
+}
+
+func TestSparePart_持ち物の同じ種類の枠のうち耐久の一番多い物を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
+	require.NoError(t, err)
+	rear := query.BodyFrames(world, bike)[1]
+	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	require.NoError(t, err)
+	world.Components.Charge.Get(worn).Current = 5
+	good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+	require.NoError(t, err)
+
+	spare, ok := query.SparePart(world, player, rear)
+
+	assert.Equal(t, []any{good, true}, []any{spare, ok})
+}

@@ -1,9 +1,11 @@
 package overworld
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -159,8 +161,39 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 		}
 	}
 
+	// 残骸は施設の置物をすべて置いてから乗り物に置き換える。先に置き換えると、あとから置く置物と車体が重なる。
+	// ストリームは戦利品の 0x4、敵の 0x5、建物の扉の 0x6 と分ける
+	if err := replaceWrecks(world, occupied, rand.New(rand.NewPCG(seed, 0x7))); err != nil {
+		return nil, nil, fmt.Errorf("facility %q wreck: %w", fac, err)
+	}
+
 	isWall := func(lx, ly consts.Tile) bool { return wallAt(int(lx-ox), int(ly-oy)) }
 	return isWall, occupied, nil
+}
+
+// replaceWrecks は施設のマス area に置いた残骸を、上から下、左から右の順に乗り物へ置き換える。順を決めて同じ種から同じ傷みにする
+func replaceWrecks(world w.World, area map[plane.Coord[consts.Tile]]bool, rng *rand.Rand) error {
+	var wrecks []ecs.Entity
+	q := query.ActiveFilter2[gc.Wreck, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		if area[g.Coord] {
+			wrecks = append(wrecks, q.Entity())
+		}
+	}
+	slices.SortFunc(wrecks, func(a, b ecs.Entity) int {
+		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
+		if ca.Y != cb.Y {
+			return cmp.Compare(ca.Y, cb.Y)
+		}
+		return cmp.Compare(ca.X, cb.X)
+	})
+	for _, wreck := range wrecks {
+		if _, _, err := lifecycle.ReplaceWreck(world, wreck, rng); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // checkFacilityGround は下地を残すマス pos の下に、土の地面のタイルが置かれていることを確かめる

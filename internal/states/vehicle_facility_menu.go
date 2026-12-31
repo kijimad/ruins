@@ -3,6 +3,7 @@ package states
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -18,6 +19,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -152,6 +154,7 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile])
 					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilitySelectState(vehicle, coord)}}, nil
 				}})
 			}
+			choices = append(choices, partChoices(world, vehicle, coord)...)
 			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
 				return es.Transition[w.World]{Type: es.TransPop}, nil
 			}})
@@ -160,28 +163,106 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile])
 	}
 }
 
-// newVehicleFacilityCellMenuState は車体の設備のマスで、移すか外すかを選ぶメニューを開くファクトリを返す。move は移し始める。点け消しは隣に立って行う
-func newVehicleFacilityCellMenuState(facility ecs.Entity, move func()) es.StateFactory[w.World] {
+// newVehicleFacilityCellMenuState は車体の設備のマスで、移すか外すか、下の部品を直すかを選ぶメニューを開くファクトリを返す。
+// move は移し始める。点け消しは隣に立って行う
+func newVehicleFacilityCellMenuState(vehicle, facility ecs.Entity, move func()) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
-			choices := []Choice{
-				{Label: query.T(world, "Move facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
+			parts := partChoices(world, vehicle, world.Components.GridElement.Get(facility).Coord)
+			choices := make([]Choice, 0, 3+len(parts))
+			choices = append(choices,
+				Choice{Label: query.T(world, "Move facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
 					move()
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}},
-				{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
+				Choice{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
 					if err := removeFacility(world, facility); err != nil {
 						return es.Transition[w.World]{}, err
 					}
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}},
-				{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
-					return es.Transition[w.World]{Type: es.TransPop}, nil
-				}},
-			}
+			)
+			choices = append(choices, parts...)
+			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
+				return es.Transition[w.World]{Type: es.TransPop}, nil
+			}})
 			return query.GetEntityName(facility, world), choices
 		}), nil
 	}
+}
+
+// partChoices は車体の coord のマスの部品を、取り替えるか溶接するかの選択肢を返す。溶接は傷んだ部品で、溶接で直せるときだけ出す。
+// 要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
+func partChoices(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []Choice {
+	frame, ok := query.FrameAt(world, vehicle, coord)
+	if !ok {
+		return nil
+	}
+	choices := []Choice{{Label: query.T(world, "Replace part"), Run: func(world w.World) (es.Transition[w.World], error) {
+		return es.Transition[w.World]{Type: es.TransPop}, replacePart(world, frame)
+	}}}
+	charge := world.Components.Charge.Get(frame)
+	if world.Components.VehicleFrame.Get(frame).Weld != nil && charge.Current < charge.Max {
+		choices = append(choices, Choice{Label: query.T(world, "Weld part"), Run: func(world w.World) (es.Transition[w.World], error) {
+			return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, frame)
+		}})
+	}
+	return choices
+}
+
+// replacePart はプレイヤーが部品 frame を取り替え、結果をログに出す
+func replacePart(world w.World, frame ecs.Entity) error {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	name := gamelog.Tag("item", query.GetEntityName(frame, world))
+	logger := gamelog.New(query.GetGameLog(world))
+	check, _ := gameaction.ReplaceCheck(world, player, frame)
+	if !check.Met() {
+		logger.Markup(query.T(world, "Not enough to replace %s: %s", name, missingLabels(world, check))).Log()
+		return nil
+	}
+	if _, err := gameaction.ReplacePart(world, player, frame); err != nil {
+		if !errors.Is(err, gameaction.ErrNoSparePart) {
+			return err
+		}
+		logger.Markup(query.T(world, "You have no spare %s.", name)).Log()
+		return nil
+	}
+	logger.Markup(query.T(world, "You replaced %s.", name)).Log()
+	return nil
+}
+
+// weldPart はプレイヤーが部品 frame を溶接し、結果をログに出す
+func weldPart(world w.World, frame ecs.Entity) error {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	name := gamelog.Tag("item", query.GetEntityName(frame, world))
+	logger := gamelog.New(query.GetGameLog(world))
+	check, _ := gameaction.WeldCheck(world, player, frame)
+	if !check.Met() {
+		logger.Markup(query.T(world, "Not enough to weld %s: %s", name, missingLabels(world, check))).Log()
+		return nil
+	}
+	if err := gameaction.WeldPart(world, player, frame); err != nil {
+		return err
+	}
+	logger.Markup(query.T(world, "You welded %s.", name)).Log()
+	return nil
+}
+
+// missingLabels は check のうち満たしていない行の文言を、読点でつないで返す
+func missingLabels(world w.World, check gameaction.RequirementCheck) string {
+	var missing []string
+	for _, line := range check.Lines(world) {
+		if !line.Met {
+			missing = append(missing, line.Label)
+		}
+	}
+	return strings.Join(missing, ", ")
 }
 
 // removeFacility は設備 prop を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
@@ -227,7 +308,7 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 	case hud.FacilityCellUsed:
 		return es.Transition[w.World]{
 			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilityCellMenuState(facility, func() { st.moving = facility })},
+			NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilityCellMenuState(st.vehicle, facility, func() { st.moving = facility })},
 		}, nil
 	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
@@ -268,7 +349,12 @@ func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyVie
 	case hud.FacilityCellUsed:
 		return query.GetEntityName(facility, world)
 	case hud.FacilityCellEmpty:
-		return query.T(world, "Empty")
+		frame, ok := query.FrameAt(world, st.vehicle, coord)
+		if !ok {
+			return query.T(world, "Empty")
+		}
+		charge := world.Components.Charge.Get(frame)
+		return query.T(world, "Empty, %s %d/%d", query.GetEntityName(frame, world), charge.Current, charge.Max)
 	case hud.FacilityCellOutside:
 		return ""
 	default:

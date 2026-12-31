@@ -1,7 +1,9 @@
 package query
 
 import (
+	"cmp"
 	"math"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -136,6 +138,56 @@ func BodyFacilities(world w.World, vehicle ecs.Entity) []ecs.Entity {
 		_, _, _, g := q.Get()
 		if set[g.Coord] {
 			out = append(out, q.Entity())
+		}
+	}
+	return out
+}
+
+// BodyFrames は vehicle の車体の枠を、マスの上から下、左から右の順で返す
+func BodyFrames(world w.World, vehicle ecs.Entity) []ecs.Entity {
+	var out []ecs.Entity
+	for _, e := range BodyFacilities(world, vehicle) {
+		if world.Components.VehicleFrame.Has(e) {
+			out = append(out, e)
+		}
+	}
+	slices.SortFunc(out, func(a, b ecs.Entity) int {
+		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
+		if ca.Y != cb.Y {
+			return cmp.Compare(ca.Y, cb.Y)
+		}
+		return cmp.Compare(ca.X, cb.X)
+	})
+	return out
+}
+
+// FrameAt は vehicle の車体の coord のマスの枠を返す。無ければ ok は偽
+func FrameAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
+	for _, f := range BodyFrames(world, vehicle) {
+		if world.Components.GridElement.Get(f).Coord == coord {
+			return f, true
+		}
+	}
+	return gc.InvalidEntity, false
+}
+
+// FrameBroken は枠 frame の耐久が尽きているかを返す。耐久を持たない枠は壊れない
+func FrameBroken(world w.World, frame ecs.Entity) bool {
+	return world.Components.Charge.Has(frame) && world.Components.Charge.Get(frame).Current <= 0
+}
+
+// Drivable は vehicle が壊れた部品を持たず、運転できる乗り物かを返す。壊れた部品を持つ乗り物は世界に置かれた残骸と
+// 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
+func Drivable(world w.World, vehicle ecs.Entity) bool {
+	return len(BrokenFrames(world, vehicle)) == 0
+}
+
+// BrokenFrames は vehicle の車体の枠のうち、耐久の尽きたものを BodyFrames の順で返す。1つでもあれば運転できない
+func BrokenFrames(world w.World, vehicle ecs.Entity) []ecs.Entity {
+	var out []ecs.Entity
+	for _, f := range BodyFrames(world, vehicle) {
+		if FrameBroken(world, f) {
+			out = append(out, f)
 		}
 	}
 	return out

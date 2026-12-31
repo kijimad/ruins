@@ -817,7 +817,7 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
 }
 
-func TestNewPropSpec_直し方を持つ置物は直す相互作用と直し方を持つ(t *testing.T) {
+func TestNewPropSpec_残骸の置物は置き換わる乗り物を持つ(t *testing.T) {
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
@@ -825,14 +825,26 @@ func TestNewPropSpec_直し方を持つ置物は直す相互作用と直し方�
 	spec, err := NewPropSpec(raws, "broken_bicycle")
 	require.NoError(t, err)
 
-	require.NotNil(t, spec.Repair)
-	assert.Equal(t, gc.Repair{
-		Into: "bicycle",
-		Requires: gc.Requirements{
-			Inputs: []gc.RecipeInput{{ID: "rusted_chain", Amount: 1}, {ID: "brown_gear", Amount: 1}},
-			Tools:  []gc.ToolRequirement{{Category: "prying", Grade: 1}},
+	require.NotNil(t, spec.Wreck)
+	assert.Equal(t, gc.Wreck{Vehicle: "bicycle"}, *spec.Wreck)
+}
+
+func TestNewItemSpec_枠は耐久と取り替えと溶接に要る物を持つ(t *testing.T) {
+	t.Parallel()
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+
+	spec, err := NewItemSpec(raws, "bicycle_rear")
+	require.NoError(t, err)
+
+	require.NotNil(t, spec.VehicleFrame)
+	assert.Equal(t, gc.VehicleFrame{
+		Replace: gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
+		Weld: &gc.Requirements{
+			Inputs: []gc.RecipeInput{{ID: "scrap_iron", Amount: 1}},
+			Tools:  []gc.ToolRequirement{{Category: "welding", Grade: 1}},
 			Skills: []gc.SkillRequirement{{ID: "mechanic", Level: 1}},
 		},
-	}, *spec.Repair)
-	assert.Contains(t, spec.Interactable.Interactions, gc.InteractionRepair)
+	}, *spec.VehicleFrame)
+	assert.Equal(t, gc.Charge{Current: 40, Max: 40}, *spec.Charge)
 }

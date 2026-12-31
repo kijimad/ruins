@@ -7406,17 +7406,47 @@ msgstr "自転車の後ろの半分。サドルとチェーンと後輪が付い
 msgid "Cannot sleep on a vehicle."
 msgstr "乗り物の上では眠れない。"
 
-msgid "Repair %s (%s)"
-msgstr "%sを直す (%s)"
+msgid "Welder"
+msgstr "溶接機"
 
-msgid "Not enough to repair: %s"
-msgstr "直すのに足りない: %s"
+msgid "A portable arc welder with its cable and torch. It joins steel, so a damaged vehicle part can be mended without taking it off."
+msgstr "ケーブルとトーチの付いた持ち運べるアーク溶接機。鋼をつなぐので、傷んだ乗り物の部品を外さずに直せる。"
 
-msgid "There is no room to repair %s."
-msgstr "%sを直す場所が空いていない。"
+msgid "Welding"
+msgstr "溶接"
 
-msgid "You repaired it into %s."
-msgstr "直して%sにした。"
+msgid "%s is broken."
+msgstr "%sが壊れている。"
 
-msgid "Repair into %s:"
-msgstr "直すと%sになる:"
+msgid "Empty, %s %d/%d"
+msgstr "空き、%s %d/%d"
+
+msgid "Replace part"
+msgstr "部品を取り替える"
+
+msgid "Weld part"
+msgstr "部品を溶接する"
+
+msgid "Replace:"
+msgstr "取り替え:"
+
+msgid "Weld:"
+msgstr "溶接:"
+
+msgid "Spare %s"
+msgstr "予備の%s"
+
+msgid "Not enough to replace %s: %s"
+msgstr "%sを取り替えるのに足りない: %s"
+
+msgid "Not enough to weld %s: %s"
+msgstr "%sを溶接するのに足りない: %s"
+
+msgid "You have no spare %s."
+msgstr "予備の%sを持っていない。"
+
+msgid "You replaced %s."
+msgstr "%sを取り替えた。"
+
+msgid "You welded %s."
+msgstr "%sを溶接した。"

@@ -7440,6 +7440,25 @@
     pack = "1d1"
 
 [[itemGroups]]
+  id = "vehicle_parts"
+  name = "乗り物の部品"
+
+  [[itemGroups.entries]]
+    id = "bicycle_front"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "bicycle_rear"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "welder"
+    pack = "1d1"
+    weight = 1
+
+[[itemGroups]]
   id = "healing_item"
   name = "回復アイテム"
 
@@ -10258,6 +10277,12 @@
     minDanger = 1
     weight = 1
 
+  [[itemTables.entries]]
+    id = "vehicle_parts"
+    maxDanger = 30
+    minDanger = 1
+    weight = 1
+
 [[itemTables]]
   id = "store_shelf"
   name = "商品棚"
@@ -10440,6 +10465,12 @@
     minDanger = 1
     weight = 2
 
+  [[itemTables.entries]]
+    id = "vehicle_parts"
+    maxDanger = 30
+    minDanger = 1
+    weight = 1
+
 [[itemTables]]
   id = "classified_case"
   name = "研究所の機密ケース"
@@ -10618,6 +10649,12 @@
     minDanger = 1
     weight = 1
 
+  [[itemTables.entries]]
+    id = "vehicle_parts"
+    maxDanger = 100
+    minDanger = 1
+    weight = 1
+
 [[itemTables]]
   id = "debug_crate"
   name = "Debug crate"
@@ -10642,6 +10679,19 @@
     maxDanger = 100
     minDanger = 0
     weight = 1
+
+[[items]]
+  description = "A portable arc welder with its cable and torch. It joins steel, so a damaged vehicle part can be mended without taking it off."
+  id = "welder"
+  material = "metal"
+  name = "Welder"
+  spriteKey = "welder"
+  spriteSheetName = "field"
+  value = 400
+  weight = "12 kg"
+  [items.tool]
+    categories = ["welding"]
+    grade = 1
 
 [[items]]
   description = "A torch. Light it with a fire starter. Anything that burns can be added to keep it going."
@@ -20235,8 +20285,28 @@
   spriteSheetName = "field"
   value = 30
   weight = "6 kg"
+  [items.charge]
+    max = 40
   [items.deployable]
     [items.deployable.frame]
+      [items.deployable.frame.replace]
+
+        [[items.deployable.frame.replace.tools]]
+          category = "prying"
+          grade = 1
+      [items.deployable.frame.weld]
+
+        [[items.deployable.frame.weld.inputs]]
+          amount = 1
+          id = "scrap_iron"
+
+        [[items.deployable.frame.weld.skills]]
+          id = "mechanic"
+          level = 1
+
+        [[items.deployable.frame.weld.tools]]
+          category = "welding"
+          grade = 1
 
 [[items]]
   description = "The rear half of a bicycle, with the saddle, the chain and the rear wheel."
@@ -20247,8 +20317,28 @@
   spriteSheetName = "field"
   value = 30
   weight = "7 kg"
+  [items.charge]
+    max = 40
   [items.deployable]
     [items.deployable.frame]
+      [items.deployable.frame.replace]
+
+        [[items.deployable.frame.replace.tools]]
+          category = "prying"
+          grade = 1
+      [items.deployable.frame.weld]
+
+        [[items.deployable.frame.weld.inputs]]
+          amount = 1
+          id = "scrap_iron"
+
+        [[items.deployable.frame.weld.skills]]
+          id = "mechanic"
+          level = 1
+
+        [[items.deployable.frame.weld.tools]]
+          category = "welding"
+          grade = 1
 
 [[items]]
   description = "A steel frame that makes up the body of a cube."
@@ -20259,8 +20349,32 @@
   spriteSheetName = "field"
   value = 40
   weight = "2 kg"
+  [items.charge]
+    max = 100
   [items.deployable]
     [items.deployable.frame]
+      [items.deployable.frame.replace]
+
+        [[items.deployable.frame.replace.skills]]
+          id = "mechanic"
+          level = 2
+
+        [[items.deployable.frame.replace.tools]]
+          category = "prying"
+          grade = 1
+      [items.deployable.frame.weld]
+
+        [[items.deployable.frame.weld.inputs]]
+          amount = 2
+          id = "scrap_iron"
+
+        [[items.deployable.frame.weld.skills]]
+          id = "mechanic"
+          level = 2
+
+        [[items.deployable.frame.weld.tools]]
+          category = "welding"
+          grade = 1
 
 [[items]]
   description = "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or a vehicle."
@@ -24197,29 +24311,12 @@
   seeThrough = true
   [props.passable]
     cost = 150
-  [props.repair]
-    into = "bicycle"
-    [props.repair.requires]
-
-      [[props.repair.requires.inputs]]
-        amount = 1
-        id = "rusted_chain"
-
-      [[props.repair.requires.inputs]]
-        amount = 1
-        id = "brown_gear"
-
-      [[props.repair.requires.skills]]
-        id = "mechanic"
-        level = 1
-
-      [[props.repair.requires.tools]]
-        category = "prying"
-        grade = 1
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bicycle"
     spriteSheetName = "field"
+  [props.wreck]
+    vehicle = "bicycle"
 
 [[props]]
   description = "口を縛ったゴミ袋の山"
@@ -29449,6 +29546,11 @@
 [[toolCategories]]
   id = "cookware"
   name = "Cookware"
+
+[[toolCategories]]
+  id = "welding"
+  name = "Welding"
+  skill = "mechanic"
 
 [[trailSteps]]
   id = "forest_trails"

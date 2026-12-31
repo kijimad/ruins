@@ -11,13 +11,19 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// VehicleTiles は乗り物のタイル座標を集めて返す。マクロ地図のマーカー用。
+// VehicleTiles は運転できる乗り物のタイル座標を集めて返す。マクロ地図のマーカー用。
 // 位置は GridElement から常に導けるので保持せず、読み取り時に集める。
 func VehicleTiles(world w.World) []plane.Coord[consts.Tile] {
 	var out []plane.Coord[consts.Tile]
 	q := ActiveFilter2[gc.GridElement, gc.Vehicle](world).Query()
+	var vehicles []ecs.Entity
 	for q.Next() {
-		out = append(out, world.Components.GridElement.Get(q.Entity()).Coord)
+		vehicles = append(vehicles, q.Entity())
+	}
+	for _, v := range vehicles {
+		if Drivable(world, v) {
+			out = append(out, world.Components.GridElement.Get(v).Coord)
+		}
 	}
 	return out
 }
@@ -77,6 +83,27 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 		}
 	}
 	return items
+}
+
+// SparePart は owner のバックパックにある、枠 frame と同じ種類の枠のうち、耐久の一番多い物を返す。無ければ ok は偽
+func SparePart(world w.World, owner, frame ecs.Entity) (ecs.Entity, bool) {
+	id := world.Components.ItemSource.Get(frame).ID
+	best, bestCharge := gc.InvalidEntity, -1
+	q := ecs.NewFilter3[gc.LocationInBackpack, gc.VehicleFrame, gc.ItemSource](world.ECS).Query()
+	for q.Next() {
+		loc, _, src := q.Get()
+		if loc.Owner != owner || src.ID != id {
+			continue
+		}
+		charge := 0
+		if world.Components.Charge.Has(q.Entity()) {
+			charge = world.Components.Charge.Get(q.Entity()).Current
+		}
+		if charge > bestCharge {
+			best, bestCharge = q.Entity(), charge
+		}
+	}
+	return best, best != gc.InvalidEntity
 }
 
 // BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
@@ -195,32 +222,39 @@ func VehicleFuelTotal(world w.World, vehicle ecs.Entity) consts.Heat {
 }
 
 // ActiveVehicle は現ステージで、プレイヤーにとっての今の乗り物を返す。運転している乗り物があればそれを、無ければ
-// プレイヤーに一番近い乗り物を返す。クエリの順は運転の付け外しでアーキタイプが変わると入れ替わるので、順には頼らない。
-// プレイヤーがいなければ見つけた最初の乗り物を返す。ダンジョンなど乗り物のいないステージでは false
+// プレイヤーに一番近い運転できる乗り物を返す。クエリの順は運転の付け外しでアーキタイプが変わると入れ替わるので、順には頼らない。
+// プレイヤーがいなければ見つけた最初の運転できる乗り物を返す。ダンジョンなど乗り物のいないステージでは false
 func ActiveVehicle(world w.World) (ecs.Entity, bool) {
 	if vehicle, ok := DrivenVehicle(world); ok {
 		return vehicle, true
 	}
+	var drivable []ecs.Entity
+	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
+	var vehicles []ecs.Entity
+	for q.Next() {
+		vehicles = append(vehicles, q.Entity())
+	}
+	for _, v := range vehicles {
+		if Drivable(world, v) {
+			drivable = append(drivable, v)
+		}
+	}
+	if len(drivable) == 0 {
+		return gc.InvalidEntity, false
+	}
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
-		q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
-		defer q.Close()
-		if !q.Next() {
-			return gc.InvalidEntity, false
-		}
-		return q.Entity(), true
+		return drivable[0], true
 	}
 	from := world.Components.GridElement.Get(player).Coord
 	best, bestDist := gc.InvalidEntity, 0
-	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		d := plane.Chebyshev(from, g.Coord)
+	for _, v := range drivable {
+		d := plane.Chebyshev(from, world.Components.GridElement.Get(v).Coord)
 		if best == gc.InvalidEntity || d < bestDist {
-			best, bestDist = q.Entity(), d
+			best, bestDist = v, d
 		}
 	}
-	return best, best != gc.InvalidEntity
+	return best, true
 }
 
 // DrivenVehicle は現ステージで運転している乗り物を返す。運転している乗り物は Deployed を持たない

@@ -259,9 +259,10 @@ func (dr *Driver) dropVehiclesInSouthRow(world w.World) {
 }
 
 // warnStrandedVehicle は次の北シフトで破棄される南端の行に車体が掛かる乗り物があればログで警告する。
+// 運転できる乗り物だけを知らせる。理由は query.Drivable
 func (dr *Driver) warnStrandedVehicle(world w.World) {
 	for _, vehicle := range query.VehiclesOnStage(world) {
-		if dr.bodyInSouthRow(world, vehicle) {
+		if query.Drivable(world, vehicle) && dr.bodyInSouthRow(world, vehicle) {
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "The vehicle is too far behind. Go further north and it will be left behind.")).
 				Log()

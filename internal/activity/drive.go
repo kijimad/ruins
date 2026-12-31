@@ -103,7 +103,7 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 	return nil
 }
 
-// checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。塞がっているときと燃料が足りないときは UserError を返す。
+// checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。壊れた部品があるときと塞がっているときと燃料が足りないときは UserError を返す。
 // 運転はプレイヤーを車体と同じだけ動かすので、車体から外れていれば検査していないマスへ移さないよう動かさない。
 // 燃料タンクを持たない乗り物は燃料を使わない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
@@ -112,6 +112,9 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	}
 	if !query.PlayerOnVehicleBody(world, p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
+	}
+	if broken := query.BrokenFrames(world, p.Vehicle); len(broken) > 0 {
+		return 0, &UserError{Msg: query.T(world, "%s is broken.", query.GetEntityName(broken[0], world))}
 	}
 	tiles := query.BodyTiles(world, p.Vehicle)
 	dir := p.Dir

@@ -99,8 +99,8 @@ func TestVehicleFacilityMenu_cursorContentがマスの内容名を返す(t *test
 		"設備": st.cursorContent(world, query.NewBodyView(world, st.vehicle), used),
 	}
 	assert.Equal(t, map[string]string{
-		"位置": query.T(world, "Empty"),
-		"空き": query.T(world, "Empty"),
+		"位置": query.T(world, "Empty, %s %d/%d", "Cube Frame", 100, 100),
+		"空き": query.T(world, "Empty, %s %d/%d", "Cube Frame", 100, 100),
 		"外":  "",
 		"設備": query.GetEntityName(item, world),
 	}, got)
@@ -255,7 +255,7 @@ func TestVehicleFacilityCellMenu_点け消しを出さず外すと閉じるだ�
 	lamp := place("deployable_lamp", -2)
 	world.Components.Switch.Get(lamp).On = true
 	choices := func(facility ecs.Entity) []Choice {
-		st, err := newVehicleFacilityCellMenuState(facility, func() {})()
+		st, err := newVehicleFacilityCellMenuState(vehicle, facility, func() {})()
 		require.NoError(t, err)
 		menu, ok := st.(*ChoiceMenuState)
 		require.True(t, ok)
@@ -270,7 +270,7 @@ func TestVehicleFacilityCellMenu_点け消しを出さず外すと閉じるだ�
 		}
 		return out
 	}
-	want := []string{query.T(world, "Move facility"), query.T(world, "Remove facility"), query.T(world, "Close")}
+	want := []string{query.T(world, "Move facility"), query.T(world, "Remove facility"), query.T(world, "Replace part"), query.T(world, "Close")}
 	assert.Equal(t, [][]string{want, want}, [][]string{labels(storage), labels(lamp)}, "点け消しは隣に立って行う")
 
 	_, err = choices(lamp)[1].Run(world)
@@ -295,7 +295,7 @@ func TestVehicleTileMenu_空きマスでは設備を置くかを選ぶ(t *testin
 		return out
 	}
 
-	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}))
+	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Replace part"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}))
 }
 
 func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出す(t *testing.T) {
@@ -308,7 +308,7 @@ func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出�
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnStorageItem(world, "stone", 1, storage)
 	require.NoError(t, err)
-	st, err := newVehicleFacilityCellMenuState(storage, func() {})()
+	st, err := newVehicleFacilityCellMenuState(vehicle, storage, func() {})()
 	require.NoError(t, err)
 	menu, ok := st.(*ChoiceMenuState)
 	require.True(t, ok)
@@ -328,4 +328,44 @@ func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出�
 	entries := query.GetGameLog(world).GetRecentEntries(1)
 	require.Len(t, entries, 1)
 	assert.Equal(t, query.T(world, "Cannot remove: empty its contents first."), entries[0].Text())
+}
+
+func TestVehicleTileMenu_傷んだ部品は取り替えと溶接を選べ結果をログに出す(t *testing.T) {
+	t.Parallel()
+	world, _, vehicle := parkedFacilityState(t)
+	query.GetUserSettings(world).Language = "en"
+	coord := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	frame, ok := query.FrameAt(world, vehicle, coord)
+	require.True(t, ok)
+	world.Components.Charge.Get(frame).Current = 10
+	st, err := newVehicleTileMenuState(vehicle, coord)()
+	require.NoError(t, err)
+	menu, ok := st.(*ChoiceMenuState)
+	require.True(t, ok)
+	_, choices := menu.provide(world)
+	labels := make([]string, len(choices))
+	for i, c := range choices {
+		labels[i] = c.Label
+	}
+	require.Equal(t, []string{"Replace part", "Weld part", "Close"}, labels)
+
+	_, err = choices[0].Run(world)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+	require.NoError(t, err)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	world.Components.Skills.Get(player).Get("mechanic").Value = 2
+	_, err = choices[0].Run(world)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	require.NoError(t, err)
+	_, err = choices[0].Run(world)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{
+		"Not enough to replace Cube Frame: Prying 0/1, Mechanic 0/2",
+		"You have no spare Cube Frame.",
+		"You replaced Cube Frame.",
+	}, query.GetGameLog(world).GetHistory())
 }

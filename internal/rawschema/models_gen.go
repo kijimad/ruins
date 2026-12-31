@@ -2496,8 +2496,6 @@ type Prop struct {
 	// RemainsId 壊れたときに足元へ残す跡。省くと何も残さない
 	RemainsId *RemainsId `json:"remainsId,omitempty"`
 
-	Repair *Repair `json:"repair,omitempty"`
-
 	// SeeThrough 偽か書き忘れだと見通せない
 	SeeThrough bool `json:"seeThrough"`
 
@@ -2517,6 +2515,8 @@ type Prop struct {
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
+
+	Wreck *Wreck `json:"wreck,omitempty"`
 }
 
 // PropId 置物 props の行の id
@@ -2822,13 +2822,6 @@ type Remedy struct {
 	Potency Potency `json:"potency"`
 
 	Treats []ConditionTypeName `json:"treats"`
-}
-
-// Repair 壊れた置物の直し方。要る物が揃ったら一度に直し、置物は into の乗り物になる
-type Repair struct {
-	Into VehicleId `json:"into"`
-
-	Requires Requirements `json:"requires"`
 }
 
 // Requirements 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
@@ -3656,8 +3649,14 @@ type VehicleBodyTile struct {
 	Frame ItemId `json:"frame"`
 }
 
-// VehicleFrame 車体の枠の印。値を持たない
-type VehicleFrame = map[string]interface{}
+// VehicleFrame 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が0の枠を持つ乗り物は運転できない
+type VehicleFrame struct {
+	// Replace 同じ種類の枠と取り替えるのに要る物。外すことと付けることを1回で行う
+	Replace Requirements `json:"replace"`
+
+	// Weld 外さずにその場で耐久を満たすのに要る物。省くと溶接で直せない
+	Weld *Requirements `json:"weld,omitempty"`
+}
 
 // VehicleId 乗り物 vehicles の行の id
 type VehicleId EntityID
@@ -3919,6 +3918,11 @@ type WidenStep struct {
 
 // WindSpeed 風速。m/s。上限は外れ値を弾くための値
 type WindSpeed = float64
+
+// Wreck 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、傷んだ枠を持つ vehicle の乗り物として置き換わる
+type Wreck struct {
+	Vehicle VehicleId `json:"vehicle"`
+}
 
 // Zone 区域の地区の表。区域の層が候補として持ち、施設は建つ地区として持つ。地区を足すときは raw にこの表の行を1つ足す
 type Zone struct {

@@ -58,8 +58,6 @@ const (
 	InteractionOpenVehicleMenu InteractionKind = "OPEN_VEHICLE_MENU"
 	// InteractionDrive は車体のマスの上で、その乗り物の運転を始めるかやめる相互作用
 	InteractionDrive InteractionKind = "DRIVE"
-	// InteractionRepair は壊れた置物を、要る物を揃えて直す相互作用
-	InteractionRepair InteractionKind = "REPAIR"
 )
 
 // ActivationRange は相互作用の発動範囲を表す

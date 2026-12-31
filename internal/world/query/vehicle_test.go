@@ -457,3 +457,21 @@ func TestPlayerOnVehicleBody(t *testing.T) {
 		})
 	}
 }
+
+func TestVehicleTiles_ActiveVehicle_壊れた部品を持つ乗り物は扱わない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	wreck, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 12, Y: 10})
+	require.NoError(t, err)
+	world.Components.Charge.Get(query.BodyFrames(world, wreck)[1]).Current = 0
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 20, Y: 10})
+	require.NoError(t, err)
+
+	active, ok := query.ActiveVehicle(world)
+
+	assert.Equal(t, []any{[]plane.Coord[consts.Tile]{{X: 20, Y: 10}}, bike, true, false}, []any{
+		query.VehicleTiles(world), active, ok, query.Drivable(world, wreck),
+	}, "近くの壊れた自転車より、遠くても運転できる自転車を今の乗り物にする")
+}

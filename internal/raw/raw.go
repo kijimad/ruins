@@ -433,7 +433,11 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.Searched = &gc.Searched{}
 	}
 	if dep.Frame != nil {
-		entitySpec.VehicleFrame = &gc.VehicleFrame{}
+		entitySpec.VehicleFrame = &gc.VehicleFrame{Replace: toGCRequirements(dep.Frame.Replace)}
+		if dep.Frame.Weld != nil {
+			weld := toGCRequirements(*dep.Frame.Weld)
+			entitySpec.VehicleFrame.Weld = &weld
+		}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -862,15 +866,6 @@ func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle,
 	return vehicle, nil
 }
 
-// VehicleName は id の乗り物の行の名前を返す。行が無ければ id をそのまま返す
-func VehicleName(raws rawschema.Raws, id rawschema.VehicleId) i18n.Msgid {
-	row, err := GetVehicle(raws, id)
-	if err != nil {
-		return i18n.Msgid(id)
-	}
-	return i18n.Msgid(row.Name)
-}
-
 // NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の枠と位置は呼ぶ側が置く。停めた状態で生まれる。
 // 枠の物を1つでも引けなければ error を返すので、呼ぶ側は枠を置き始める前に作れるかが分かる
 func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
@@ -988,9 +983,8 @@ func NewPropSpec(raws rawschema.Raws, id rawschema.PropId) (gc.EntitySpec, error
 		interactions = append(interactions, gc.InteractionStorage)
 	}
 
-	if propRaw.Repair != nil {
-		entitySpec.Repair = &gc.Repair{Into: propRaw.Repair.Into, Requires: toGCRequirements(propRaw.Repair.Requires)}
-		interactions = append(interactions, gc.InteractionRepair)
+	if propRaw.Wreck != nil {
+		entitySpec.Wreck = &gc.Wreck{Vehicle: propRaw.Wreck.Vehicle}
 	}
 
 	if len(interactions) > 0 {

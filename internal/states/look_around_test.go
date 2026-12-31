@@ -212,35 +212,30 @@ func TestToolRequiredLine(t *testing.T) {
 	}
 }
 
-func TestRepairLines(t *testing.T) {
+func TestPartLines(t *testing.T) {
 	t.Parallel()
-	tests := []struct {
-		name string
-		prop string
-		want []string
-	}{
-		{"壊れた自転車は直した先と、要る物ごとに満たしたかの印を出す", "broken_bicycle", []string{
-			"Repair into Bicycle:",
-			"  " + consts.IconCheck + " Rusted Chain 1/1",
-			"  " + consts.IconClose + " Brown Gear 0/1",
-			"  " + consts.IconClose + " Prying 0/1",
-			"  " + consts.IconClose + " Mechanic 0/1",
-		}},
-		{"直し方を持たない物は出さない", "wooden_crate", nil},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			query.GetUserSettings(world).Language = "en"
-			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 5}, "ash")
-			require.NoError(t, err)
-			_, err = lifecycle.SpawnBackpackItem(world, "rusted_chain", 1)
-			require.NoError(t, err)
-			prop, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 5, 5)
-			require.NoError(t, err)
+	world := testutil.InitTestWorld(t)
+	query.GetUserSettings(world).Language = "en"
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 5}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "scrap_iron", 1)
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	rear := query.BodyFrames(world, bike)[1]
+	world.Components.Charge.Get(rear).Current = 12
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 3, 3)
+	require.NoError(t, err)
 
-			assert.Equal(t, tt.want, repairLines(world, prop))
-		})
-	}
+	assert.Equal(t, []string{
+		"Durability: 12/40",
+		"Replace:",
+		"  " + consts.IconClose + " Spare Bicycle Rear",
+		"  " + consts.IconClose + " Prying 0/1",
+		"Weld:",
+		"  " + consts.IconCheck + " Scrap Iron 1/1",
+		"  " + consts.IconClose + " Welding 0/1",
+		"  " + consts.IconClose + " Mechanic 0/1",
+	}, partLines(world, rear), "耐久と、取り替えと溶接に要る物ごとに満たしたかの印を出す")
+	assert.Nil(t, partLines(world, crate), "部品でない物は出さない")
 }

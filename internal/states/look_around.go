@@ -234,32 +234,45 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 	if line, ok := toolRequiredLine(world, entity); ok {
 		drawText("  " + line)
 	}
-	for _, line := range repairLines(world, entity) {
+	for _, line := range partLines(world, entity) {
 		drawText("  " + line)
 	}
 }
 
-// repairLines は直せる置物なら、直すと何になるかの行と、要る物ごとに満たしたかの印を付けた行を返す。
-// 印は gameaction.RepairCheck の判定で、直すときのゲートと同じ値を見る
-func repairLines(world w.World, entity ecs.Entity) []string {
+// partLines は乗り物の部品なら、耐久の行と、取り替えと溶接に要る物ごとに満たしたかの印を付けた行を返す。
+// 印は gameaction.ReplaceCheck と gameaction.WeldCheck の判定で、直すときのゲートと同じ値を見る
+func partLines(world w.World, entity ecs.Entity) []string {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
-	check, ok := gameaction.RepairCheck(world, player, entity)
+	replace, ok := gameaction.ReplaceCheck(world, player, entity)
 	if !ok {
 		return nil
 	}
-	into := raw.VehicleName(world.Resources.RawMaster, world.Components.Repair.Get(entity).Into)
-	out := []string{query.T(world, "Repair into %s:", query.T(world, into))}
-	for _, line := range check.Lines(world) {
-		mark := consts.IconClose
-		if line.Met {
-			mark = consts.IconCheck
+	charge := world.Components.Charge.Get(entity)
+	out := []string{fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max)}
+	_, spare := query.SparePart(world, player, entity)
+	out = append(out, query.T(world, "Replace:"), markLine(spare, query.T(world, "Spare %s", query.GetEntityName(entity, world))))
+	for _, line := range replace.Lines(world) {
+		out = append(out, markLine(line.Met, line.Label))
+	}
+	if weld, ok := gameaction.WeldCheck(world, player, entity); ok {
+		out = append(out, query.T(world, "Weld:"))
+		for _, line := range weld.Lines(world) {
+			out = append(out, markLine(line.Met, line.Label))
 		}
-		out = append(out, fmt.Sprintf("  %s %s", mark, line.Label))
 	}
 	return out
+}
+
+// markLine は満たしたかの印を付けた、字下げした行を返す
+func markLine(met bool, label string) string {
+	mark := consts.IconClose
+	if met {
+		mark = consts.IconCheck
+	}
+	return fmt.Sprintf("  %s %s", mark, label)
 }
 
 // hardnessLine は prop が硬さを持つとき、その値の行を返す

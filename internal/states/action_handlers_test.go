@@ -900,11 +900,8 @@ func TestGetInteractionActions_種類ごとの行(t *testing.T) {
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "wooden_crate", 11, 11)
 	require.NoError(t, err)
-	bike, err := lifecycle.SpawnProp(world, "broken_bicycle", 9, 9)
-	require.NoError(t, err)
 
 	assert.ElementsMatch(t, []InteractionAction{
-		{Label: "Repair Broken Bicycle (upper left)", Target: bike, Interaction: gc.InteractionRepair},
 		{Label: "Warp (next floor)", Target: warpNext, Interaction: gc.InteractionPortalNext},
 		{Label: "Warp (previous floor)", Target: warpPrev, Interaction: gc.InteractionPortalPrev},
 		{Label: "Enter ruins", Target: entrance, Interaction: gc.InteractionDungeonEnter},

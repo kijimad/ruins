@@ -138,17 +138,6 @@ func InteractionSpecOf(kind gc.InteractionKind) InteractionSpec {
 			Config:  gc.InteractionConfig{ActivationRange: gc.ActivationRangeSameOrAdjacent, ActivationWay: gc.ActivationWayManual},
 			execute: executeDrive,
 		}
-	// 壊れた置物は通れるので、上に立っても直せる
-	case gc.InteractionRepair:
-		return InteractionSpec{
-			Config: gc.InteractionConfig{ActivationRange: gc.ActivationRangeSameOrAdjacent, ActivationWay: gc.ActivationWayManual},
-			execute: func(actor, target ecs.Entity, world w.World) (*ActionResult, error) {
-				return Execute(NewRepairActivity(target), actor, world)
-			},
-			menuLabel: func(world w.World, target ecs.Entity, dirLabel string) (string, bool) {
-				return query.T(world, "Repair %s (%s)", query.GetEntityName(target, world), dirLabel), true
-			},
-		}
 	}
 	return InteractionSpec{}
 }

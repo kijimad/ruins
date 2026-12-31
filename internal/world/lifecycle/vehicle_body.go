@@ -1,6 +1,9 @@
 package lifecycle
 
 import (
+	"errors"
+	"math/rand/v2"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -32,6 +35,68 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	}
 	return world.Components.AddEntity(world.ECS, &spec), nil
 }
+
+// ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が空く所へ、残骸の乗り物として置き換える。
+// 枠の耐久は rng で0から上限までばらつかせ、少なくとも1つを0にする。車体が空く所が無ければ残骸を消すだけにし、ok は偽
+func ReplaceWreck(world w.World, wreck ecs.Entity, rng *rand.Rand) (ecs.Entity, bool, error) {
+	id := world.Components.Wreck.Get(wreck).Vehicle
+	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
+	if err != nil {
+		return gc.InvalidEntity, false, err
+	}
+	from := world.Components.GridElement.Get(wreck).Coord
+	at, found := query.FindBodySpace(world, wreck, from, raw.VehicleBodyShape(row), query.BodySpawnReach)
+	Destroy(world, []ecs.Entity{wreck})
+	query.InvalidateSpatialIndex(world)
+	if !found {
+		return gc.InvalidEntity, false, nil
+	}
+	vehicle, err := SpawnVehicle(world, id, at)
+	if err != nil {
+		return gc.InvalidEntity, false, err
+	}
+	frames := query.BodyFrames(world, vehicle)
+	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
+	for _, f := range frames {
+		c := world.Components.Charge.Get(f)
+		c.Current = rng.IntN(c.Max + 1)
+	}
+	world.Components.Charge.Get(frames[rng.IntN(len(frames))]).Current = 0
+	return vehicle, true, nil
+}
+
+// SwapFrame は車体の枠 old を、owner のバックパックにある同じ種類の枠 spare と取り替える。外すことと付けることを1回で行うので、
+// 車体は切れない。old は Item に戻してバックパックへ、spare は Prop にして old のあったマスへ置く。耐久はそれぞれの実体が持ったまま移る
+func SwapFrame(world w.World, old, spare, owner ecs.Entity) error {
+	if !world.Components.VehicleFrame.Has(old) || !world.Components.VehicleFrame.Has(spare) {
+		return ErrNotFrame
+	}
+	if !world.Components.Prop.Has(old) || !world.Components.LocationInBackpack.Has(spare) {
+		return ErrNotFrame
+	}
+	if world.Components.ItemSource.Get(old).ID != world.Components.ItemSource.Get(spare).ID {
+		return ErrFrameKindMismatch
+	}
+	coord := world.Components.GridElement.Get(old).Coord
+	ensureRemoved(world.Components.Prop, old)
+	EnsureMarker(world, world.Components.Item, old, &gc.Item{})
+	if err := MoveToBackpack(world, old, owner); err != nil {
+		return err
+	}
+	ensureRemoved(world.Components.Item, spare)
+	EnsureMarker(world, world.Components.Prop, spare, &gc.Prop{})
+	MoveMembersToField(world, []ecs.Entity{spare}, coord, owner)
+	query.InvalidateSpatialIndex(world)
+	return nil
+}
+
+// 枠を取り替えられない理由
+var (
+	// ErrNotFrame は取り替える物が、車体に置いた枠と持ち物の枠でないことを表す
+	ErrNotFrame = errors.New("not a vehicle frame")
+	// ErrFrameKindMismatch は取り替える2つの枠の種類が違うことを表す
+	ErrFrameKindMismatch = errors.New("frames are of different kinds")
+)
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。乗り物と同じくオーバーワールドの帯へ明示束縛する
 func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) error {

@@ -98,7 +98,7 @@ func TestItemTables_施設の表が序盤の道具を出しうる(t *testing.T) 
 	}{
 		{"house_kitchen", []rawschema.ToolCategoryId{"chopping", "cookware"}},
 		{"house_closet", []rawschema.ToolCategoryId{"chopping", "cookware", "mining", "prying"}},
-		{"depot_storage", []rawschema.ToolCategoryId{"chopping", "mining", "prying"}},
+		{"depot_storage", []rawschema.ToolCategoryId{"chopping", "mining", "prying", "welding"}},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.table), func(t *testing.T) {

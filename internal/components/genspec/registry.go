@@ -31,7 +31,7 @@ var Registry = []Def{
 	{Field: "Value"},              // アイテムの基本価値を表す
 	{Field: "Weight"},             // アイテムの重量を表す
 	{Field: "Recipe"},             // クラフトに要る物を保持する
-	{Field: "Repair"},             // 壊れた置物の直し方を保持する
+	{Field: "Wreck"},              // 乗り物に置き換わる残骸の印を保持する
 	{Field: "Wearable"},           // 装備品の性能を保持する
 	{Field: "Abilities"},          // エンティティの能力値を保持する
 	{Field: "Ammo"},               // 弾薬アイテムの性能を保持する

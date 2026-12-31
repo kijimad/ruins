@@ -185,10 +185,9 @@ type Recipe struct {
 	Requirements
 }
 
-// Repair は壊れた置物の直し方。要る物が揃ったら一度に直し、置物は Into の乗り物になる
-type Repair struct {
-	Into     rawschema.VehicleId
-	Requires Requirements
+// Wreck は捨てられた乗り物の残骸の置物に付く。施設を置き終えたあと、傷んだ枠を持つ Vehicle の乗り物に置き換わる
+type Wreck struct {
+	Vehicle rawschema.VehicleId
 }
 
 // Ammo は弾薬アイテムの性能を定義する

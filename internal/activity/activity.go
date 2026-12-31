@@ -67,8 +67,6 @@ func GetBehavior(name gc.BehaviorName) (Behavior, error) {
 		return &SearchBehavior{}, nil
 	case gc.BehaviorToggle:
 		return &ToggleBehavior{}, nil
-	case gc.BehaviorRepair:
-		return &RepairBehavior{}, nil
 	case gc.BehaviorPortal, gc.BehaviorStorage:
 		// ExecuteInteraction が直接処理する結果ラベルで、対応する Behavior 実装は持たない
 	}

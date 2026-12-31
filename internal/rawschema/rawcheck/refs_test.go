@@ -211,10 +211,12 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
 		{"乗り物の枠", func(r *rawschema.Raws) { (*r.Vehicles)[0].Body[0].Frame = "none" }, "vehicles.0.body.0.frame_ref"},
-		{"置物を直した先の乗り物", func(r *rawschema.Raws) { (*r.Props)[0].Repair = &rawschema.Repair{Into: "none"} }, "props.0.repair.into_ref"},
-		{"置物を直すのに要る知識", func(r *rawschema.Raws) {
-			(*r.Props)[0].Repair = &rawschema.Repair{Into: "cube", Requires: rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}}}
-		}, "props.0.repair.requires.skills.0.id_ref"},
+		{"残骸が置き換わる乗り物", func(r *rawschema.Raws) { (*r.Props)[0].Wreck = &rawschema.Wreck{Vehicle: "none"} }, "props.0.wreck.vehicle_ref"},
+		{"部品を取り替えるのに要る知識", func(r *rawschema.Raws) {
+			(*r.Items)[0].Deployable = &rawschema.Deployable{Frame: &rawschema.VehicleFrame{
+				Replace: rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}},
+			}}
+		}, "items.0.deployable.frame.replace.skills.0.id_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},
