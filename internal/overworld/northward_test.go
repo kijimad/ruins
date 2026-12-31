@@ -47,8 +47,8 @@ func TestGenerateRows_帯ローカルの上端と下端が北端と南端の絶�
 	require.NoError(t, generateRows(world, 7, 3, 5, DefaultGenParams(world.Resources.RawMaster)))
 	sb := query.GetSeamlessBand(world)
 	require.NotNil(t, sb)
-	assert.Equal(t, sb.OriginY-3, sb.AbsChunkRow(0))
-	assert.Equal(t, sb.OriginY+1, sb.AbsChunkRow(5*sb.ChunkH-1))
+	assert.Equal(t, sb.DepthOriginY-3, sb.AbsChunkRow(0))
+	assert.Equal(t, sb.DepthOriginY+1, sb.AbsChunkRow(5*sb.ChunkH-1))
 }
 
 func TestWithChunkGrid_余白を足しチャンクの境目に線を引く(t *testing.T) {

@@ -237,7 +237,7 @@ func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 	assert.True(t, sb.Active, "Active が復元される")
 	assert.Equal(t, 1, int(sb.NorthIndex-start), "NorthIndex が復元される")
 	assert.Equal(t, uint64(12345), sb.RunSeed, "RunSeed が復元される")
-	assert.Equal(t, macroplan.CrashSite(12345).Y, sb.OriginY, "OriginY が復元される")
+	assert.Equal(t, macroplan.CrashSite(12345).Y, sb.DepthOriginY, "DepthOriginY が復元される")
 	assert.Equal(t, chunkH, sb.ChunkH, "ChunkH が復元される")
 	assert.Equal(t, rows, sb.Rows, "Rows が復元される")
 

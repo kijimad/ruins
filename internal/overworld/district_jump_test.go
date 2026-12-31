@@ -39,7 +39,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 		row := sb.AbsChunkRow(pg.Y)
 		col := consts.Chunk(pg.X / testChunkW)
 		assert.Less(t, row, before, "北へ進む")
-		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.OriginY, DefaultGenParams(raws).WideArea)
+		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.DepthOriginY, DefaultGenParams(raws).WideArea)
 		require.True(t, ok, "プレイヤーのすぐ北が区域")
 		assert.Equal(t, plane.Coord[consts.Chunk]{X: r.anchor.X + r.w/2, Y: r.anchor.Y + r.h}, plane.Coord[consts.Chunk]{X: col, Y: row}, "区域の南の端の真ん中の列のすぐ外")
 		assert.Equal(t, rows/2, consts.Chunk(pg.Y/testChunkH), "帯の中央の行に留まる")

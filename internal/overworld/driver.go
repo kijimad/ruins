@@ -192,7 +192,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	sb.Active = true
 	sb.RunSeed = p.RunSeed
 	sb.NorthIndex = dr.band.NorthIndex()
-	sb.OriginY = origin
+	sb.DepthOriginY = origin
 	sb.ChunkW = chunkW
 	sb.ChunkH = chunkH
 	sb.Cols = dr.band.Cols()
@@ -207,7 +207,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 
 	// プレイヤーを開始チャンクの真ん中に一番近い歩行可能タイルへ湧かせる。開始チャンクは墜落現場で、
 	// 絵の真ん中を歩ける地面にしてある。居なければ生成、居れば移動
-	start := spawnChunkOf(sb.Cols, sb.OriginY)
+	start := spawnChunkOf(sb.Cols, sb.DepthOriginY)
 	center := plane.Coord[consts.Tile]{
 		X: start.X.Tiles(chunkW) + chunkW/2,
 		Y: (start.Y + sb.NorthIndex).Tiles(chunkH) + chunkH/2,

@@ -50,7 +50,7 @@ func spawnRowOf(world w.World) consts.Chunk {
 	if sb == nil {
 		return 0
 	}
-	return sb.OriginY
+	return sb.DepthOriginY
 }
 
 // districtsKey は区域の列を覚える鍵。枠の高さは倍率で変わるので、行の表と倍率の組で覚える

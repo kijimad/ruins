@@ -52,8 +52,8 @@ func GenerateBandAt(world w.World, runSeed uint64, depth consts.Chunk, p gc.GenP
 func generateRows(world w.World, runSeed uint64, north, count consts.Chunk, p gc.GenParams) error {
 	chunkW, chunkH, cols, rows := dungeon.DungeonOverworld.BandShape()
 	sb := query.EnsureSeamlessBand(world)
-	*sb = gc.SeamlessBand{Active: true, RunSeed: runSeed, OriginY: macroplan.CrashSite(runSeed).Y, ChunkW: chunkW, ChunkH: chunkH, Cols: cols, Rows: rows, GenParams: p}
-	top := sb.OriginY - north
+	*sb = gc.SeamlessBand{Active: true, RunSeed: runSeed, DepthOriginY: macroplan.CrashSite(runSeed).Y, ChunkW: chunkW, ChunkH: chunkH, Cols: cols, Rows: rows, GenParams: p}
+	top := sb.DepthOriginY - north
 	sb.NorthIndex = -top
 
 	gen := NewChunkGen(world, runSeed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, p)

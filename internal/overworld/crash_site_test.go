@@ -108,13 +108,13 @@ func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 		require.NoError(t, s.Start(world))
 
 		sb := query.GetSeamlessBand(world)
-		assert.Equal(t, macroplan.CrashSite(seed).Y, sb.OriginY, "seed=%d 北の深さの起点は墜落現場の行", seed)
+		assert.Equal(t, macroplan.CrashSite(seed).Y, sb.DepthOriginY, "seed=%d 北の深さの起点は墜落現場の行", seed)
 		center := plane.Coord[consts.Tile]{X: (cols / 2).Tiles(chunkW) + chunkW/2, Y: (rows / 2).Tiles(chunkH) + chunkH/2}
 		player, err := query.GetPlayerEntity(world)
 		require.NoError(t, err)
 		at := world.Components.GridElement.Get(player).Coord
 		assert.Equal(t, center, at, "seed=%d プレイヤーは帯の真ん中のチャンクにある絵の真ん中に立つ", seed)
-		assert.Equal(t, sb.OriginY, sb.AbsChunkRow(at.Y), "seed=%d 帯の真ん中の行は墜落現場の行", seed)
+		assert.Equal(t, sb.DepthOriginY, sb.AbsChunkRow(at.Y), "seed=%d 帯の真ん中の行は墜落現場の行", seed)
 
 		playerName := string(world.Components.Name.Get(player).Name)
 		assert.ElementsMatch(t,

@@ -28,8 +28,8 @@ type SeamlessBand struct {
 	RunSeed uint64
 	// NorthIndex は帯ローカルの0行目の絶対チャンク行を負にした値。北へ1行進むごとに1増える
 	NorthIndex consts.Chunk
-	// OriginY は北の深さの起点の絶対チャンク行。墜落現場の行で、run の開始で決まり以後変わらない
-	OriginY consts.Chunk
+	// DepthOriginY は北の深さの起点の絶対チャンク行。墜落現場の行で、run の開始で決まり以後変わらない
+	DepthOriginY consts.Chunk
 	// ChunkW は1チャンクの幅
 	ChunkW consts.Tile
 	// ChunkH は帯の高さ

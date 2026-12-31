@@ -178,7 +178,7 @@ const (
 )
 
 // NorthDepthChunks は帯ローカル座標 y が起点の行から北へ何チャンクにあるかを返す。
-// 起点は墜落現場の行 OriginY で、開始地点を穏やかに保つ。手前や帯を持たないステージでは0。
+// 起点は墜落現場の行 DepthOriginY で、開始地点を穏やかに保つ。手前や帯を持たないステージでは0。
 // 緯度勾配と HUD の奥地表示がこの1関数を共有する。絶対軸 Y で測るので帯シフトをまたいでも連続。
 func NorthDepthChunks(world w.World, y consts.Tile) int {
 	sb := GetSeamlessBand(world)
@@ -188,7 +188,7 @@ func NorthDepthChunks(world w.World, y consts.Tile) int {
 	}
 	// 絶対 Y は北側で負になりうるので plane.FloorDiv でチャンク境界を連続させる
 	currentChunkY := plane.FloorDiv(int(sb.LocalToAbsY(y)), int(sb.ChunkH))
-	if depth := int(sb.OriginY) - currentChunkY; depth > 0 {
+	if depth := int(sb.DepthOriginY) - currentChunkY; depth > 0 {
 		return depth
 	}
 	return 0

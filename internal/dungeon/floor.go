@@ -309,7 +309,7 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 	if fromStage.Name != defName {
 		danger = query.DangerLevelAt(world)
 		if sb := query.GetSeamlessBand(world); sb != nil {
-			danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.OriginY, sb.AbsChunkRow(fromPos.Y))))
+			danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.DepthOriginY, sb.AbsChunkRow(fromPos.Y))))
 		}
 	}
 	v := newVisit(planner, danger)

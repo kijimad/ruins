@@ -150,7 +150,7 @@ func TestEnter_入口の北進深度が危険度に反映される(t *testing.T)
 	sb.Active = true
 	sb.ChunkH = 10
 	sb.Rows = 20
-	sb.OriginY = 10
+	sb.DepthOriginY = 10
 
 	entrancePos := plane.Coord[consts.Tile]{X: 4, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, entrancePos, "ash")

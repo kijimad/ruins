@@ -43,7 +43,7 @@ func TestNorthDepthChunks(t *testing.T) {
 		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 		sb := query.EnsureSeamlessBand(world)
 		// 起点の chunk1 が奥行き0。北は -Y
-		sb.ChunkH, sb.Rows, sb.OriginY = 30, 3, 1
+		sb.ChunkH, sb.Rows, sb.DepthOriginY = 30, 3, 1
 
 		assert.Equal(t, 0, query.NorthDepthChunks(world, 45), "中央行(chunk1)は起点なので0")
 		assert.Equal(t, 0, query.NorthDepthChunks(world, 75), "南(chunk2)はクランプで0")
@@ -55,7 +55,7 @@ func TestNorthDepthChunks(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 		sb := query.EnsureSeamlessBand(world)
-		sb.ChunkH, sb.Rows, sb.OriginY = 30, 3, 1
+		sb.ChunkH, sb.Rows, sb.DepthOriginY = 30, 3, 1
 		sb.NorthIndex = 5 // 5チャンク北へストリーミング済み
 
 		// 絶対Y = 45 - 5*30 = -105 → chunk-4。起点 chunk1 から 5 北
@@ -68,7 +68,7 @@ func TestNorthDepthChunks(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			sb := query.EnsureSeamlessBand(world)
-			sb.ChunkH, sb.Rows, sb.OriginY, sb.NorthIndex = 30, 3, 1, northIndex
+			sb.ChunkH, sb.Rows, sb.DepthOriginY, sb.NorthIndex = 30, 3, 1, northIndex
 			return query.NorthDepthChunks(world, 45)
 		}
 		// 同じ帯ローカル Y=45 で、北シフトが1増えると奥行きも丁度1増える。負の絶対Yの床除算で境界が飛ばない
@@ -473,7 +473,7 @@ func TestSnowFractionAt_春でも北へ進むほど雪の割合が増える(t *t
 			query.GetGameTime(world).TotalTurns = 0
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			sb := query.EnsureSeamlessBand(world)
-			sb.ChunkH, sb.Rows, sb.OriginY, sb.NorthIndex = 30, 3, 1, tt.northIndex
+			sb.ChunkH, sb.Rows, sb.DepthOriginY, sb.NorthIndex = 30, 3, 1, tt.northIndex
 
 			assert.InDelta(t, tt.want, query.SnowFractionAt(world, 45), 1e-9)
 		})
