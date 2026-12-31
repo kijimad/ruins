@@ -6,7 +6,13 @@ on:
 
 jobs:
   label-by-path:
-    # 変えたファイルのパスで review: のラベルを1つ付ける。番号の意味は CLAUDE.md の PR 作成時の節にある。
+    # 変えたファイルのパスで、人のレビューの段を表す review: のラベルを1つ付ける。いちばん大きい番号を取る。
+    # review:1 読まなくてよい。依存・生成物・golden だけ
+    # review:2 さっと眺める。テスト・doc・CI だけ
+    # review:3 差分を読む。raw や絵など assets のデータを変えた
+    # review:4 じっくり読む。本体のコードを変えた
+    # review:5 規則ごと確かめる。このラベルの判定の規則を変えた
+    # パスの決まりは .github/labeler.yml にある。
     # fork からの PR では GITHUB_TOKEN が読み取り専用になり書けないので飛ばす
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
