@@ -9,6 +9,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -45,8 +47,8 @@ func TestGenerateRows_帯ローカルの上端と下端が北端と南端の絶�
 	require.NoError(t, generateRows(world, 7, 3, 5, DefaultGenParams(world.Resources.RawMaster)))
 	sb := query.GetSeamlessBand(world)
 	require.NotNil(t, sb)
-	assert.Equal(t, sb.SpawnChunkY()-3, sb.AbsChunkRow(0))
-	assert.Equal(t, sb.SpawnChunkY()+1, sb.AbsChunkRow(5*sb.ChunkH-1))
+	assert.Equal(t, sb.OriginY-3, sb.AbsChunkRow(0))
+	assert.Equal(t, sb.OriginY+1, sb.AbsChunkRow(5*sb.ChunkH-1))
 }
 
 func TestWithChunkGrid_余白を足しチャンクの境目に線を引く(t *testing.T) {
@@ -69,7 +71,8 @@ func TestGenerateBandAt_開始の行から北へ深さだけ進んだ行を真�
 	require.NoError(t, GenerateBandAt(world, 7, depth, DefaultGenParams(world.Resources.RawMaster)))
 	sb := query.GetSeamlessBand(world)
 	require.NotNil(t, sb)
-	assert.Equal(t, depth, sb.NorthIndex, "ゲームで北へ depth 行進んだときと同じ帯の位置")
+	_, _, _, rows := dungeon.DungeonOverworld.BandShape()
+	assert.Equal(t, rows/2-macroplan.CrashSite(7).Y+depth, sb.NorthIndex, "ゲームで開始の帯から北へ depth 行進んだときと同じ帯の位置")
 
 	ys := map[consts.Tile]bool{}
 	q := ecs.NewFilter2[gc.Tile, gc.GridElement](world.ECS).Query()

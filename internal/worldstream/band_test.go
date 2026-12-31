@@ -19,7 +19,7 @@ import (
 func TestNewBand_getter(t *testing.T) {
 	t.Parallel()
 
-	b := worldstream.NewBand(60, 100, 4, 3)
+	b := worldstream.NewBandAt(60, 100, 4, 3, 0)
 
 	assert.Equal(t, consts.Tile(60), b.ChunkW(), "ChunkWはコンストラクタのchunkWをそのまま返す")
 	assert.Equal(t, consts.Chunk(4), b.Cols(), "Colsはコンストラクタのcolsをそのまま返す")
@@ -42,7 +42,7 @@ func TestNewBandAt_getter(t *testing.T) {
 func TestBand_ShouldShiftNorth(t *testing.T) {
 	t.Parallel()
 
-	b := worldstream.NewBand(60, 100, 1, 3) // 中央チャンク行は帯ローカル [100,200)
+	b := worldstream.NewBandAt(60, 100, 1, 3, 0) // 中央チャンク行は帯ローカル [100,200)
 
 	assert.False(t, b.ShouldShiftNorth(100), "中央チャンク内では北シフトしない")
 	assert.True(t, b.ShouldShiftNorth(99), "中央チャンクを北へ出たら北シフト")
@@ -52,7 +52,7 @@ func TestBand_ShouldShiftNorth(t *testing.T) {
 // centerSlot=rows/2=0 で閾値0となり、非負の帯ローカル Y は下回らない。Rows ゼロ値フォールバックでも安全。
 func TestBand_InSouthRow(t *testing.T) {
 	t.Parallel()
-	b := worldstream.NewBand(60, 100, 1, 3) // 南端の行は帯ローカル [200,300)
+	b := worldstream.NewBandAt(60, 100, 1, 3, 0) // 南端の行は帯ローカル [200,300)
 	assert.False(t, b.InSouthRow(199), "南端の1つ北の行の下端は含まない")
 	assert.True(t, b.InSouthRow(200), "南端の行の上端から含む")
 	assert.True(t, b.InSouthRow(299), "南端の行の下端まで含む")
@@ -61,7 +61,7 @@ func TestBand_InSouthRow(t *testing.T) {
 func TestBand_ShouldShiftNorth_1行帯は発火しない(t *testing.T) {
 	t.Parallel()
 
-	b := worldstream.NewBand(60, 100, 1, 1)
+	b := worldstream.NewBandAt(60, 100, 1, 1, 0)
 
 	assert.False(t, b.ShouldShiftNorth(0), "北端でも閾値0を下回らないので発火しない")
 	assert.False(t, b.ShouldShiftNorth(50), "帯内のどこでも発火しない")
@@ -96,7 +96,7 @@ func TestBand_ShiftNorth(t *testing.T) {
 	// 光源キャッシュもチラつき防止のため付け替え対象。値は問わずキーの追従だけ見る
 	visState.LightSourceCache = map[gc.GridElement]gc.LightInfo{{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}: {Darkness: 0.5}}
 
-	b := worldstream.NewBand(60, 100, 1, 3)
+	b := worldstream.NewBandAt(60, 100, 1, 3, 0)
 	require.True(t, b.ShouldShiftNorth(90), "前提: 北シフト条件を満たす")
 
 	var gotCoord plane.Coord[consts.Chunk]
@@ -157,7 +157,7 @@ func TestBand_ShiftNorth_gen関数のエラーを伝播する(t *testing.T) {
 		return errGen
 	}
 
-	b := worldstream.NewBand(60, 100, 1, 3)
+	b := worldstream.NewBandAt(60, 100, 1, 3, 0)
 	err := b.ShiftNorth(world, gen)
 
 	require.ErrorIs(t, err, errGen, "genが返したエラーがそのまま返る")
@@ -179,7 +179,7 @@ func TestBand_ShiftNorth_未束縛ステージでは座標マップ追従をス�
 		return nil
 	}
 
-	b := worldstream.NewBand(60, 100, 1, 3)
+	b := worldstream.NewBandAt(60, 100, 1, 3, 0)
 	require.NoError(t, b.ShiftNorth(world, gen))
 
 	assert.Equal(t, consts.Chunk(1), b.NorthIndex(), "StageField不在でもnorthIndexは前進する")

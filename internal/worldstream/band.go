@@ -20,7 +20,7 @@ type Band struct {
 	chunkH     consts.Tile  // 1チャンクの高さ。構築後不変
 	cols       consts.Chunk // X方向のチャンク列数。有界。構築後不変
 	rows       consts.Chunk // Y方向のチャンク行数。奇数で中央チャンクを持つ。構築後不変
-	northIndex consts.Chunk // 北進したチャンク数。0以上で北へ進むほど増える。シフトで変化
+	northIndex consts.Chunk // 帯ローカルの0行目の絶対チャンク行を負にした値。北へ1行進むごとに1増える
 }
 
 // ChunkGen はチャンク座標 c の地形を帯ローカルの (offsetX, offsetY) 位置へ生成・配置する。
@@ -28,13 +28,8 @@ type Band struct {
 // worldstream を mapplanner/mapspawner に依存させないための注入点。
 type ChunkGen func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error
 
-// NewBand は幅 chunkW・高さ chunkH のチャンクを横 cols 列・縦 rows 行並べた帯を northIndex=0 で作る。
-// rows は奇数を推奨する。cols=1 なら1列の帯になる。
-func NewBand(chunkW, chunkH consts.Tile, cols, rows consts.Chunk) *Band {
-	return NewBandAt(chunkW, chunkH, cols, rows, 0)
-}
-
-// NewBandAt は northIndex を指定して帯を作る。セーブからの復元で使う。
+// NewBandAt は幅 chunkW・高さ chunkH のチャンクを横 cols 列・縦 rows 行並べ、帯ローカルの0行目を絶対チャンク行 -northIndex に
+// 置いた帯を作る。rows は奇数を推奨する。cols=1 なら1列の帯になる。
 func NewBandAt(chunkW, chunkH consts.Tile, cols, rows, northIndex consts.Chunk) *Band {
 	return &Band{chunkW: chunkW, chunkH: chunkH, cols: cols, rows: rows, northIndex: northIndex}
 }
@@ -45,7 +40,7 @@ func (b *Band) ChunkW() consts.Tile { return b.chunkW }
 // Cols は帯の横のチャンク列数を返す。
 func (b *Band) Cols() consts.Chunk { return b.cols }
 
-// NorthIndex は北進したチャンク数を返す。北へ進むほど増える。
+// NorthIndex は帯ローカルの0行目の絶対チャンク行を負にした値を返す。北へ進むほど増える。
 func (b *Band) NorthIndex() consts.Chunk { return b.northIndex }
 
 // BandOriginY は帯ローカル Y=0 すなわち北端が指す絶対 Y。

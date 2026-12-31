@@ -119,7 +119,7 @@ func TestShiftNorth_実チャンク生成との統合(t *testing.T) {
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: chunkW / 2, Y: 0}, "ash")
 	require.NoError(t, err)
 
-	band := worldstream.NewBand(chunkW, chunkH, cols, rows)
+	band := worldstream.NewBandAt(chunkW, chunkH, cols, rows, 0)
 	require.True(t, band.ShouldShiftNorth(world.Components.GridElement.Get(player).Y))
 	require.NoError(t, band.ShiftNorth(world, gen))
 

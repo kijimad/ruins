@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -22,10 +23,10 @@ func TestChunkTypeAt_開始チャンクは墜落現場で区域が重ならな�
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
-	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
-	start := spawnChunkOf(cols, spawnRow)
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
 	for seed := range uint64(100) {
+		spawnRow := macroplan.CrashSite(seed).Y
+		start := spawnChunkOf(cols, spawnRow)
 		assert.Equal(t, chunkCrashSite, chunkTypeAt(raws, seed, start, cols, spawnRow, DefaultGenParams(raws).WideArea), "seed=%d", seed)
 		for y := spawnRow - 20; y <= spawnRow+20; y++ {
 			for x := range cols {
@@ -106,11 +107,14 @@ func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 		s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, chunkW, chunkH, cols, rows), &NewGameParams{RunSeed: seed})
 		require.NoError(t, s.Start(world))
 
-		start := spawnChunkOf(cols, query.GetSeamlessBand(world).SpawnChunkY())
-		center := plane.Coord[consts.Tile]{X: start.X.Tiles(chunkW) + chunkW/2, Y: start.Y.Tiles(chunkH) + chunkH/2}
+		sb := query.GetSeamlessBand(world)
+		assert.Equal(t, macroplan.CrashSite(seed).Y, sb.OriginY, "seed=%d 北の深さの起点は墜落現場の行", seed)
+		center := plane.Coord[consts.Tile]{X: (cols / 2).Tiles(chunkW) + chunkW/2, Y: (rows / 2).Tiles(chunkH) + chunkH/2}
 		player, err := query.GetPlayerEntity(world)
 		require.NoError(t, err)
-		assert.Equal(t, center, world.Components.GridElement.Get(player).Coord, "seed=%d プレイヤーは絵の真ん中に立つ", seed)
+		at := world.Components.GridElement.Get(player).Coord
+		assert.Equal(t, center, at, "seed=%d プレイヤーは帯の真ん中のチャンクにある絵の真ん中に立つ", seed)
+		assert.Equal(t, sb.OriginY, sb.AbsChunkRow(at.Y), "seed=%d 帯の真ん中の行は墜落現場の行", seed)
 
 		playerName := string(world.Components.Name.Get(player).Name)
 		assert.ElementsMatch(t,

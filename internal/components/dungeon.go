@@ -26,8 +26,10 @@ type SeamlessBand struct {
 	Active bool
 	// RunSeed はチャンク決定的生成の元 seed
 	RunSeed uint64
-	// NorthIndex は北進したチャンク数。北へ進むほど増える
+	// NorthIndex は帯ローカルの0行目の絶対チャンク行を負にした値。北へ1行進むごとに1増える
 	NorthIndex consts.Chunk
+	// OriginY は北の深さの起点の絶対チャンク行。墜落現場の行で、run の開始で決まり以後変わらない
+	OriginY consts.Chunk
 	// ChunkW は1チャンクの幅
 	ChunkW consts.Tile
 	// ChunkH は帯の高さ
@@ -86,12 +88,6 @@ func (sb SeamlessBand) LocalToAbsY(localY consts.Tile) consts.AbsTileY {
 // 素の整数除算で足りる。北は -Y なので NorthIndex ぶん引く。探索フォグ・マクロ地図・全画面図の単一出どころ。
 func (sb SeamlessBand) AbsChunkRow(localY consts.Tile) consts.Chunk {
 	return consts.Chunk(int(localY)/int(sb.ChunkH)) - sb.NorthIndex
-}
-
-// SpawnChunkY はプレイヤーが湧いた位置の絶対チャンク Y。奥行きの起点。プレイヤーは初期帯の中央行に
-// 湧くので Rows/2 で確定し、以後 NorthIndex がいくつでも変わらない不変値になる。
-func (sb SeamlessBand) SpawnChunkY() consts.Chunk {
-	return sb.Rows / 2
 }
 
 // Dungeon は現在地を指すシングルトン。共存する複数ステージのうち、今どれが稼働中かを指す

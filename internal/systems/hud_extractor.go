@@ -135,7 +135,7 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 	}
 	// 徐々に開くフォグ。探索済みチャンクだけを開放する。表示範囲・モデル・フォグは全画面図と共有する
 	view := overworld.BuildMacroView(
-		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.SpawnChunkY(), sb.ChunkW, sb.ChunkH,
+		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.OriginY, sb.ChunkW, sb.ChunkH,
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb), sb.GenParams.WideArea,
 	)
 	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, overworld.NestMarks(world))

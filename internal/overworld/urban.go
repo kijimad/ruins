@@ -226,7 +226,7 @@ func districtFence(r districtSite, l plane.Coord[consts.Chunk], chunkW, chunkH c
 func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 	danger := query.DangerLevelAt(world)
 	if sb := query.GetSeamlessBand(world); sb != nil {
-		if d := query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), c.Y)); d > danger {
+		if d := query.DangerLevelForDepth(consts.NorthDepth(sb.OriginY, c.Y)); d > danger {
 			danger = d
 		}
 	}

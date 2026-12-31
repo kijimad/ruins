@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"golang.org/x/image/font"
@@ -51,8 +52,8 @@ func GenerateBandAt(world w.World, runSeed uint64, depth consts.Chunk, p gc.GenP
 func generateRows(world w.World, runSeed uint64, north, count consts.Chunk, p gc.GenParams) error {
 	chunkW, chunkH, cols, rows := dungeon.DungeonOverworld.BandShape()
 	sb := query.EnsureSeamlessBand(world)
-	*sb = gc.SeamlessBand{Active: true, RunSeed: runSeed, ChunkW: chunkW, ChunkH: chunkH, Cols: cols, Rows: rows, GenParams: p}
-	top := sb.SpawnChunkY() - north
+	*sb = gc.SeamlessBand{Active: true, RunSeed: runSeed, OriginY: macroplan.CrashSite(runSeed).Y, ChunkW: chunkW, ChunkH: chunkH, Cols: cols, Rows: rows, GenParams: p}
+	top := sb.OriginY - north
 	sb.NorthIndex = -top
 
 	gen := NewChunkGen(world, runSeed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, p)

@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -180,15 +181,18 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		return errors.New("starting a new overworld requires a band shape definition")
 	}
 
-	// 帯形状はマスタ、すなわち OverworldDefinition から取る。RunSeed だけがプレイ固有
+	// 帯形状はマスタ、すなわち OverworldDefinition から取る。RunSeed だけがプレイ固有。
+	// 北の深さの起点は墜落現場の行で、最初の帯はその行が真ん中の行に来るように置く
 	chunkW, chunkH, cols, rows := dr.definition.BandShape()
-	dr.band = worldstream.NewBand(chunkW, chunkH, cols, rows)
+	origin := macroplan.CrashSite(p.RunSeed).Y
+	dr.band = worldstream.NewBandAt(chunkW, chunkH, cols, rows, rows/2-origin)
 	// 帯データを現ステージ、すなわちオーバーワールドの StageField エンティティへ確保する。
 	// 以後この帯データの有無がオーバーワールド判定を兼ねる。値を書き込んでセーブに対応する
 	sb := query.EnsureSeamlessBand(world)
 	sb.Active = true
 	sb.RunSeed = p.RunSeed
 	sb.NorthIndex = dr.band.NorthIndex()
+	sb.OriginY = origin
 	sb.ChunkW = chunkW
 	sb.ChunkH = chunkH
 	sb.Cols = dr.band.Cols()
@@ -203,10 +207,10 @@ func (dr *Driver) startInitialBand(world w.World) error {
 
 	// プレイヤーを開始チャンクの真ん中に一番近い歩行可能タイルへ湧かせる。開始チャンクは墜落現場で、
 	// 絵の真ん中を歩ける地面にしてある。居なければ生成、居れば移動
-	start := spawnChunkOf(sb.Cols, sb.SpawnChunkY())
+	start := spawnChunkOf(sb.Cols, sb.OriginY)
 	center := plane.Coord[consts.Tile]{
 		X: start.X.Tiles(chunkW) + chunkW/2,
-		Y: start.Y.Tiles(chunkH) + chunkH/2,
+		Y: (start.Y + sb.NorthIndex).Tiles(chunkH) + chunkH/2,
 	}
 	spawn := walkableSpawnNear(world, center)
 	if _, err := query.GetPlayerEntity(world); err != nil {
