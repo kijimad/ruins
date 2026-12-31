@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	macroSeaColor   = colors.Blue3
-	macroCrashColor = colors.Red2
-	macroBaitLow    = colors.Gray1
-	macroBaitHigh   = colors.White
+	macroSeaColor     = colors.Blue3
+	macroCrashColor   = colors.Red2
+	macroResourceLow  = colors.Gray1
+	macroResourceHigh = colors.White
 )
 
 // Layer は広域の表の陸のマスを何で塗るか
@@ -23,13 +23,13 @@ type Layer string
 const (
 	// LayerBiome は生物群系の行の色で塗る
 	LayerBiome Layer = "biome"
-	// LayerBait は餌の濃さを、薄い所ほど暗く、濃い所ほど明るく塗る
-	LayerBait Layer = "bait"
+	// LayerResource は資源の濃さを、薄い所ほど暗く、濃い所ほど明るく塗る
+	LayerResource Layer = "resource"
 )
 
 // Layers は塗り分けの一覧を返す
 func Layers() []Layer {
-	return []Layer{LayerBiome, LayerBait}
+	return []Layer{LayerBiome, LayerResource}
 }
 
 // Render は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上で、
@@ -62,8 +62,8 @@ func cellColor(cell macroCell, layer Layer) color.Color {
 	switch {
 	case cell.biome == nil:
 		return macroSeaColor
-	case layer == LayerBait:
-		return colors.LerpColor(macroBaitLow, macroBaitHigh, cell.bait())
+	case layer == LayerResource:
+		return colors.LerpColor(macroResourceLow, macroResourceHigh, cell.resource())
 	default:
 		return colors.MustPaletteColor(string(cell.biome.Color))
 	}

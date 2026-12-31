@@ -115,8 +115,8 @@ func (c macroCell) harvest() float64 {
 	return c.biome.Harvest
 }
 
-// bait は餌の濃さを返す。実りと鉱脈の和を2で割り、0から1にする
-func (c macroCell) bait() float64 {
+// resource は資源の濃さを返す。実りと鉱脈の和を2で割り、0から1にする
+func (c macroCell) resource() float64 {
 	return (c.harvest() + c.ore) / 2
 }
 

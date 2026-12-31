@@ -19,10 +19,10 @@ func TestCellColor(t *testing.T) {
 		layer Layer
 		want  color.Color
 	}{
-		{name: "生物群系を持たないマスは塗り分けによらず海の色", cell: macroCell{ore: 1}, layer: LayerBait, want: colors.Blue3},
+		{name: "生物群系を持たないマスは塗り分けによらず海の色", cell: macroCell{ore: 1}, layer: LayerResource, want: colors.Blue3},
 		{name: "生物群系の塗り分けは行の色", cell: macroCell{biome: forest}, layer: LayerBiome, want: colors.Green3},
-		{name: "餌が0なら暗い側の色", cell: macroCell{biome: &rawschema.Biome{Id: "ice", Color: "white"}}, layer: LayerBait, want: colors.Gray1},
-		{name: "餌が1なら明るい側の色", cell: macroCell{ore: 1, biome: forest}, layer: LayerBait, want: colors.White},
+		{name: "資源が0なら暗い側の色", cell: macroCell{biome: &rawschema.Biome{Id: "ice", Color: "white"}}, layer: LayerResource, want: colors.Gray1},
+		{name: "資源が1なら明るい側の色", cell: macroCell{ore: 1, biome: forest}, layer: LayerResource, want: colors.White},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

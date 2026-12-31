@@ -34,11 +34,11 @@ var (
 	errMacroLayer = errors.New("unknown layer")
 )
 
-// CmdMacroPNG は広域の表を、墜落現場の帯から北へ、生物群系の色か餌の濃さで描いた PNG を書き出すサブコマンド。
-// 地形と気候と餌の段の自然さを人が目で確かめるための開発用の道具で、書き出した画像はリポジトリに入れない
+// CmdMacroPNG は広域の表を、墜落現場の帯から北へ、生物群系の色か資源の濃さで描いた PNG を書き出すサブコマンド。
+// 地形と気候と資源の段の自然さを人が目で確かめるための開発用の道具で、書き出した画像はリポジトリに入れない
 var CmdMacroPNG = &cli.Command{
 	Name:  "macropng",
-	Usage: "render the wide-area plan from the crash site band northward as a png colored by biome or bait",
+	Usage: "render the wide-area plan from the crash site band northward as a png colored by biome or resource",
 	Flags: []cli.Flag{
 		&cli.StringFlag{Name: outFlag, Usage: outPNGUsage, Value: filepath.Join(os.TempDir(), "macro.png")},
 		&cli.Uint64Flag{Name: seedFlag, Usage: "overworld run seed. random when omitted"},

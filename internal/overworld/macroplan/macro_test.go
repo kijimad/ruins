@@ -25,12 +25,12 @@ func TestGolden_Macro(t *testing.T) {
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
 }
 
-// TestGolden_MacroBait は TestGolden_Macro と同じ3帯を、餌の濃さの濃淡で描いた1枚の画像で固定する。実りと鉱脈の段や
+// TestGolden_MacroResource は TestGolden_Macro と同じ3帯を、資源の濃さの濃淡で描いた1枚の画像で固定する。実りと鉱脈の段や
 // 生物群系の行の harvest を変えると、南の実りと北の鉱脈の濃さの並びの変わり方がこの画像の差分で見える
-func TestGolden_MacroBait(t *testing.T) {
+func TestGolden_MacroResource(t *testing.T) {
 	t.Parallel()
 
-	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerBait)
+	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerResource)
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, img))
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
@@ -147,7 +147,7 @@ func TestMacroOre(t *testing.T) {
 	}
 }
 
-func TestMacroCell_bait(t *testing.T) {
+func TestMacroCell_resource(t *testing.T) {
 	t.Parallel()
 
 	forest := &rawschema.Biome{Id: "forest", Harvest: 0.6}
@@ -163,7 +163,7 @@ func TestMacroCell_bait(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.InDelta(t, tt.want, tt.cell.bait(), 1e-9)
+			assert.InDelta(t, tt.want, tt.cell.resource(), 1e-9)
 		})
 	}
 }
