@@ -215,8 +215,8 @@ import (
 	targetNum!:   #TargetNum
 }
 
-// キューブモジュール設定。装着すると燃料タンクの容量を広げる
-#CubeModule: {
+// 乗り物モジュール設定。装着すると燃料タンクの容量を広げる
+#VehicleModule: {
 	fuelCapacityBonus!: #FuelCapacityBonus
 }
 
@@ -229,14 +229,14 @@ import (
 // 防御力。被ダメージを軽減する
 #Defense: int & >=-100 & <=100
 
-// 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
+// 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 #Deployable: {
 	storage?: #StorageRaw
 	bedding?: #Bedding
-	// 操縦盤。上に立ってキューブメニューを開き、運転を始める
-	cubeControls?: #CubeControls
+	// 操縦盤。上に立って乗り物メニューを開き、運転を始める
+	vehicleControls?: #VehicleControls
 	// 車体の枠。置いたマスが車体になる
-	frame?: #CubeFrame
+	frame?: #VehicleFrame
 	// 点けている間に照らす
 	lightSource?: #LightSource
 	// 点けている間に暖める
@@ -244,10 +244,10 @@ import (
 }
 
 // 車体の枠の印。値を持たない
-#CubeFrame: {}
+#VehicleFrame: {}
 
 // 操縦盤の印。値を持たない
-#CubeControls: {}
+#VehicleControls: {}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100
@@ -1087,15 +1087,15 @@ import (
 // 脱出の装置。使うと惑星を脱出してクリアになる
 #EscapeDevice: {}
 
-// キューブ cubes の行の id
-#CubeId: #EntityID @rawgen(defined)
+// 乗り物 vehicles の行の id
+#VehicleId: #EntityID @rawgen(defined)
 
 // 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
-#Cube: {
-	id!:          #CubeId
+#Vehicle: {
+	id!:          #VehicleId
 	name!:        #EntityName
 	description!: #EntityDescription
-	// 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
+	// 車体に1つ載る操縦盤の設備。vehicleControls を持つ装着アイテムを指す
 	controls!:    #ItemId
 	controls_ref: _itemIDs[controls] @rawgen(-)
 	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
@@ -1137,7 +1137,7 @@ import (
 // 鮮度の段階
 #FreshnessStageId: "fresh" | "stale" | "rotten"
 
-// キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
+// 乗り物モジュールの燃料容量ボーナス。装着すると乗り物の燃料ポイントの上限がこの量だけ増える
 #FuelCapacityBonus: int & >=0
 
 // 持ち主の行を持たないチャンクの種類。地図記号の行がどの種類を表すかを指す
@@ -1238,7 +1238,7 @@ import (
 	wearable?:          #Wearable
 	equipBonus?:        #EquipBonus
 	ammo?:              #Ammo
-	cubeModule?:        #CubeModule
+	vehicleModule?:     #VehicleModule
 	deployable?:        #Deployable
 	melee?:             #Melee
 	fire?:              #Fire
@@ -1267,7 +1267,7 @@ import (
 	// ためる物と、働いている間に使う物
 	energyStore?:    #EnergyStore
 	energyConsumer?: #EnergyConsumer
-	// 使う物は点け消しする。自分にためないで使う物は、載せたキューブから引く車載の設備に限る。両方を持つ行は同じ種別をためて使う
+	// 使う物は点け消しする。自分にためないで使う物は、載せた乗り物から引く車載の設備に限る。両方を持つ行は同じ種別をためて使う
 	if energyConsumer != _|_ {
 		switch!: _ @rawgen(-)
 	}
@@ -1786,7 +1786,7 @@ import (
 	spriteSheets?:     [...#SpriteSheet]
 	tiles?:            [...#Tile]
 	props?:            [...#Prop]
-	cubes?:            [...#Cube]
+	vehicles?:         [...#Vehicle]
 	professions?:      [...#Profession]
 	conditions?:       [...#Condition]
 	bodyParts?:        [...#BodyPart]
@@ -1873,7 +1873,7 @@ import (
 	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
-	cubeIds_unique:           {for i, x in cubes {(x.id): i}}              @rawgen(-)
+	vehicleIds_unique:        {for i, x in vehicles {(x.id): i}}           @rawgen(-)
 	energyKindIds_unique:     {for i, x in energyKinds {(x.id): i}}        @rawgen(-)
 
 	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
@@ -1918,7 +1918,7 @@ import (
 		for x in tiles {(x.id): "tiles"}
 		for x in members {(x.id): "members"}
 		for x in decors {(x.id): "decors"}
-		for x in cubes {(x.id): "cubes"}
+		for x in vehicles {(x.id): "vehicles"}
 	} @rawgen(-)
 
 	// タイルの生成の仕様は同じ表のタイルを指す。#TileSpawn の中で索引を引くと、索引が tiles 自身の評価を待って

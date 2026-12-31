@@ -15,7 +15,7 @@ import (
 )
 
 // EnergyUseSystem は分の切れ目のターンに、働いている EnergyConsumer ごとに引き先から PerMinute を引く。
-// 足りなければ残りを全部引き、引き終えてから引き先が空の物をすべて切る。キューブを分け合う設備は、
+// 足りなければ残りを全部引き、引き終えてから引き先が空の物をすべて切る。乗り物を分け合う設備は、
 // 先に引き終えた物も一緒に切れる。止まる物がクエリの順で変わらないよう、エンティティの ID の順に引く。
 // 退避中のステージの物は減らない
 type EnergyUseSystem struct{}
@@ -31,7 +31,7 @@ type energyUse struct {
 	source   ecs.Entity
 }
 
-// Update は点いている物を集めてから引く。引き先のキューブを導くのに別のクエリを回すので、走査の外で引く
+// Update は点いている物を集めてから引く。引き先の乗り物を導くのに別のクエリを回すので、走査の外で引く
 func (sys *EnergyUseSystem) Update(world w.World) error {
 	if query.GetGameTime(world).TotalTurns%consts.Minute != 0 {
 		return nil
@@ -51,7 +51,7 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 		}
 		source, ok := query.EnergySourceOf(world, consumer)
 		if !ok {
-			switchOffWithLog(world, consumer, "%s went out because it is off the cube body.")
+			switchOffWithLog(world, consumer, "%s went out because it is off the vehicle body.")
 			continue
 		}
 		lifecycle.DrainEnergy(world, source, world.Components.EnergyConsumer.Get(consumer).PerMinute)
@@ -61,7 +61,7 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 		switch {
 		case world.Components.EnergyStore.Get(u.source).Amount > 0:
 		case u.source != u.consumer:
-			switchOffWithLog(world, u.consumer, "%s went out because the cube is out of fuel.")
+			switchOffWithLog(world, u.consumer, "%s went out because the vehicle is out of fuel.")
 		default:
 			switchOffWithLog(world, u.consumer, "%s ran out.")
 		}

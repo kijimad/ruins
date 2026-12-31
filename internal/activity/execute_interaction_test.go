@@ -444,14 +444,14 @@ func TestExecuteInteraction_Drive_操縦盤の上で運転を始めてやめる(
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 
 	parked := make([]bool, 0, 2)
 	for range 2 {
-		_, err := ExecuteInteraction(player, cube, gc.InteractionDrive, world)
+		_, err := ExecuteInteraction(player, vehicle, gc.InteractionDrive, world)
 		require.NoError(t, err)
-		parked = append(parked, world.Components.Deployed.Has(cube))
+		parked = append(parked, world.Components.Deployed.Has(vehicle))
 	}
 
 	assert.Equal(t, []bool{false, true}, parked)
@@ -463,13 +463,13 @@ func TestExecuteInteraction_Drive_やめるのは操縦盤の外からでもで�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: -1}), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
-	lifecycle.StartDriving(world, cube)
+	lifecycle.StartDriving(world, vehicle)
 
-	_, err = ExecuteInteraction(player, cube, gc.InteractionDrive, world)
+	_, err = ExecuteInteraction(player, vehicle, gc.InteractionDrive, world)
 	require.NoError(t, err)
-	assert.True(t, world.Components.Deployed.Has(cube))
+	assert.True(t, world.Components.Deployed.Has(vehicle))
 }
 
 func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾く(t *testing.T) {
@@ -479,17 +479,17 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 		name    string
 		at      plane.Coord[consts.Tile]
 		setup   func(t *testing.T, world w.World)
-		target  func(cube ecs.Entity, player ecs.Entity) ecs.Entity
+		target  func(vehicle ecs.Entity, player ecs.Entity) ecs.Entity
 		wantErr error
 	}{
-		{name: "キューブでない対象", at: center, setup: func(*testing.T, w.World) {}, target: func(_, player ecs.Entity) ecs.Entity { return player }, wantErr: errTargetNotCube},
-		{name: "操縦盤の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: -1}), setup: func(*testing.T, w.World) {}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: query.ErrNotOnCubeControls},
-		{name: "ほかのキューブを運転している", at: center, setup: func(t *testing.T, world w.World) {
+		{name: "乗り物でない対象", at: center, setup: func(*testing.T, w.World) {}, target: func(_, player ecs.Entity) ecs.Entity { return player }, wantErr: errTargetNotVehicle},
+		{name: "操縦盤の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: -1}), setup: func(*testing.T, w.World) {}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrNotOnVehicleControls},
+		{name: "ほかの乗り物を運転している", at: center, setup: func(t *testing.T, world w.World) {
 			t.Helper()
-			other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+			other, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, other)
-		}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: query.ErrAnotherCubeDriven},
+		}, target: func(vehicle, _ ecs.Entity) ecs.Entity { return vehicle }, wantErr: query.ErrAnotherVehicleDriven},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -497,47 +497,47 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 			world := testutil.InitTestWorld(t)
 			player, err := lifecycle.SpawnPlayer(world, tt.at, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 			require.NoError(t, err)
 			tt.setup(t, world)
 
-			_, err = ExecuteInteraction(player, tt.target(cube, player), gc.InteractionDrive, world)
+			_, err = ExecuteInteraction(player, tt.target(vehicle, player), gc.InteractionDrive, world)
 			require.ErrorIs(t, err, tt.wantErr)
-			assert.True(t, world.Components.Deployed.Has(cube), "停めたまま")
+			assert.True(t, world.Components.Deployed.Has(vehicle), "停めたまま")
 		})
 	}
 }
 
-func TestExecuteInteraction_OpenCubeMenu_停めたキューブだけメニューを開く(t *testing.T) {
+func TestExecuteInteraction_OpenVehicleMenu_停めた乗り物だけメニューを開く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 
-	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
+	_, err = ExecuteInteraction(player, vehicle, gc.InteractionOpenVehicleMenu, world)
 	require.NoError(t, err)
 	req := lifecycle.ConsumeStateChange(world)
 	require.NotNil(t, req)
-	assert.Equal(t, gc.OpenCubeMenuEvent(cube).Payload, req.Payload)
+	assert.Equal(t, gc.OpenVehicleMenuEvent(vehicle).Payload, req.Payload)
 
-	lifecycle.StartDriving(world, cube)
-	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
-	require.ErrorIs(t, err, query.ErrCubeDriving)
+	lifecycle.StartDriving(world, vehicle)
+	_, err = ExecuteInteraction(player, vehicle, gc.InteractionOpenVehicleMenu, world)
+	require.ErrorIs(t, err, query.ErrVehicleDriving)
 }
 
-func TestExecuteInteraction_OpenCubeMenu_車体の外からは開かない(t *testing.T) {
+func TestExecuteInteraction_OpenVehicleMenu_車体の外からは開かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 
-	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
-	require.ErrorIs(t, err, query.ErrNotOnCubeBody)
+	_, err = ExecuteInteraction(player, vehicle, gc.InteractionOpenVehicleMenu, world)
+	require.ErrorIs(t, err, query.ErrNotOnVehicleBody)
 	assert.Nil(t, lifecycle.ConsumeStateChange(world), "メニューを開く要求を出さない")
 }

@@ -64,35 +64,35 @@ type Visibility struct {
 // Renderable はフィールド上で描画できる
 type Renderable struct{}
 
-// Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、熱をためる EnergyStore を一緒に持たせる。
-// 車体を持つキューブは、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
-type Cube struct {
+// Vehicle は乗り物であることを示すマーカー。SpawnVehicle が付与し、熱をためる EnergyStore を一緒に持たせる。
+// 車体を持つ乗り物は、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
+type Vehicle struct {
 	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
 	Facing plane.Coord[consts.Tile]
 }
 
-// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
+// Deployed は乗り物が停めてあることを示す。無い乗り物は、プレイヤーが操縦盤に立って運転している
 type Deployed struct{}
 
-// CubeControls は操縦盤の設備に付く。上に立ってキューブメニューを開き、運転を始める
-type CubeControls struct{}
+// VehicleControls は操縦盤の設備に付く。上に立って乗り物メニューを開き、運転を始める
+type VehicleControls struct{}
 
-// CubeModule はキューブに装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
+// VehicleModule は乗り物に装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
 // 設定して保持し、実効範囲は装着関係から読み取り時に導く。
-type CubeModule struct {
+type VehicleModule struct {
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
-// CubeFrame は車体の枠の置物に付く。キューブの位置から上下左右でつながる枠のマスが、その車体になる
-type CubeFrame struct{}
+// VehicleFrame は車体の枠の置物に付く。乗り物の位置から上下左右でつながる枠のマスが、その車体になる
+type VehicleFrame struct{}
 
-// Deployable はキューブの車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
+// Deployable は乗り物の車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
 // 持つコンポーネントに内在する。装備品の実効 stat が装備品自身に内在するのと同じで、装着は実体を削除せず
 // ロケーションを移すだけ。装着・撤去は設備画面からのみ行い、フィールドで歩いて拾えないよう拾得から除外する。
 type Deployable struct{}
 
-// LocationInstalled はキューブに装着したモジュールであることを示すロケーション。Backpack・Storage・
-// Equipped・Field・Stowed と排他。Owner は装着先のキューブ。装着関係を保存し、実効 stat は導出する。
+// LocationInstalled は乗り物に装着したモジュールであることを示すロケーション。Backpack・Storage・
+// Equipped・Field・Stowed と排他。Owner は装着先の乗り物。装着関係を保存し、実効 stat は導出する。
 // Slot は装着スロット番号。装備と同様に固定し、外しても他のスロットは繰り上がらない。
 type LocationInstalled struct {
 	Owner ecs.Entity

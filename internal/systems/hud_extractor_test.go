@@ -47,7 +47,7 @@ func TestExtractMacroMapData_オーバーワールドは近傍をフォグ付き
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetScreenDimensions(800, 600)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
-	require.NoError(t, drv.Start(world)) // プレイヤーとキューブをスポーンする
+	require.NoError(t, drv.Start(world)) // プレイヤーと乗り物をスポーンする
 
 	// 探索フォグを1タイルぶん開ける。VisionSystem が書くのと同じ ExploredTiles を直接埋める。
 	// Start 直後は未探索なので、そのままだと全チャンクがフォグで伏せられる
@@ -574,26 +574,26 @@ func TestAmbientTempDisplayColor(t *testing.T) {
 	})
 }
 
-func TestExtractCubeStatus_燃料ゲージは燃料ポイントの割合(t *testing.T) {
+func TestExtractVehicleStatus_燃料ゲージは燃料ポイントの割合(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name    string
 		current int
 		want    float64
 	}{
-		{name: "満タン", current: int(consts.CubeFuelCapacityBase), want: 1},
-		{name: "半分", current: int(consts.CubeFuelCapacityBase) / 2, want: 0.5},
+		{name: "満タン", current: int(consts.VehicleFuelCapacityBase), want: 1},
+		{name: "半分", current: int(consts.VehicleFuelCapacityBase) / 2, want: 0.5},
 		{name: "空", current: 0, want: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 			require.NoError(t, err)
-			world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(tt.current)
+			world.Components.EnergyStore.Get(vehicle).Amount = gc.EnergyAmount(tt.current)
 
-			got := extractCubeStatus(world)
+			got := extractVehicleStatus(world)
 
 			assert.True(t, got.Visible)
 			assert.InDelta(t, tt.want, got.FuelRatio, 1e-9)

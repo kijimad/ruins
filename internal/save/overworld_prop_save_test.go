@@ -31,20 +31,20 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.NoError(t, err)
 	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	require.True(t, ok)
-	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	// 停めたキューブは読み込んだ後に帯を止め、置いた行が流れて消えないようにする
+	// 停めた乗り物は読み込んだ後に帯を止め、置いた行が流れて消えないようにする
 	var placedAt plane.Coord[consts.Tile]
 	found := false
-	for _, c := range query.BodyTiles(world, cube) {
-		if !found && lifecycle.FacilityCellFree(world, cube, c) {
+	for _, c := range query.BodyTiles(world, vehicle) {
+		if !found && lifecycle.FacilityCellFree(world, vehicle, c) {
 			placedAt, found = c, true
 		}
 	}
 	require.True(t, found, "前提: 車体に空いたマスがある")
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, item, placedAt)
+	_, err = lifecycle.PlaceFacility(world, vehicle, item, placedAt)
 	require.NoError(t, err)
 	before := fieldProps(world)
 	require.Contains(t, before, fmt.Sprintf("%s@%v", query.GetEntityName(item, world), placedAt), "前提: 置いた設備が地上にある")
@@ -53,12 +53,12 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, nil).Start(fresh))
-	require.True(t, query.HasParkedCube(fresh), "前提: 読み込んだ後も拠点が置かれ、帯が止まる")
+	require.True(t, query.HasParkedVehicle(fresh), "前提: 読み込んだ後も拠点が置かれ、帯が止まる")
 
 	assert.Equal(t, before, fieldProps(fresh), "地上へ戻っても作り直さず、置き物が増えも減りもしない")
 	var deployable []bool
 	for _, e := range query.GetEntitiesAt(fresh, placedAt.X, placedAt.Y) {
-		if fresh.Components.Prop.Has(e) && !fresh.Components.CubeFrame.Has(e) {
+		if fresh.Components.Prop.Has(e) && !fresh.Components.VehicleFrame.Has(e) {
 			deployable = append(deployable, fresh.Components.Deployable.Has(e))
 		}
 	}

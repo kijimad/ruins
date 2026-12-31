@@ -64,23 +64,23 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		}
 	}
 
-	return appendCubeActions(world, gridElement, appendToggleActions(world, gridElement, actions))
+	return appendVehicleActions(world, gridElement, appendToggleActions(world, gridElement, actions))
 }
 
-// appendCubeActions は、足元のキューブのアクションを足す。出すかは実行と同じ query.CanOpenCubeMenu と query.CanStartDriving が決める。
-// 停めたキューブなら車体のどのマスからもメニューを開け、操縦盤の上なら運転を始める。運転している間は操縦盤の上で運転をやめる
-func appendCubeActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+// appendVehicleActions は、足元の乗り物のアクションを足す。出すかは実行と同じ query.CanOpenVehicleMenu と query.CanStartDriving が決める。
+// 停めた乗り物なら車体のどのマスからもメニューを開け、操縦盤の上なら運転を始める。運転している間は操縦盤の上で運転をやめる
+func appendVehicleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	q := query.ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
 	for q.Next() {
-		cube := q.Entity()
-		if query.CanOpenCubeMenu(world, cube, playerGrid.Coord) == nil {
-			actions = append(actions, InteractionAction{Label: query.T(world, "Open cube menu"), Target: cube, Interaction: gc.InteractionOpenCubeMenu})
+		vehicle := q.Entity()
+		if query.CanOpenVehicleMenu(world, vehicle, playerGrid.Coord) == nil {
+			actions = append(actions, InteractionAction{Label: query.T(world, "Open vehicle menu"), Target: vehicle, Interaction: gc.InteractionOpenVehicleMenu})
 		}
 		switch {
-		case query.CanStartDriving(world, cube, playerGrid.Coord) == nil:
-			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: cube, Interaction: gc.InteractionDrive})
-		case !world.Components.Deployed.Has(cube) && query.OnCubeControls(world, cube, playerGrid.Coord):
-			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: cube, Interaction: gc.InteractionDrive})
+		case query.CanStartDriving(world, vehicle, playerGrid.Coord) == nil:
+			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: vehicle, Interaction: gc.InteractionDrive})
+		case !world.Components.Deployed.Has(vehicle) && query.OnVehicleControls(world, vehicle, playerGrid.Coord):
+			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: vehicle, Interaction: gc.InteractionDrive})
 		}
 	}
 	return actions
@@ -276,8 +276,8 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
 			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
 			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
-		case gc.InteractionToggle, gc.InteractionOpenCubeMenu, gc.InteractionDrive:
-			// 点け消しとキューブのアクションは Interactable でなく、appendToggleActions と appendCubeActions が
+		case gc.InteractionToggle, gc.InteractionOpenVehicleMenu, gc.InteractionDrive:
+			// 点け消しと乗り物のアクションは Interactable でなく、appendToggleActions と appendVehicleActions が
 			// 足元と隣を走査して組む。ここには来ないが exhaustive のため case を明示する
 		}
 	}

@@ -42,11 +42,11 @@ func TestSelectViews_カーソルのページ件数で描く(t *testing.T) {
 		{"装備の選択", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
 			return buildEquipSelectUI(world, EquipSelectProps{Items: items, SlotNumber: gc.SlotHand1}, cursor, envOf(world))
 		}},
-		{"キューブのモジュール", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
-			return (&CubeModuleSelectState{}).ViewUI(world, envOf(world), CubeModuleSelectProps{Candidates: items}, cursor)
+		{"乗り物のモジュール", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
+			return (&VehicleModuleSelectState{}).ViewUI(world, envOf(world), VehicleModuleSelectProps{Candidates: items}, cursor)
 		}},
-		{"キューブの設備", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
-			return (&CubeFacilitySelectState{}).ViewUI(world, envOf(world), CubeFacilitySelectProps{Candidates: items}, cursor)
+		{"乗り物の設備", func(world w.World, items []ecs.Entity, cursor menuloop.Selection) uicore.Drawable {
+			return (&VehicleFacilitySelectState{}).ViewUI(world, envOf(world), VehicleFacilitySelectProps{Candidates: items}, cursor)
 		}},
 	}
 	for _, tt := range tests {

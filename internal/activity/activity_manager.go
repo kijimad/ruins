@@ -341,7 +341,7 @@ func consumePassCost(world w.World, actor ecs.Entity, comp *gc.Activity) {
 	case *gc.MoveParams:
 		cost += query.PassCostAt(world, p.Destination.Coord)
 	case *gc.DriveParams:
-		cost += bodyPassCost(world, p.Cube)
+		cost += bodyPassCost(world, p.Vehicle)
 	}
 
 	if !query.ConsumeActionPoints(world, actor, cost) {

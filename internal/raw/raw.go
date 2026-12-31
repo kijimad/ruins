@@ -358,9 +358,9 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 		}
 	}
 
-	if item.CubeModule != nil {
-		entitySpec.CubeModule = &gc.CubeModule{
-			FuelCapacityBonus: consts.Heat(item.CubeModule.FuelCapacityBonus),
+	if item.VehicleModule != nil {
+		entitySpec.VehicleModule = &gc.VehicleModule{
+			FuelCapacityBonus: consts.Heat(item.VehicleModule.FuelCapacityBonus),
 		}
 	}
 
@@ -436,10 +436,10 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.Bedding = toGCBedding(dep.Bedding)
 	}
 	if dep.Frame != nil {
-		entitySpec.CubeFrame = &gc.CubeFrame{}
+		entitySpec.VehicleFrame = &gc.VehicleFrame{}
 	}
-	if dep.CubeControls != nil {
-		entitySpec.CubeControls = &gc.CubeControls{}
+	if dep.VehicleControls != nil {
+		entitySpec.VehicleControls = &gc.VehicleControls{}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -849,13 +849,13 @@ func BurnsFuel(raws rawschema.Raws, kind rawschema.EnergyKind) bool {
 	return ok && row.BurnsFuel
 }
 
-// GetCube は指定した id のキューブの行を取得する
-func GetCube(raws rawschema.Raws, id rawschema.CubeId) (rawschema.Cube, error) {
-	cube, ok := FindByKey(raws.Cubes, func(c rawschema.Cube) rawschema.CubeId { return c.Id }, id)
+// GetVehicle は指定した id の乗り物の行を取得する
+func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle, error) {
+	vehicle, ok := FindByKey(raws.Vehicles, func(c rawschema.Vehicle) rawschema.VehicleId { return c.Id }, id)
 	if !ok {
-		return rawschema.Cube{}, NewKeyNotFoundError(id, "Cubes")
+		return rawschema.Vehicle{}, NewKeyNotFoundError(id, "Vehicles")
 	}
-	return cube, nil
+	return vehicle, nil
 }
 
 // NewPropSpec は指定された id の置物のEntitySpecを生成する

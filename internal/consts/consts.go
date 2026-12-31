@@ -35,19 +35,19 @@ const (
 	MinorActionCost = 50
 	// DefaultPlayerMoves はプレイヤーの初期移動ポイント
 	DefaultPlayerMoves = 100
-	// DriveFuelBase は空のキューブを1歩運転するのに要する燃料ポイント。単位は火への給油 FeedFuel と共通
+	// DriveFuelBase は空の乗り物を1歩運転するのに要する燃料ポイント。単位は火への給油 FeedFuel と共通
 	DriveFuelBase = 5
 	// DriveFuelKgPerPoint は運転の燃料を1ポイント足す総重量の kg 数
 	DriveFuelKgPerPoint = 10
-	// CubeWeightCapacityKg はキューブ収納の重量容量。kg 単位。spawn とバランス導出で共有する
-	CubeWeightCapacityKg = 500
-	// CubeFuelCapacityBase はモジュールを装着していないキューブの燃料タンクの容量
-	CubeFuelCapacityBase Heat = 3000
+	// VehicleWeightCapacityKg は乗り物の収納の重量容量。kg 単位。spawn とバランス導出で共有する
+	VehicleWeightCapacityKg = 500
+	// VehicleFuelCapacityBase はモジュールを装着していない乗り物の燃料タンクの容量
+	VehicleFuelCapacityBase Heat = 3000
 )
 
-// CubeModuleSlots はキューブに装着できるモジュールの上限。装備のスロットと同様に、装着中と空きを
+// VehicleModuleSlots は乗り物に装着できるモジュールの上限。装備のスロットと同様に、装着中と空きを
 // この数だけメニューに並べる。強化の頭打ちを可視化する
-const CubeModuleSlots = 4
+const VehicleModuleSlots = 4
 
 // ========== ゲーム定数 ==========
 

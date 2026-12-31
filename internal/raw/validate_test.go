@@ -344,11 +344,11 @@ func TestValidateDungeonPortals(t *testing.T) {
 	}
 }
 
-func TestValidateCubes(t *testing.T) {
+func TestValidateVehicles(t *testing.T) {
 	t.Parallel()
 	items := &[]rawschema.Item{
-		{Id: "controls", Deployable: &rawschema.Deployable{CubeControls: &rawschema.CubeControls{}}},
-		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.CubeFrame{}}},
+		{Id: "controls", Deployable: &rawschema.Deployable{VehicleControls: &rawschema.VehicleControls{}}},
+		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.VehicleFrame{}}},
 		{Id: "stick"},
 	}
 	tests := []struct {
@@ -358,13 +358,13 @@ func TestValidateCubes(t *testing.T) {
 		wantErr  error
 	}{
 		{name: "操縦盤と枠を指せば通る", controls: "controls", frame: "frame"},
-		{name: "操縦盤に枠を指すとエラー", controls: "frame", frame: "frame", wantErr: errCubePartWrongKind},
-		{name: "枠に装着できない物を指すとエラー", controls: "controls", frame: "stick", wantErr: errCubePartWrongKind},
+		{name: "操縦盤に枠を指すとエラー", controls: "frame", frame: "frame", wantErr: errVehiclePartWrongKind},
+		{name: "枠に装着できない物を指すとエラー", controls: "controls", frame: "stick", wantErr: errVehiclePartWrongKind},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{Id: "cube", Controls: rawschema.ItemId(tt.controls), Frame: rawschema.ItemId(tt.frame)}}})
+			err := validateVehicles(rawschema.Raws{Items: items, Vehicles: &[]rawschema.Vehicle{{Id: "cube", Controls: rawschema.ItemId(tt.controls), Frame: rawschema.ItemId(tt.frame)}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return

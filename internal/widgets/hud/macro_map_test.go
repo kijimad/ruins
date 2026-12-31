@@ -146,7 +146,7 @@ func TestDrawMapGrid_道を持つセルは接続方角ごとに線分を描く(t
 	t.Parallel()
 	cv := &fakeCanvas{}
 
-	// 4方角すべてに繋がる道を持つ開放済み1セル。プレイヤー不在・キューブ無しにして道だけを数える
+	// 4方角すべてに繋がる道を持つ開放済み1セル。プレイヤー不在・乗り物無しにして道だけを数える
 	view := overworld.MacroView{
 		Cells: [][]overworld.MacroCell{{{
 			Glyph:      '.',
@@ -191,26 +191,26 @@ func TestDrawMapGrid_極小セルでも道が消えない(t *testing.T) {
 	assert.Len(t, cv.fillRects, 5, "極小セルでも地色1つと4方角の道4つを描く")
 }
 
-func TestDrawMapGrid_キューブは縁取り付きの記号で描く(t *testing.T) {
+func TestDrawMapGrid_乗り物は縁取り付きの記号で描く(t *testing.T) {
 	t.Parallel()
 	cv := &fakeCanvas{}
 
 	view := overworld.MacroView{
-		Cells:     [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
-		CubeCells: []plane.Coord[consts.Chunk]{{X: 0, Y: 0}},
+		Cells:        [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
+		VehicleCells: []plane.Coord[consts.Chunk]{{X: 0, Y: 0}},
 	}
 	DrawMapGrid(cv, view, MapGridStyle{CellPx: 20, MinGlyphPx: 999})
 
-	cubes := 0
+	vehicles := 0
 	for _, tc := range cv.texts {
-		if tc.str == consts.IconCube {
-			cubes++
+		if tc.str == consts.IconVehicle {
+			vehicles++
 		}
 	}
-	assert.Equal(t, 5, cubes, "キューブは縁取り4つと本体1つで計5回描く")
+	assert.Equal(t, 5, vehicles, "乗り物は縁取り4つと本体1つで計5回描く")
 }
 
-func TestMacroMap_Draw_キューブがいれば地図の下に名前と燃料のゲージを描く(t *testing.T) {
+func TestMacroMap_Draw_乗り物がいれば地図の下に名前と燃料のゲージを描く(t *testing.T) {
 	t.Parallel()
 	res, err := loader.LoadUIResources()
 	require.NoError(t, err)
@@ -222,7 +222,7 @@ func TestMacroMap_Draw_キューブがいれば地図の下に名前と燃料の
 		View:    overworld.MacroView{Cells: [][]overworld.MacroCell{{{Glyph: '.', Discovered: false}}}},
 		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
-		Cube:    CubeStatusData{Visible: true, Name: "Cube", FuelRatio: 0.5},
+		Vehicle: VehicleStatusData{Visible: true, Name: "Cube", FuelRatio: 0.5},
 	})
 
 	names := make([]string, 0, len(cv.texts))
@@ -236,7 +236,7 @@ func TestMacroMap_Draw_キューブがいれば地図の下に名前と燃料の
 	assert.Greater(t, fuel.Min.Y, 150, "地図の下に置く")
 }
 
-func TestMacroMap_Draw_キューブがいなければ欄を出さない(t *testing.T) {
+func TestMacroMap_Draw_乗り物がいなければ欄を出さない(t *testing.T) {
 	t.Parallel()
 	m := NewMacroMap(nil, nil, ebiten.NewImage(1, 1), Chrome{})
 	cv := &fakeCanvas{}

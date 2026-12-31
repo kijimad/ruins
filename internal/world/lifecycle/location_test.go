@@ -284,24 +284,24 @@ func TestUnequipAll(t *testing.T) {
 func TestMoveToInstalled(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	vehicle := world.ECS.NewEntity()
 	player := world.ECS.NewEntity()
 
 	item, err := spawnItemBase(world, "wooden_sword")
 	require.NoError(t, err)
-	world.Components.CubeModule.Add(item, &gc.CubeModule{FuelCapacityBonus: 100})
+	world.Components.VehicleModule.Add(item, &gc.VehicleModule{FuelCapacityBonus: 100})
 	// 排他と GridElement 除去を確かめるため、バックパックと座標を持たせてから装着する
 	require.NoError(t, MoveToBackpack(world, item, player))
 	world.Components.GridElement.Add(item, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 
-	MoveToInstalled(world, item, cube, 2)
+	MoveToInstalled(world, item, vehicle, 2)
 
 	require.True(t, world.Components.LocationInstalled.Has(item), "装着ロケーションが付く")
-	assert.Equal(t, cube, world.Components.LocationInstalled.Get(item).Owner, "所有はこのキューブ")
+	assert.Equal(t, vehicle, world.Components.LocationInstalled.Get(item).Owner, "所有はこの乗り物")
 	assert.Equal(t, 2, world.Components.LocationInstalled.Get(item).Slot, "指定スロットが入る")
 	assert.False(t, world.Components.LocationInBackpack.Has(item), "他ロケーションと排他")
 	assert.False(t, world.Components.GridElement.Has(item), "GridElement は外れる")
-	assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, cube), "装着した設備の重さは数えない")
+	assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, vehicle), "装着した設備の重さは数えない")
 }
 
 func TestClearLocation_装備とモジュールを外すと移動先に依らず元の持ち主を合わせ直す(t *testing.T) {
@@ -326,17 +326,17 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 	t.Run("モジュールを地面へ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+		vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 		require.NoError(t, err)
 		item, err := spawnItemBase(world, "cube_fuel_module")
 		require.NoError(t, err)
-		MoveToInstalled(world, item, cube, 0)
-		capacity, _ := query.EnergyCapacity(world, cube)
-		world.Components.EnergyStore.Get(cube).Amount = capacity
+		MoveToInstalled(world, item, vehicle, 0)
+		capacity, _ := query.EnergyCapacity(world, vehicle)
+		world.Components.EnergyStore.Get(vehicle).Amount = capacity
 
 		MoveToField(world, item, nil)
 
-		assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount)
+		assert.Equal(t, gc.EnergyAmount(consts.VehicleFuelCapacityBase), world.Components.EnergyStore.Get(vehicle).Amount)
 	})
 }
 
@@ -401,16 +401,16 @@ func TestDestroy(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		cube := world.ECS.NewEntity()
+		vehicle := world.ECS.NewEntity()
 		module, err := spawnItemBase(world, "wooden_sword")
 		require.NoError(t, err)
-		MoveToInstalled(world, module, cube, 0)
+		MoveToInstalled(world, module, vehicle, 0)
 		inner, err := SpawnStorageItem(world, "torch", 1, module)
 		require.NoError(t, err)
 
-		Destroy(world, []ecs.Entity{cube})
+		Destroy(world, []ecs.Entity{vehicle})
 
-		assert.Equal(t, []bool{false, false, false}, []bool{world.ECS.Alive(cube), world.ECS.Alive(module), world.ECS.Alive(inner)})
+		assert.Equal(t, []bool{false, false, false}, []bool{world.ECS.Alive(vehicle), world.ECS.Alive(module), world.ECS.Alive(inner)})
 	})
 
 	t.Run("同じ実体を2度渡しても消せる", func(t *testing.T) {

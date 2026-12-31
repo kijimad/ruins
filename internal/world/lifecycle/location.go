@@ -208,12 +208,12 @@ func clearLocation(world w.World, entity ecs.Entity) {
 	}
 }
 
-// MoveToInstalled はモジュールアイテムをキューブの指定スロットへ装着する。
-func MoveToInstalled(world w.World, entity ecs.Entity, cube ecs.Entity, slot int) {
+// MoveToInstalled はモジュールアイテムを乗り物の指定スロットへ装着する。
+func MoveToInstalled(world w.World, entity ecs.Entity, vehicle ecs.Entity, slot int) {
 	clearLocation(world, entity)
-	world.Components.LocationInstalled.Add(entity, &gc.LocationInstalled{Owner: cube, Slot: slot})
+	world.Components.LocationInstalled.Add(entity, &gc.LocationInstalled{Owner: vehicle, Slot: slot})
 	leaveField(world, entity)
-	refitOwner(world, cube)
+	refitOwner(world, vehicle)
 }
 
 // errPlayerNotPlaceable は座標・スプライト・カメラのそろったプレイヤーがいないときに返す
@@ -287,7 +287,7 @@ func refitPools(world w.World, owner ecs.Entity) {
 	}
 }
 
-// clampEnergyStore はためた量を上限で切り詰める。モジュールを外すとキューブの上限が下がる
+// clampEnergyStore はためた量を上限で切り詰める。モジュールを外すと乗り物の上限が下がる
 func clampEnergyStore(world w.World, owner ecs.Entity) {
 	if capacity, ok := query.EnergyCapacity(world, owner); ok && world.Components.EnergyStore.Has(owner) {
 		store := world.Components.EnergyStore.Get(owner)

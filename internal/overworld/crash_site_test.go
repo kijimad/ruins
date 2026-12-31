@@ -72,7 +72,7 @@ func crashSiteGroundNames(world w.World) []string {
 	}
 	var names []string
 	// 車体の枠は車体の床で、何枚が墜落現場の地面に掛かるかは置き場所で変わるので数えない
-	q := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Without(ecs.C[gc.Tile](), ecs.C[gc.CubeFrame]()).Query()
+	q := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Without(ecs.C[gc.Tile](), ecs.C[gc.VehicleFrame]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		if ground[world.Components.GridElement.Get(e).Coord] {

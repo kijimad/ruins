@@ -19,7 +19,7 @@ districts?:        _
 roads?:            _
 tiles?:            _
 props?:            _
-cubes?:            _
+vehicles?:         _
 remains?:          _
 decors?:           _
 conditions?:       _

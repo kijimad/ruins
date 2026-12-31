@@ -1399,13 +1399,6 @@
   road = "gravel_road"
   weight = 1
 
-[[cubes]]
-  controls = "deployable_cube_controls"
-  description = "The body of a mobile base. Drive it from its controls."
-  frame = "cube_frame"
-  id = "cube"
-  name = "Cube"
-
 [[decors]]
   id = "grass"
   name = "Grass"
@@ -18123,7 +18116,7 @@
   spriteSheetName = "field"
   value = 200
   weight = "3 kg"
-  [items.cubeModule]
+  [items.vehicleModule]
     fuelCapacityBonus = 1500
 
 [[items]]
@@ -20266,7 +20259,7 @@
   value = 100
   weight = "10 kg"
   [items.deployable]
-    [items.deployable.cubeControls]
+    [items.deployable.vehicleControls]
 
 [[items]]
   description = "A frame for the body of a cube. Place it next to the body to make the body bigger."
@@ -29446,6 +29439,13 @@
   density = 0.6
   id = "forest_trees"
   largeTreeChance = 0.2
+
+[[vehicles]]
+  controls = "deployable_cube_controls"
+  description = "The body of a mobile base. Drive it from its controls."
+  frame = "cube_frame"
+  id = "cube"
+  name = "Cube"
 
 [[waterEffects]]
   id = "nearby"

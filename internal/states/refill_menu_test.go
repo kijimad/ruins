@@ -40,29 +40,29 @@ func TestRefillTargets_手が届くためる物のうち入れ物でない物を
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 5, 4)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 4, Y: 6})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 4, Y: 6})
 	require.NoError(t, err)
 
-	assert.ElementsMatch(t, []ecs.Entity{used, full, torch, near, hearth, cube}, refillTargets(world),
-		"持っている物と、足元か隣の灯り・炉・キューブを並べる。入れ物の灯油と2マス先の灯りは並べない")
+	assert.ElementsMatch(t, []ecs.Entity{used, full, torch, near, hearth, vehicle}, refillTargets(world),
+		"持っている物と、足元か隣の灯り・炉・乗り物を並べる。入れ物の灯油と2マス先の灯りは並べない")
 }
 
-func TestRefillTargets_運転している間もキューブを並べる(t *testing.T) {
+func TestRefillTargets_運転している間も乗り物を並べる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 11, 10)
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	lifecycle.StartDriving(world, cube)
+	lifecycle.StartDriving(world, vehicle)
 
-	require.True(t, query.PlayerOnCubeControls(world, cube))
-	assert.ElementsMatch(t, []ecs.Entity{cube, hearth, lantern}, refillTargets(world))
+	require.True(t, query.PlayerOnVehicleControls(world, vehicle))
+	assert.ElementsMatch(t, []ecs.Entity{vehicle, hearth, lantern}, refillTargets(world))
 }
 
 func TestRefillTargets_同じ所にある同じ物は1行にまとめる(t *testing.T) {

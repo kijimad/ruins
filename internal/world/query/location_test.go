@@ -161,16 +161,16 @@ func TestWithBelongings(t *testing.T) {
 			name: "持つ物が持つ物も4種の置き場所をたどる",
 			build: func(t *testing.T, world w.World) ([]ecs.Entity, []ecs.Entity) {
 				t.Helper()
-				cube := world.ECS.NewEntity()
+				vehicle := world.ECS.NewEntity()
 				module := world.ECS.NewEntity()
-				world.Components.LocationInstalled.Add(module, &gc.LocationInstalled{Owner: cube})
+				world.Components.LocationInstalled.Add(module, &gc.LocationInstalled{Owner: vehicle})
 				stored := world.ECS.NewEntity()
 				world.Components.LocationInStorage.Add(stored, &gc.LocationInStorage{Owner: module})
 				packed := world.ECS.NewEntity()
 				world.Components.LocationInBackpack.Add(packed, &gc.LocationInBackpack{Owner: stored})
 				worn := world.ECS.NewEntity()
 				world.Components.LocationEquipped.Add(worn, &gc.LocationEquipped{Owner: packed})
-				return []ecs.Entity{cube}, []ecs.Entity{cube, module, stored, packed, worn}
+				return []ecs.Entity{vehicle}, []ecs.Entity{vehicle, module, stored, packed, worn}
 			},
 		},
 		{

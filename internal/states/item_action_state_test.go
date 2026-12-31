@@ -279,7 +279,7 @@ func TestItemMenuRow_持ち物の設備は使うの対象にならない(t *test
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
 
-	assert.False(t, acceptUse(world, lamp), "車体に置くまでキューブから引けないので点けられない")
+	assert.False(t, acceptUse(world, lamp), "車体に置くまで乗り物から引けないので点けられない")
 }
 
 func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T) {

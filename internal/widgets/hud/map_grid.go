@@ -11,15 +11,15 @@ import (
 )
 
 // MapGridStyle はチャンク俯瞰グリッドを描くのに地図ごとに変わる値。寸法とフォントを持つ。
-// 色とキューブ・ポインタの意匠は地図で揃えるため DrawMapGrid が共通に決め、ここには持たせない。
+// 色と乗り物・ポインタの意匠は地図で揃えるため DrawMapGrid が共通に決め、ここには持たせない。
 type MapGridStyle struct {
 	OriginX, OriginY int       // グリッド左上のピクセル
 	CellPx           int       // 1セルの辺
-	MinGlyphPx       int       // セル辺がこれ以上のときセル記号を重ねる。0 なら常に描く。キューブと現在地の印は閾値によらず常に描く
-	GlyphFace        text.Face // セル記号とキューブに使うフォント
+	MinGlyphPx       int       // セル辺がこれ以上のときセル記号を重ねる。0 なら常に描く。乗り物と現在地の印は閾値によらず常に描く
+	GlyphFace        text.Face // セル記号と乗り物に使うフォント
 }
 
-// DrawMapGrid はチャンク俯瞰の格子・道・キューブ・現在地ポインタを cv へ描く。ミニマップと全画面図が
+// DrawMapGrid はチャンク俯瞰の格子・道・乗り物・現在地ポインタを cv へ描く。ミニマップと全画面図が
 // 同じ見た目になるよう描画をここへ一本化する。見出しや凡例のような地図外の chrome は含めない。
 func DrawMapGrid(cv uicore.Canvas, view overworld.MacroView, style MapGridStyle) {
 	drawGlyph := style.CellPx >= style.MinGlyphPx
@@ -44,11 +44,11 @@ func DrawMapGrid(cv uicore.Canvas, view overworld.MacroView, style MapGridStyle)
 			}
 		}
 	}
-	// キューブのチャンク位置。現在地と重なるものは BuildMacroView が落とすのでここは描くだけ
-	for _, c := range view.CubeCells {
+	// 乗り物のチャンク位置。現在地と重なるものは BuildMacroView が落とすのでここは描くだけ
+	for _, c := range view.VehicleCells {
 		x := style.OriginX + int(c.X)*style.CellPx
 		y := style.OriginY + int(c.Y)*style.CellPx
-		drawCubeMarker(cv, style.GlyphFace, x, y, style.CellPx)
+		drawVehicleMarker(cv, style.GlyphFace, x, y, style.CellPx)
 	}
 	// 現在地。北を指す針で示す
 	if view.PlayerCell != nil {
@@ -122,11 +122,11 @@ func drawMapRoad(cv uicore.Canvas, x, y, cell int, road overworld.RoadDir) {
 	}
 }
 
-// drawCubeMarker はキューブのチャンク位置を IconCube で描く。地形色に埋もれないよう暗い縁取りを
+// drawVehicleMarker は乗り物のチャンク位置を IconVehicle で描く。地形色に埋もれないよう暗い縁取りを
 // 上下左右へ1pxずらして先に敷いてから本体を重ねる。
-func drawCubeMarker(cv uicore.Canvas, face text.Face, x, y, cell int) {
+func drawVehicleMarker(cv uicore.Canvas, face text.Face, x, y, cell int) {
 	for _, off := range [][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-		drawCenteredGlyph(cv, consts.IconCube, face, x+off[0], y+off[1], cell, theme.OverworldMapCubeOutline)
+		drawCenteredGlyph(cv, consts.IconVehicle, face, x+off[0], y+off[1], cell, theme.OverworldMapVehicleOutline)
 	}
-	drawCenteredGlyph(cv, consts.IconCube, face, x, y, cell, theme.OverworldMapCubeMarker)
+	drawCenteredGlyph(cv, consts.IconVehicle, face, x, y, cell, theme.OverworldMapVehicleMarker)
 }

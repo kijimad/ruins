@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestEnergyUseSystem_車体の暖房はキューブから引く(t *testing.T) {
+func TestEnergyUseSystem_車体の暖房は乗り物から引く(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name     string
@@ -35,17 +35,17 @@ func TestEnergyUseSystem_車体の暖房はキューブから引く(t *testing.T
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 			require.NoError(t, err)
 			heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 			require.NoError(t, err)
-			_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
+			_, err = lifecycle.PlaceFacility(world, vehicle, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
 			world.Components.Switch.Get(heater).On = tt.on
-			world.Components.EnergyStore.Get(cube).Amount = tt.fuel
+			world.Components.EnergyStore.Get(vehicle).Amount = tt.fuel
 
 			require.NoError(t, (&EnergyUseSystem{}).Update(world))
-			assert.Equal(t, []any{tt.wantFuel, tt.wantOn}, []any{world.Components.EnergyStore.Get(cube).Amount, query.IsSwitchedOn(world, heater)})
+			assert.Equal(t, []any{tt.wantFuel, tt.wantOn}, []any{world.Components.EnergyStore.Get(vehicle).Amount, query.IsSwitchedOn(world, heater)})
 		})
 	}
 }
@@ -152,35 +152,35 @@ func TestEnergyUseSystem_炉は尽きてもスイッチが切れて残る(t *tes
 	assert.Empty(t, query.GetGameLog(world).GetHistory(), "置いてある炉が尽きてもログを出さない")
 }
 
-func TestEnergyUseSystem_キューブが尽きると分け合う設備がすべて消える(t *testing.T) {
+func TestEnergyUseSystem_乗り物が尽きると分け合う設備がすべて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
 	heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
 	require.Less(t, lamp.ID(), heater.ID())
-	_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 8, Y: 12})
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, plane.Coord[consts.Tile]{X: 8, Y: 12})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 	world.Components.Switch.Get(heater).On = true
-	world.Components.EnergyStore.Get(cube).Amount = 3
+	world.Components.EnergyStore.Get(vehicle).Amount = 3
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
 	assert.Equal(t, []any{gc.EnergyAmount(0), false, false}, []any{
-		world.Components.EnergyStore.Get(cube).Amount,
+		world.Components.EnergyStore.Get(vehicle).Amount,
 		query.IsSwitchedOn(world, lamp),
 		query.IsSwitchedOn(world, heater),
 	}, "作業灯が1使い、ストーブが残りの2を使い切る")
 	assert.Equal(t, []string{
-		query.T(world, "%s went out because the cube is out of fuel.", "Work Lamp"),
-		query.T(world, "%s went out because the cube is out of fuel.", "Space Heater"),
+		query.T(world, "%s went out because the vehicle is out of fuel.", "Work Lamp"),
+		query.T(world, "%s went out because the vehicle is out of fuel.", "Space Heater"),
 	}, query.GetGameLog(world).GetHistory())
 }
 
@@ -189,18 +189,18 @@ func TestEnergyUseSystem_車体から外れた設備は消して外れたとロ�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 	world.Components.GridElement.Get(lamp).Coord = plane.Coord[consts.Tile]{X: 30, Y: 30}
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
 	assert.False(t, query.IsSwitchedOn(world, lamp))
-	assert.Equal(t, []string{query.T(world, "%s went out because it is off the cube body.", "Work Lamp")}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{query.T(world, "%s went out because it is off the vehicle body.", "Work Lamp")}, query.GetGameLog(world).GetHistory())
 }
 
 func TestPassTurnEnd_EnergyUseSystemが点けた物から引く(t *testing.T) {
@@ -208,20 +208,20 @@ func TestPassTurnEnd_EnergyUseSystemが点けた物から引く(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
-	before := world.Components.EnergyStore.Get(cube).Amount
+	before := world.Components.EnergyStore.Get(vehicle).Amount
 
 	world.Schedule, world.Drawing, err = NewSchedule(world)
 	require.NoError(t, err)
 
 	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
-	assert.Equal(t, before-1, world.Components.EnergyStore.Get(cube).Amount)
+	assert.Equal(t, before-1, world.Components.EnergyStore.Get(vehicle).Amount)
 }
 
 func TestCollectLitLights_車体の作業灯は点けている間だけ照らす(t *testing.T) {
@@ -232,11 +232,11 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	for _, stack := range query.BackpackStacks(world, player) {
 		lifecycle.SwitchOff(world, stack.Rep)
 	}
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
 	assert.Empty(t, collectLitLights(world), "消えている間は照らさない")
@@ -246,7 +246,7 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	assert.Equal(t, []any{plane.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
 }
 
-func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点けてもキューブから引かず照らさない(t *testing.T) {
+func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点けても乗り物から引かず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -254,15 +254,15 @@ func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点
 	for _, stack := range query.BackpackStacks(world, player) {
 		lifecycle.SwitchOff(world, stack.Rep)
 	}
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
-	before := world.Components.EnergyStore.Get(cube).Amount
+	before := world.Components.EnergyStore.Get(vehicle).Amount
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, before, world.Components.EnergyStore.Get(cube).Amount)
+	assert.Equal(t, before, world.Components.EnergyStore.Get(vehicle).Amount)
 	assert.Empty(t, collectLitLights(world))
 }
 

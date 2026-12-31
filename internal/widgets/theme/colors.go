@@ -143,11 +143,11 @@ var (
 var (
 	// OverworldMapGlyphText はチャンクセルに重ねる種別記号の文字色
 	OverworldMapGlyphText = colors.Gray1
-	// OverworldMapCubeMarker は移動拠点キューブのチャンク位置を示すマーカー色。blue_cube に寄せた水色。
-	OverworldMapCubeMarker = colors.Blue4
-	// OverworldMapCubeOutline はキューブアイコンの縁取り色。地形を塗りつぶさず、アイコンだけに
+	// OverworldMapVehicleMarker は乗り物のチャンク位置を示すマーカー色。blue_cube に寄せた水色。
+	OverworldMapVehicleMarker = colors.Blue4
+	// OverworldMapVehicleOutline は乗り物アイコンの縁取り色。地形を塗りつぶさず、アイコンだけに
 	// 暗い縁を付けてどの地形色の上でも読めるようにする
-	OverworldMapCubeOutline = colors.Gray1
+	OverworldMapVehicleOutline = colors.Gray1
 	// OverworldMapUnknownGlyph は色の割り当てが無い未知記号のフォールバック色
 	OverworldMapUnknownGlyph = colors.Gray4
 	// OverworldMapRoad はチャンクを通る道の線分色。舗装路に寄せた明るい暖灰。暗緑の荒れ地の上でも

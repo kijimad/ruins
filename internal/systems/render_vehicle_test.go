@@ -13,17 +13,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
+func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
-	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
+	lifecycle.TurnVehicle(world, vehicle, plane.Coord[consts.Tile]{X: 1})
 
-	var v cubeView
+	var v vehicleView
 	v.update(world)
 	require.Len(t, v.tiles, 12, "車体の12マスすべてに表がある")
 
@@ -32,35 +32,35 @@ func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t
 	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
 
-func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
+func TestVehicleViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
 	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
 	require.NoError(t, err)
 	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
-	require.True(t, query.InCubeBody(world, cube, at))
+	require.True(t, query.InVehicleBody(world, vehicle, at))
 
-	var v cubeView
+	var v vehicleView
 	v.update(world)
 
 	assert.Equal(t, "cube_frame", v.tiles[at].floor.SpriteKey)
 }
 
-func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
+func TestVehicleView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, chest, world.Components.GridElement.Get(cube).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
+	_, err = lifecycle.PlaceFacility(world, vehicle, chest, world.Components.GridElement.Get(vehicle).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
 	require.NoError(t, err)
 	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	storage, ok := query.FacilityAt(world, storageAt)
@@ -69,7 +69,7 @@ func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
 	require.NoError(t, err)
 
-	var v cubeView
+	var v vehicleView
 	v.update(world)
 
 	_, storageCarried := v.carried(world, storage, storageAt)

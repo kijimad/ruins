@@ -217,20 +217,20 @@ func TestCollectObjects_床に落とした枠のアイテムは描き置いた�
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 	})
-	_, err := lifecycle.SpawnCube(world, "cube", center)
+	_, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
 	require.NoError(t, err)
 
 	sys := &RenderSpriteSystem{}
-	sys.cube.update(world)
+	sys.vehicle.update(world)
 	draws := sys.collectObjects(world, nil, view, visible, nil, nil)
 
 	require.Len(t, draws, 1, "絵があるのは枠だけ。車体の12枚の枠は甲板で描き、落とした1枚だけ積む")
 	assert.Equal(t, []any{fitRect(32, 32, 28, 25, 1, 1), drawLayerStanding}, []any{draws[0].geo, draws[0].layer})
 }
 
-func TestCollectCubeDecks(t *testing.T) {
+func TestCollectVehicleDecks(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
@@ -242,12 +242,12 @@ func TestCollectCubeDecks(t *testing.T) {
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnCube(world, "cube", center)
+		_, err := lifecycle.SpawnVehicle(world, "cube", center)
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
-		sys.cube.update(world)
-		draws := sys.collectCubeDecks(world, nil, view, visible)
+		sys.vehicle.update(world)
+		draws := sys.collectVehicleDecks(world, nil, view, visible)
 
 		require.Len(t, draws, 12, "最初の車体は幅3×長さ4")
 		for _, d := range draws {
@@ -261,12 +261,12 @@ func TestCollectCubeDecks(t *testing.T) {
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
+		_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
-		sys.cube.update(world)
-		assert.Empty(t, sys.collectCubeDecks(world, nil, view, visible))
+		sys.vehicle.update(world)
+		assert.Empty(t, sys.collectVehicleDecks(world, nil, view, visible))
 	})
 }
 
@@ -315,11 +315,11 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnCube(world, "cube", center)
+	_, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 
 	sys := &RenderSpriteSystem{}
-	sys.cube.update(world)
+	sys.vehicle.update(world)
 	tiles, _ := tilesInView(world, view)
 	draws := sys.collectShadows(world, nil, view, visible, tiles)
 
@@ -345,7 +345,7 @@ func TestCollectShadows_壁の影は見えている南の床にだけ落とし�
 	}
 
 	sys := &RenderSpriteSystem{}
-	sys.cube.tiles = map[plane.Coord[consts.Tile]]bodyXform{{X: 11, Y: 6}: {}}
+	sys.vehicle.tiles = map[plane.Coord[consts.Tile]]bodyXform{{X: 11, Y: 6}: {}}
 	tiles, _ := tilesInView(world, view)
 	draws := sys.collectShadows(world, nil, view, visible, tiles)
 

@@ -19,24 +19,24 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestOverworldMapState_キューブのチャンク位置を出す は大域地図にキューブのチャンク位置が
-// マーカーとして載ることを検証する。現在地と重なるキューブは隠すので、プレイヤーを別チャンクへ寄せる。
-func TestOverworldMapState_キューブのチャンク位置を出す(t *testing.T) {
+// TestOverworldMapState_乗り物のチャンク位置を出す は大域地図に乗り物のチャンク位置が
+// マーカーとして載ることを検証する。現在地と重なる乗り物は隠すので、プレイヤーを別チャンクへ寄せる。
+func TestOverworldMapState_乗り物のチャンク位置を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnCube(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	_, err = lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 
-	// プレイヤーを中央のキューブと別チャンクへ動かす。同じチャンクだとキューブは向きポインタに隠れる
+	// プレイヤーを中央の乗り物と別チャンクへ動かす。同じチャンクだと乗り物は向きポインタに隠れる
 	world.Components.GridElement.Get(player).X = 5
 
 	st := &OverworldMapState{}
 	require.NoError(t, st.OnStart(world))
-	assert.NotEmpty(t, st.view.CubeCells, "現在地と別チャンクのキューブは大域地図に載る")
+	assert.NotEmpty(t, st.view.VehicleCells, "現在地と別チャンクの乗り物は大域地図に載る")
 }
 
 func TestOverworldMapState_Update_ヘルプキーでキー一覧を開く(t *testing.T) {

@@ -35,7 +35,7 @@ func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
 }
 
 // PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには
-// 今あるタイルを置き直す。区画にプレイヤーかキューブがいればエラーを返す
+// 今あるタイルを置き直す。区画にプレイヤーか乗り物がいればエラーを返す
 func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile, danger consts.Danger, seed uint64, p gc.FacilityParams) error {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
@@ -45,7 +45,7 @@ func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile
 	inRect := func(c plane.Coord[consts.Tile]) bool {
 		return c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height
 	}
-	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
+	if query.VehicleBodyOverlapsRect(world, ox, oy, width, height) {
 		return fmt.Errorf("facility %q at %d,%d: %w", fac, ox, oy, errFacilityOverPlayer)
 	}
 	var toRemove []ecs.Entity

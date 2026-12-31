@@ -145,16 +145,16 @@ func TestToggleBehavior_火種の要る炉は火種を使って点ける(t *test
 	}
 }
 
-func TestToggleBehavior_車体に置いた設備は隣から点け消しし持ち物の設備はキューブから引けない(t *testing.T) {
+func TestToggleBehavior_車体に置いた設備は隣から点け消しし持ち物の設備は乗り物から引けない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	placed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, placed, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, placed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -164,7 +164,7 @@ func TestToggleBehavior_車体に置いた設備は隣から点け消しし持�
 	_, err = Execute(NewToggleActivity(carried), player, world)
 	require.NoError(t, err)
 	assert.Equal(t, []bool{true, false}, []bool{query.IsSwitchedOn(world, placed), query.IsSwitchedOn(world, carried)})
-	assert.Equal(t, query.T(world, "%s is not on a cube body.", "Work Lamp"), query.GetGameLog(world).GetRecentEntries(1)[0].Text())
+	assert.Equal(t, query.T(world, "%s is not on a vehicle body.", "Work Lamp"), query.GetGameLog(world).GetRecentEntries(1)[0].Text())
 }
 
 func TestExecuteInteraction_Toggle_運転中も設備を点け消しできる(t *testing.T) {
@@ -172,13 +172,13 @@ func TestExecuteInteraction_Toggle_運転中も設備を点け消しできる(t 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	lifecycle.StartDriving(world, cube)
+	lifecycle.StartDriving(world, vehicle)
 
 	res, err := ExecuteInteraction(player, lamp, gc.InteractionToggle, world)
 	require.NoError(t, err)

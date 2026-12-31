@@ -44,7 +44,7 @@ func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs
 		{"着火", it.FireStarter != nil},
 		{"照らす", it.LightSource != nil},
 		{"脱出", escape},
-		{"キューブの部品", it.CubeModule != nil},
+		{"乗り物の部品", it.VehicleModule != nil},
 		{"燃料", material.HeatPerKg > 0},
 		{"解体", material.Disassembly != nil},
 		{"作成の材料", recipeInputs[it.Id]},

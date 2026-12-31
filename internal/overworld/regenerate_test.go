@@ -28,10 +28,10 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	require.NoError(t, err)
 	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	require.True(t, ok)
-	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	kept := map[ecs.Entity]bool{player: true, cube: true}
-	for _, f := range query.BodyFacilities(world, cube) {
+	kept := map[ecs.Entity]bool{player: true, vehicle: true}
+	for _, f := range query.BodyFacilities(world, vehicle) {
 		kept[f] = true
 	}
 	// 実体の ID は world ごとに振られるので、残す物は world の側でだけ除く
@@ -68,7 +68,7 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	assert.Equal(t, p, sb.GenParams)
 	assert.Equal(t, map[gc.GridElement]bool{}, query.GetCurrentStageField(world).ExploredTiles, "探索履歴を消す")
 	for e := range kept {
-		assert.True(t, world.ECS.Alive(e), "プレイヤーとキューブと設備は残す")
+		assert.True(t, world.ECS.Alive(e), "プレイヤーと乗り物と設備は残す")
 	}
 }
 
@@ -81,18 +81,18 @@ func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤�
 	require.NoError(t, err)
 	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
 	require.True(t, ok)
-	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	seat, ok := query.CubeControlsOf(world, cube)
+	seat, ok := query.VehicleControlsOf(world, vehicle)
 	require.True(t, ok)
 	require.NoError(t, lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord))
-	lifecycle.StartDriving(world, cube)
+	lifecycle.StartDriving(world, vehicle)
 
 	p := DefaultGenParams(world.Resources.RawMaster)
 	p.WideArea.ForestCell = 2
 	require.NoError(t, s.Regenerate(world, p))
 
-	assert.False(t, world.Components.Deployed.Has(cube), "運転したまま")
+	assert.False(t, world.Components.Deployed.Has(vehicle), "運転したまま")
 	assert.Equal(t, world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(player).Coord)
 }
 

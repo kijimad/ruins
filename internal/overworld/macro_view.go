@@ -58,12 +58,12 @@ type MacroCell struct {
 
 // MacroView はマクロ地図の描画モデル。表示範囲内のチャンク格子と、マーカーの表示範囲ローカル座標を持つ。
 type MacroView struct {
-	Cells      [][]MacroCell               // [row][col] の種別文字格子
-	PlayerCell *plane.Coord[consts.Chunk]  // 表示範囲ローカル (列,行)。nil ならプレイヤーは表示範囲外か不在
-	CubeCells  []plane.Coord[consts.Chunk] // 表示範囲ローカルのキューブ位置。表示範囲内のものだけ
+	Cells        [][]MacroCell               // [row][col] の種別文字格子
+	PlayerCell   *plane.Coord[consts.Chunk]  // 表示範囲ローカル (列,行)。nil ならプレイヤーは表示範囲外か不在
+	VehicleCells []plane.Coord[consts.Chunk] // 表示範囲ローカルの乗り物位置。表示範囲内のものだけ
 }
 
-// BuildMacroView は帯のプリミティブとプレイヤー・キューブのタイル座標から、指定表示範囲の描画モデルを組む。
+// BuildMacroView は帯のプリミティブとプレイヤー・乗り物のタイル座標から、指定表示範囲の描画モデルを組む。
 // chunkPlace を表示範囲の全チャンクへ適用し、マーカーはタイル座標をチャンク寸法で割って表示範囲ローカルへ移す。
 // northIndex は帯ローカルなタイル座標を絶対チャンク行へ移すのに使う。X は有界なので列は割るだけ。
 // discovered は開放済みチャンクの集合で、絶対チャンク座標をキーにする。含まれるチャンクだけを開放し、
@@ -77,7 +77,7 @@ func BuildMacroView(
 	area MacroRange,
 	playerTile plane.Coord[consts.Tile],
 	hasPlayer bool,
-	cubeTiles []plane.Coord[consts.Tile],
+	vehicleTiles []plane.Coord[consts.Tile],
 	discovered map[plane.Coord[consts.Chunk]]bool,
 	wa gc.WideAreaParams,
 ) MacroView {
@@ -118,11 +118,11 @@ func BuildMacroView(
 			view.PlayerCell = &pc
 		}
 	}
-	// 現在地と重なるキューブは描かない。プレイヤーの向きポインタと被って見づらくなるため、
+	// 現在地と重なる乗り物は描かない。プレイヤーの向きポインタと被って見づらくなるため、
 	// 同じセルではポインタだけを見せる
-	for _, ct := range cubeTiles {
+	for _, ct := range vehicleTiles {
 		if cc, ok := toCell(ct); ok && (view.PlayerCell == nil || cc != *view.PlayerCell) {
-			view.CubeCells = append(view.CubeCells, cc)
+			view.VehicleCells = append(view.VehicleCells, cc)
 		}
 	}
 	return view

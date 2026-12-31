@@ -33,7 +33,7 @@ func TestSpawnRemains_跡の行から跡の段で描く跡を置く(t *testing.T
 
 func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	t.Parallel()
-	world, cube := parkedCubeWithPlayer(t)
+	world, vehicle := parkedVehicleWithPlayer(t)
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnRemains(world, "wood_splinters", coord)
 	require.NoError(t, err)
@@ -41,22 +41,22 @@ func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	placed, err := PlaceFacility(world, cube, item, coord)
+	placed, err := PlaceFacility(world, vehicle, item, coord)
 	require.NoError(t, err)
 	assert.Equal(t, coord, world.Components.GridElement.Get(placed).Coord)
 }
 
-func TestShiftCube_跡と草はその場に残る(t *testing.T) {
+func TestShiftVehicle_跡と草はその場に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	remains, err := SpawnRemains(world, "wood_splinters", plane.Coord[consts.Tile]{X: 9, Y: 12})
 	require.NoError(t, err)
 	grass, err := SpawnDecor(world, "grass", 10, 12)
 	require.NoError(t, err)
 
-	ShiftCube(world, cube, plane.Coord[consts.Tile]{X: 0, Y: -1})
+	ShiftVehicle(world, vehicle, plane.Coord[consts.Tile]{X: 0, Y: -1})
 
 	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 9, Y: 12}, {X: 10, Y: 12}},
 		[]plane.Coord[consts.Tile]{world.Components.GridElement.Get(remains).Coord, world.Components.GridElement.Get(grass).Coord},
@@ -99,7 +99,7 @@ func TestSpawnDecor_置物でない飾りとして置く(t *testing.T) {
 
 func TestPlaceFacility_草のマスに装着できる(t *testing.T) {
 	t.Parallel()
-	world, cube := parkedCubeWithPlayer(t)
+	world, vehicle := parkedVehicleWithPlayer(t)
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnDecor(world, "grass", coord.X, coord.Y)
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestPlaceFacility_草のマスに装着できる(t *testing.T) {
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	placed, err := PlaceFacility(world, cube, item, coord)
+	placed, err := PlaceFacility(world, vehicle, item, coord)
 	require.NoError(t, err)
 	assert.Equal(t, coord, world.Components.GridElement.Get(placed).Coord)
 }

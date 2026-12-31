@@ -141,7 +141,7 @@ Dexterity = 1
 	assert.Equal(t, 1, spec.Wearable.EquipBonus.Dexterity)
 }
 
-func TestNewItemSpec_キューブモジュールの範囲が設定される(t *testing.T) {
+func TestNewItemSpec_乗り物モジュールの範囲が設定される(t *testing.T) {
 	t.Parallel()
 
 	str := `
@@ -150,7 +150,7 @@ Name = "燃料モジュール"
 id = "燃料モジュール"
 Description = "燃料タンクを広げる"
 
-[Items.CubeModule]
+[Items.VehicleModule]
 FuelCapacityBonus = 1500
 `
 	raws, err := DecodeRaws(str)
@@ -159,8 +159,8 @@ FuelCapacityBonus = 1500
 	spec, err := NewItemSpec(raws, "燃料モジュール")
 	require.NoError(t, err)
 
-	require.NotNil(t, spec.CubeModule)
-	assert.Equal(t, consts.Heat(1500), spec.CubeModule.FuelCapacityBonus)
+	require.NotNil(t, spec.VehicleModule)
+	assert.Equal(t, consts.Heat(1500), spec.VehicleModule.FuelCapacityBonus)
 }
 
 func TestNewItemSpec_装着収納設備が設定される(t *testing.T) {

@@ -86,8 +86,8 @@ func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t 
 
 	require.NoError(t, spawnVehicleNearPlayer(world, "cube"))
 
-	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.CubeTiles(world))
-	assert.True(t, query.HasParkedCube(world), "停めた状態で出る")
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.VehicleTiles(world))
+	assert.True(t, query.HasParkedVehicle(world), "停めた状態で出る")
 }
 
 func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {

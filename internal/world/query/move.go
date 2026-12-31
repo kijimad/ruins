@@ -8,7 +8,7 @@ import (
 )
 
 // CanMoveTo は mover が from から to へ1歩動けるかを返す。from は斜めに動くときの壁のすり抜けを止めるのに使う。
-// to にいるキャラクターは塞ぐが、mover 本人は塞がない。キューブの車体は運転しているプレイヤーを乗せたまま動くので、
+// to にいるキャラクターは塞ぐが、mover 本人は塞がない。乗り物の車体は運転しているプレイヤーを乗せたまま動くので、
 // 行き先に本人がいることがある
 func CanMoveTo(world w.World, to, from plane.Coord[consts.Tile], mover ecs.Entity) bool {
 	si := GetSpatialIndex(world)

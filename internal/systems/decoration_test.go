@@ -233,7 +233,7 @@ func TestCollectDecorations(t *testing.T) {
 		vs.VisibleTiles[gc.GridElement{Coord: c}] = true
 		xf := bodyXform{cx: 10.5, cz: 10.5, sin: 1, cos: 0, facility: true}
 
-		sys := &RenderSpriteSystem{cube: cubeView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
+		sys := &RenderSpriteSystem{vehicle: vehicleView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
 		draws := sys.collectDecorations(world, nil)
 
 		require.Len(t, draws, 1)
@@ -255,7 +255,7 @@ func TestCollectDecorations(t *testing.T) {
 		vs.VisibleTiles[gc.GridElement{Coord: c}] = true
 		xf := bodyXform{cx: 10.5, cz: 10.5, sin: 1, cos: 0}
 
-		sys := &RenderSpriteSystem{cube: cubeView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
+		sys := &RenderSpriteSystem{vehicle: vehicleView{tiles: map[plane.Coord[consts.Tile]]bodyXform{c: xf}}}
 		draws := sys.collectDecorations(world, nil)
 
 		require.Len(t, draws, 1)

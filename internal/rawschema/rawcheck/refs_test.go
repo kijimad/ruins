@@ -33,7 +33,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Remedy:     &rawschema.Remedy{Treats: []rawschema.ConditionTypeName{"fracture"}, Potency: 1},
 			Book:       &rawschema.Book{TotalEffort: 1, Skill: &rawschema.SkillBook{TargetSkill: "sword", MaxLevel: 1}},
 		}},
-		Cubes: &[]rawschema.Cube{{
+		Vehicles: &[]rawschema.Vehicle{{
 			Id: "cube", Name: "Cube", Description: "Cube", Controls: "iron", Frame: "iron",
 		}},
 		Members: &[]rawschema.Member{{
@@ -210,8 +210,8 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.RoadId("none")) }, "settlements.0.road_ref"},
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
-		{"キューブの操縦盤", func(r *rawschema.Raws) { (*r.Cubes)[0].Controls = "none" }, "cubes.0.controls_ref"},
-		{"キューブの枠", func(r *rawschema.Raws) { (*r.Cubes)[0].Frame = "none" }, "cubes.0.frame_ref"},
+		{"乗り物の操縦盤", func(r *rawschema.Raws) { (*r.Vehicles)[0].Controls = "none" }, "vehicles.0.controls_ref"},
+		{"乗り物の枠", func(r *rawschema.Raws) { (*r.Vehicles)[0].Frame = "none" }, "vehicles.0.frame_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},

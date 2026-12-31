@@ -12,10 +12,10 @@ import (
 )
 
 // MacroMap は HUD 右上のマクロ地図エリア。N キーで開く地形俯瞰と同じ内容を縮小して常時表示する。
-// キューブが同じステージにいる間は、地図の下へ名前と燃料ゲージを並べる。
+// 乗り物が同じステージにいる間は、地図の下へ名前と燃料ゲージを並べる。
 type MacroMap struct {
-	face      text.Face     // 地形セルの記号とキューブに使うフォント
-	labelFace text.Face     // 地図の下のキューブ名に使うフォント
+	face      text.Face     // 地形セルの記号と乗り物に使うフォント
+	labelFace text.Face     // 地図の下の乗り物名に使うフォント
 	gaugeFill *ebiten.Image // 燃料ゲージの塗りテクスチャ
 	chrome    Chrome
 	enabled   bool
@@ -46,8 +46,8 @@ func (m *MacroMap) Draw(cv uicore.Canvas, data MacroMapData) {
 	panel := &macroPanelWidget{chrome: m.chrome, face: m.face, data: data}
 	row := uicore.Row([]int{0, width}, uicore.NewGroup(), panel)
 	items := []uicore.FlexItem{{W: row, Height: height}}
-	if data.Cube.Visible {
-		items = append(items, m.cubeStatusItems(data.Cube, width)...)
+	if data.Vehicle.Visible {
+		items = append(items, m.vehicleStatusItems(data.Vehicle, width)...)
 	}
 	items = append(items, uicore.FlexItem{Grow: true})
 	inner := image.Rect(0, theme.Space4, data.Screen.Width-theme.Space4, data.Screen.Height)
@@ -65,14 +65,14 @@ func macroCellPx(cfg MacroMapConfig, cols int) int {
 	return max(min(cfg.CellPx, cfg.Width/max(cols, 1)), 1)
 }
 
-// cubeStatusItems は地図の下へ積む、キューブの名前と、地図と同じ幅の燃料ゲージを返す
-func (m *MacroMap) cubeStatusItems(cube CubeStatusData, width int) []uicore.FlexItem {
-	_, labelH := uicore.MeasureText(cube.Name, m.labelFace)
+// vehicleStatusItems は地図の下へ積む、乗り物の名前と、地図と同じ幅の燃料ゲージを返す
+func (m *MacroMap) vehicleStatusItems(vehicle VehicleStatusData, width int) []uicore.FlexItem {
+	_, labelH := uicore.MeasureText(vehicle.Name, m.labelFace)
 	label := uicore.Row([]int{0, width},
 		uicore.NewGroup(),
-		&uicore.Text{Value: cube.Name, Face: m.labelFace, Color: theme.TextPrimary, OutlineColor: theme.HUDTextOutline},
+		&uicore.Text{Value: vehicle.Name, Face: m.labelFace, Color: theme.TextPrimary, OutlineColor: theme.HUDTextOutline},
 	)
-	fuel := uicore.Row([]int{0, width}, uicore.NewGroup(), fuelGauge(m.gaugeFill, cube.FuelRatio))
+	fuel := uicore.Row([]int{0, width}, uicore.NewGroup(), fuelGauge(m.gaugeFill, vehicle.FuelRatio))
 	return []uicore.FlexItem{
 		{Height: theme.Space2},
 		{W: label, Height: labelH},
@@ -105,7 +105,7 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
 	offX := m.rect.Min.X + (m.rect.Dx()-cellPx*cols)/2
 	offY := m.rect.Min.Y + (m.rect.Dy()-cellPx*rows)/2
 
-	// 格子・道・キューブ・現在地を DrawMapGrid で描く。ミニマップは記号表示に閾値を持つ
+	// 格子・道・乗り物・現在地を DrawMapGrid で描く。ミニマップは記号表示に閾値を持つ
 	DrawMapGrid(cv, m.data.View, MapGridStyle{
 		OriginX:    offX,
 		OriginY:    offY,

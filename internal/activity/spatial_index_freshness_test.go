@@ -19,7 +19,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	matchesFullScan := func(step string) {
@@ -68,7 +68,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	matchesFullScan("設備を置く")
 
@@ -77,7 +77,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 	_, err = lifecycle.SpawnProp(world, "moving_stone", 10, 11)
 	require.NoError(t, err)
 	matchesFullScan("車体に置物を置く")
-	lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{X: 0, Y: -1})
+	lifecycle.ShiftVehicle(world, vehicle, plane.Coord[consts.Tile]{X: 0, Y: -1})
 	matchesFullScan("車体を動かす")
 	require.NoError(t, lifecycle.RemoveFacility(world, item, player))
 	matchesFullScan("設備を戻す")

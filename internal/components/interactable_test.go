@@ -22,7 +22,7 @@ func TestInteractionKind_Config(t *testing.T) {
 		{InteractionItem, ActivationRangeSameTile, ActivationWayManual},
 		{InteractionPortalNext, ActivationRangeSameTile, ActivationWayManual},
 		{InteractionStorage, ActivationRangeAdjacent, ActivationWayManual},
-		{InteractionOpenCubeMenu, ActivationRangeSameOrAdjacent, ActivationWayManual},
+		{InteractionOpenVehicleMenu, ActivationRangeSameOrAdjacent, ActivationWayManual},
 	}
 
 	for _, tt := range tests {
@@ -148,7 +148,7 @@ func TestInteractionKind_ConfigConsistency(t *testing.T) {
 		InteractionDoor, InteractionTalk, InteractionItem,
 		InteractionStorage, InteractionMelee,
 		InteractionToggle,
-		InteractionOpenCubeMenu,
+		InteractionOpenVehicleMenu,
 	}
 
 	for _, kind := range kinds {

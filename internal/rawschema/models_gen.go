@@ -557,35 +557,6 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
-// Cube 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
-type Cube struct {
-	// Controls 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
-	Controls ItemId `json:"controls"`
-
-	Description EntityDescription `json:"description"`
-
-	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
-	Frame ItemId `json:"frame"`
-
-	Id CubeId `json:"id"`
-
-	Name EntityName `json:"name"`
-}
-
-// CubeControls 操縦盤の印。値を持たない
-type CubeControls = map[string]interface{}
-
-// CubeFrame 車体の枠の印。値を持たない
-type CubeFrame = map[string]interface{}
-
-// CubeId キューブ cubes の行の id
-type CubeId EntityID
-
-// CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
-type CubeModule struct {
-	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
-}
-
 // DamageBonus ダメージ補正値
 type DamageBonus = int
 
@@ -607,15 +578,12 @@ type DecorId EntityID
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
 
-// Deployable 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
+// Deployable 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
 	Bedding *Bedding `json:"bedding,omitempty"`
 
-	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
-	CubeControls *CubeControls `json:"cubeControls,omitempty"`
-
 	// Frame 車体の枠。置いたマスが車体になる
-	Frame *CubeFrame `json:"frame,omitempty"`
+	Frame *VehicleFrame `json:"frame,omitempty"`
 
 	// HeatSource 点けている間に暖める
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
@@ -624,6 +592,9 @@ type Deployable struct {
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
+
+	// VehicleControls 操縦盤。上に立って乗り物メニューを開き、運転を始める
+	VehicleControls *VehicleControls `json:"vehicleControls,omitempty"`
 }
 
 // Dexterity 器用さ。クリティカル率に影響する
@@ -1448,7 +1419,7 @@ func FreshnessStageIdValues() []FreshnessStageId {
 	return []FreshnessStageId{Fresh, Stale, Rotten}
 }
 
-// FuelCapacityBonus キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
+// FuelCapacityBonus 乗り物モジュールの燃料容量ボーナス。装着すると乗り物の燃料ポイントの上限がこの量だけ増える
 type FuelCapacityBonus = int
 
 // GenAmountMultiplier 生成で置く量に掛ける倍率。0で何も置かない
@@ -1636,8 +1607,6 @@ type Item struct {
 
 	Consumable *Consumable `json:"consumable,omitempty"`
 
-	CubeModule *CubeModule `json:"cubeModule,omitempty"`
-
 	Deployable *Deployable `json:"deployable,omitempty"`
 
 	Description EntityDescription `json:"description"`
@@ -1693,6 +1662,8 @@ type Item struct {
 	Tool *Tool `json:"tool,omitempty"`
 
 	Value ItemValue `json:"value"`
+
+	VehicleModule *VehicleModule `json:"vehicleModule,omitempty"`
 
 	Wearable *Wearable `json:"wearable,omitempty"`
 
@@ -2610,8 +2581,6 @@ type Raws struct {
 
 	CrashSites *[]CrashSite `json:"crashSites,omitempty"`
 
-	Cubes *[]Cube `json:"cubes,omitempty"`
-
 	Decors *[]Decor `json:"decors,omitempty"`
 
 	Dialogues *[]Dialogue `json:"dialogues,omitempty"`
@@ -2713,6 +2682,8 @@ type Raws struct {
 	TrailSteps *[]TrailStep `json:"trailSteps,omitempty"`
 
 	TreeSteps *[]TreeStep `json:"treeSteps,omitempty"`
+
+	Vehicles *[]Vehicle `json:"vehicles,omitempty"`
 
 	WaterEffects *[]WaterEffect `json:"waterEffects,omitempty"`
 
@@ -3640,6 +3611,35 @@ type TreeStep struct {
 
 	// LargeTreeChance 木の周りにも木を足す確率
 	LargeTreeChance Chance `json:"largeTreeChance"`
+}
+
+// Vehicle 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+type Vehicle struct {
+	// Controls 車体に1つ載る操縦盤の設備。vehicleControls を持つ装着アイテムを指す
+	Controls ItemId `json:"controls"`
+
+	Description EntityDescription `json:"description"`
+
+	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	Frame ItemId `json:"frame"`
+
+	Id VehicleId `json:"id"`
+
+	Name EntityName `json:"name"`
+}
+
+// VehicleControls 操縦盤の印。値を持たない
+type VehicleControls = map[string]interface{}
+
+// VehicleFrame 車体の枠の印。値を持たない
+type VehicleFrame = map[string]interface{}
+
+// VehicleId 乗り物 vehicles の行の id
+type VehicleId EntityID
+
+// VehicleModule 乗り物モジュール設定。装着すると燃料タンクの容量を広げる
+type VehicleModule struct {
+	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
 }
 
 // ViewDistance AI視界距離（タイル単位）

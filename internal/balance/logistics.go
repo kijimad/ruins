@@ -7,7 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// DriveRangeTiles は燃料ポイント fuel と積載重量 load でキューブを運転できる歩数を返す。query.DriveFuelCost を
+// DriveRangeTiles は燃料ポイント fuel と積載重量 load で乗り物を運転できる歩数を返す。query.DriveFuelCost を
 // そのまま使い燃費式に自動追従する。積荷が重いほど1歩のコストが上がり航続が縮む重量↔移動のトレード。
 func DriveRangeTiles(fuel consts.Heat, load consts.Milligram) float64 {
 	cost := query.DriveFuelCost(load)

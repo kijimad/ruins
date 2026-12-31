@@ -15,7 +15,7 @@ var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
-	errCubePartWrongKind             = errors.New("cube part item is not the required deployable")
+	errVehiclePartWrongKind          = errors.New("vehicle part item is not the required deployable")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -67,7 +67,7 @@ func validateRules(raws rawschema.Raws) error {
 		validateNeedStages,
 		validateDoorSteps,
 		validateDungeonPortals,
-		validateCubes,
+		validateVehicles,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
@@ -114,23 +114,23 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateCubes はキューブの操縦盤と枠が、それぞれ操縦盤と枠の装着アイテムを指すことを検証する
-func validateCubes(raws rawschema.Raws) error {
-	for _, c := range PtrSlice(raws.Cubes) {
+// validateVehicles は乗り物の操縦盤と枠が、それぞれ操縦盤と枠の装着アイテムを指すことを検証する
+func validateVehicles(raws rawschema.Raws) error {
+	for _, c := range PtrSlice(raws.Vehicles) {
 		parts := []struct {
 			id rawschema.ItemId
 			ok func(*rawschema.Deployable) bool
 		}{
-			{c.Controls, func(d *rawschema.Deployable) bool { return d.CubeControls != nil }},
+			{c.Controls, func(d *rawschema.Deployable) bool { return d.VehicleControls != nil }},
 			{c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},
 		}
 		for _, p := range parts {
 			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, p.id)
 			if !ok {
-				return fmt.Errorf("cube %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
+				return fmt.Errorf("vehicle %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
 			}
 			if item.Deployable == nil || !p.ok(item.Deployable) {
-				return fmt.Errorf("cube %q part %q: %w", c.Id, p.id, errCubePartWrongKind)
+				return fmt.Errorf("vehicle %q part %q: %w", c.Id, p.id, errVehiclePartWrongKind)
 			}
 		}
 	}

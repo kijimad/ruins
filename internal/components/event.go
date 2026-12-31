@@ -39,9 +39,9 @@ type OpenStorage struct {
 	StorageEntity ecs.Entity // 収納コンテナのエンティティ
 }
 
-// OpenCubeMenu は移動拠点キューブのメニューを開く。対象のキューブ Cube を運ぶ
-type OpenCubeMenu struct {
-	Cube ecs.Entity // メニューを開くキューブ
+// OpenVehicleMenu は乗り物のメニューを開く。対象の乗り物 Vehicle を運ぶ
+type OpenVehicleMenu struct {
+	Vehicle ecs.Entity // メニューを開く乗り物
 }
 
 // DebugJumpToDistrict はデバッグで、プレイヤーの北で一番近い種類 DistrictID の区域の手前まで帯を進める
@@ -54,7 +54,7 @@ func (WarpAscend) isStatePayload()          {}
 func (WarpDungeonEnter) isStatePayload()    {}
 func (ShowDialog) isStatePayload()          {}
 func (OpenStorage) isStatePayload()         {}
-func (OpenCubeMenu) isStatePayload()        {}
+func (OpenVehicleMenu) isStatePayload()     {}
 func (Escape) isStatePayload()              {}
 func (DebugJumpToDistrict) isStatePayload() {}
 
@@ -98,9 +98,9 @@ func OpenStorageEvent(storage ecs.Entity) StateChangeRequest {
 	return StateChangeRequest{Payload: OpenStorage{StorageEntity: storage}}
 }
 
-// OpenCubeMenuEvent は移動拠点キューブのメニューを開くリクエストを生成する
-func OpenCubeMenuEvent(cube ecs.Entity) StateChangeRequest {
-	return StateChangeRequest{Payload: OpenCubeMenu{Cube: cube}}
+// OpenVehicleMenuEvent は乗り物のメニューを開くリクエストを生成する
+func OpenVehicleMenuEvent(vehicle ecs.Entity) StateChangeRequest {
+	return StateChangeRequest{Payload: OpenVehicleMenu{Vehicle: vehicle}}
 }
 
 // DebugJumpToDistrictEvent は区域の手前まで帯を進めるデバッグのリクエストを生成する

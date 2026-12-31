@@ -83,8 +83,8 @@ type MemberSource = Source[rawschema.MemberId]
 // DecorSource は実体を生んだ地面の飾りの行
 type DecorSource = Source[rawschema.DecorId]
 
-// CubeSource は実体を生んだキューブの行
-type CubeSource = Source[rawschema.CubeId]
+// VehicleSource は実体を生んだ乗り物の行
+type VehicleSource = Source[rawschema.VehicleId]
 
 // Description は説明
 type Description struct {
@@ -132,7 +132,7 @@ type HP Pool[int]
 // Max は生成時に写すので、raw を変えても生成済みの物には効かない
 type Charge Pool[int]
 
-// StorageCapacity は収納とキューブに入る重さの上限。生成のときに raw と定数から写す。
+// StorageCapacity は収納と乗り物に入る重さの上限。生成のときに raw と定数から写す。
 // 入っている重さは query.CarriedWeight で読む
 type StorageCapacity struct {
 	Max consts.Milligram
@@ -335,8 +335,8 @@ type SheetImage struct {
 // archetypeクエリ（「全敵」「全味方」）が効くため archetype ECS に適している。
 // 派閥は排他（1エンティティは高々1つ）で、生成時に EntitySpec で1つだけ指定する。
 
-// FactionAlly は味方派閥(プレイヤー側)のマーカー。プレイヤーのほか、戦わない味方としてキューブも持つ。
-// 味方を対象にする処理を足すときは、キューブが含まれてよいかを確かめる
+// FactionAlly は味方派閥(プレイヤー側)のマーカー。プレイヤーのほか、戦わない味方として乗り物も持つ。
+// 味方を対象にする処理を足すときは、乗り物が含まれてよいかを確かめる
 type FactionAlly struct{}
 
 // FactionEnemy は敵性派閥(プレイヤーと敵対)のマーカー

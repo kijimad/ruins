@@ -41,7 +41,7 @@ var (
 
 	ErrShootNoFireWeapon = errors.New("no ranged weapon equipped")
 
-	errTargetNotCube = errors.New("target is not a cube")
+	errTargetNotVehicle = errors.New("target is not a vehicle")
 
 	errThrowItemNotInBackpack = errors.New("thrown item is not in the actor's backpack")
 	errThrowTooHeavy          = errors.New("item is too heavy to throw")

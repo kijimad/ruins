@@ -23,15 +23,15 @@ func TestBuildMacroView_北進帯は絶対チャンク行をnorthIndexでずら�
 	player := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	centerRow := consts.Chunk(int(player.Y)/int(chunkH)) - northIndex // -2
 	area := PlayerCenteredRange(centerRow, 3, 1)                      // OriginY=-3, Rows=3, Cols=3
-	// 表示範囲外のキューブ。ずっと南のチャンクに置く
-	cubes := []plane.Coord[consts.Tile]{{X: 5, Y: 95}}
-	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, northIndex, 0, chunkW, chunkH, area, player, true, cubes, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
+	// 表示範囲外の乗り物。ずっと南のチャンクに置く
+	vehicles := []plane.Coord[consts.Tile]{{X: 5, Y: 95}}
+	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, northIndex, 0, chunkW, chunkH, area, player, true, vehicles, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 
 	require.Len(t, view.Cells, 3, "窓は 2*radius+1 行")
 	require.Len(t, view.Cells[0], 3, "窓は cols 列")
 	// northIndex ずらしを含めてプレイヤーは窓ローカルの中央行・列0へ来る
 	assert.Equal(t, &plane.Coord[consts.Chunk]{X: 0, Y: 1}, view.PlayerCell, "プレイヤーが中央行へ来る")
-	assert.Empty(t, view.CubeCells, "表示範囲外のキューブは落とす")
+	assert.Empty(t, view.VehicleCells, "表示範囲外の乗り物は落とす")
 }
 
 func TestFullBandRange_帯全体に南北の余白を足す(t *testing.T) {
@@ -47,30 +47,30 @@ func TestBuildMacroView_表示範囲の格子とマーカーを表示範囲ロ�
 	t.Parallel()
 	// eastIndex=0, 1チャンク=10タイル。表示範囲は絶対列0から3列×2行
 	area := MacroRange{OriginX: 0, Cols: 3, Rows: 2}
-	player := plane.Coord[consts.Tile]{X: 15, Y: 5}     // チャンク(1,0)
-	cubes := []plane.Coord[consts.Tile]{{X: 25, Y: 12}} // チャンク(2,1)
-	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, 0, 0, 10, 10, area, player, true, cubes, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
+	player := plane.Coord[consts.Tile]{X: 15, Y: 5}        // チャンク(1,0)
+	vehicles := []plane.Coord[consts.Tile]{{X: 25, Y: 12}} // チャンク(2,1)
+	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, 0, 0, 10, 10, area, player, true, vehicles, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 
 	assert.Len(t, view.Cells, 2, "行数は表示範囲の Rows")
 	assert.Len(t, view.Cells[0], 3, "列数は表示範囲の Cols")
 	assert.Equal(t, &plane.Coord[consts.Chunk]{X: 1, Y: 0}, view.PlayerCell, "プレイヤーは表示範囲ローカル(1,0)")
-	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 2, Y: 1}}, view.CubeCells, "キューブは表示範囲ローカル(2,1)")
+	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 2, Y: 1}}, view.VehicleCells, "乗り物は表示範囲ローカル(2,1)")
 	assert.False(t, view.Cells[0][0].Discovered, "discovered が nil なら何も開放されずフォグになる")
 }
 
-func TestBuildMacroView_現在地と重なるキューブは落とす(t *testing.T) {
+func TestBuildMacroView_現在地と重なる乗り物は落とす(t *testing.T) {
 	t.Parallel()
-	// 1チャンク=10タイル。プレイヤーとキューブが同じチャンク(1,0)に居る
+	// 1チャンク=10タイル。プレイヤーと乗り物が同じチャンク(1,0)に居る
 	area := MacroRange{OriginX: 0, Cols: 3, Rows: 2}
 	player := plane.Coord[consts.Tile]{X: 15, Y: 5}
-	cubes := []plane.Coord[consts.Tile]{
+	vehicles := []plane.Coord[consts.Tile]{
 		{X: 15, Y: 5},  // チャンク(1,0)。プレイヤーと重なるので落とす
 		{X: 25, Y: 12}, // チャンク(2,1)。重ならないので残す
 	}
-	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, 0, 0, 10, 10, area, player, true, cubes, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
+	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, 0, 0, 10, 10, area, player, true, vehicles, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 
 	assert.Equal(t, &plane.Coord[consts.Chunk]{X: 1, Y: 0}, view.PlayerCell)
-	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 2, Y: 1}}, view.CubeCells, "現在地セルのキューブは落とし、向きポインタだけ見せる")
+	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 2, Y: 1}}, view.VehicleCells, "現在地セルの乗り物は落とし、向きポインタだけ見せる")
 }
 
 func TestBuildMacroView_フォグは探索済みチャンクだけ開放する(t *testing.T) {
@@ -112,7 +112,7 @@ func TestBuildMacroView_表示範囲外のマーカーは落とす(t *testing.T)
 	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, 1, 0, 0, 10, 10, area, player, true, []plane.Coord[consts.Tile]{{X: 99, Y: 99}}, nil, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
 
 	assert.Nil(t, view.PlayerCell, "表示範囲外のプレイヤーは現在地なし")
-	assert.Empty(t, view.CubeCells, "表示範囲外のキューブは載せない")
+	assert.Empty(t, view.VehicleCells, "表示範囲外の乗り物は載せない")
 }
 
 func TestBuildMacroView_プレイヤー不在なら現在地なし(t *testing.T) {
