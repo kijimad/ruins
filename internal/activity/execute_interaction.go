@@ -23,45 +23,14 @@ var (
 
 // ExecuteInteraction は相互作用の種類に応じたアクティビティを実行する。
 func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.InteractionKind, world w.World) (*ActionResult, error) {
-	config := interaction.Config()
-
-	if err := config.ActivationRange.Valid(); err != nil {
+	spec := InteractionSpecOf(interaction)
+	if err := spec.Config.ActivationRange.Valid(); err != nil {
 		return nil, fmt.Errorf("invalid ActivationRange: %w", err)
 	}
-	if err := config.ActivationWay.Valid(); err != nil {
+	if err := spec.Config.ActivationWay.Valid(); err != nil {
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
-
-	switch interaction {
-	case gc.InteractionPortalNext:
-		// 共存方式の下り。同一 State 内 swapTo で現階を退避し、再訪で復元できる
-		return executePortal(world, gc.WarpDescendEvent(), "next floor warp state change request error", "portal move")
-	case gc.InteractionPortalPrev:
-		return executePortal(world, gc.WarpAscendEvent(), "previous floor warp state change request error", "portal move")
-	case gc.InteractionDungeonEnter:
-		return executeDungeonEnter(target, world)
-	case gc.InteractionDoor:
-		return executeDoor(actor, target, world)
-	case gc.InteractionTalk:
-		return executeTalk(actor, target, world)
-	case gc.InteractionItem:
-		return executeItem(actor, target, world)
-	case gc.InteractionStorage:
-		return executeStorage(actor, target, world)
-	case gc.InteractionMelee:
-		return executeMelee(actor, target, world)
-	case gc.InteractionOpenVehicleMenu:
-		return executeOpenVehicleMenu(actor, target, world)
-	case gc.InteractionDrive:
-		return executeDrive(actor, target, world)
-	case gc.InteractionToggle:
-		return Execute(NewToggleActivity(target), actor, world)
-	case gc.InteractionRepair:
-		return Execute(NewRepairActivity(target), actor, world)
-	}
-	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
-	// panic せず error で loud に落とす
-	return nil, fmt.Errorf("unknown interaction type: %s", interaction)
+	return spec.execute(actor, target, world)
 }
 
 // executeOpenVehicleMenu は actor のために、乗り物のメニューを開く要求を出す。開けるかは query.CanOpenVehicleMenu が決める

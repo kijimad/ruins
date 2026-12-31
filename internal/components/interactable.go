@@ -29,7 +29,7 @@ type InteractionConfig struct {
 }
 
 // InteractionKind は相互作用の種類を表す。
-// 種別ごとに Config() で発動プロトコル（発動範囲・発動方式）を持つ点が本質で、
+// 種類ごとの発動範囲・発動方式・実行・見せ方は activity の表が持つ。
 // これは domain コンポーネント（Door の開閉状態、Dialog のメッセージキー等）とは
 // 別レイヤの情報。例えば「扉の状態」は Door コンポーネントが、「扉としてどう発動
 // する相互作用か」は InteractionDoor が担うため、両者は冗長ではない。
@@ -61,24 +61,6 @@ const (
 	// InteractionRepair は壊れた置物を、要る物を揃えて直す相互作用
 	InteractionRepair InteractionKind = "REPAIR"
 )
-
-// Config は種類に応じた相互作用設定を返す。未知の種類はゼロ値の無効な Config を返す。
-// switch に default を置かず、既知種別の網羅漏れを exhaustive linter に検知させる。
-// 未知入力は raw/save 由来でありうるので panic せず末尾のゼロ値へ graceful に落とす
-func (k InteractionKind) Config() InteractionConfig {
-	switch k {
-	case InteractionItem, InteractionPortalNext, InteractionPortalPrev, InteractionDungeonEnter:
-		return InteractionConfig{ActivationRange: ActivationRangeSameTile, ActivationWay: ActivationWayManual}
-	case InteractionDoor, InteractionTalk, InteractionMelee:
-		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayOnCollision}
-	case InteractionStorage:
-		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
-	case InteractionOpenVehicleMenu, InteractionToggle, InteractionDrive, InteractionRepair:
-		// 車体や設備や通れる置物の上に立てるので、上からも使える
-		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
-	}
-	return InteractionConfig{}
-}
 
 // ActivationRange は相互作用の発動範囲を表す
 type ActivationRange string

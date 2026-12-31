@@ -52,7 +52,7 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		// GetAllInteractiveInteractablesInRange と同じ IsInActivationRange を使う
 		var inRange []gc.InteractionKind
 		for _, interaction := range interactable.Interactions {
-			config := interaction.Config()
+			config := activity.InteractionSpecOf(interaction).Config
 			if (config.ActivationWay == gc.ActivationWayManual || config.ActivationWay == gc.ActivationWayOnCollision) &&
 				query.IsInActivationRange(gridElement, interactableGrid, config.ActivationRange) {
 				inRange = append(inRange, interaction)
@@ -139,7 +139,7 @@ func GetSameTileManualActions(world w.World) []InteractionAction {
 		// Manual+SameTileのインタラクションのみフィルタする
 		var filtered []gc.InteractionKind
 		for _, interaction := range interactable.Interactions {
-			config := interaction.Config()
+			config := activity.InteractionSpecOf(interaction).Config
 			if config.ActivationRange == gc.ActivationRangeSameTile && config.ActivationWay == gc.ActivationWayManual {
 				filtered = append(filtered, interaction)
 			}
@@ -229,64 +229,10 @@ func storageLabel(world w.World, storage ecs.Entity, dirLabel string) string {
 // getInteractionActions はInteractableに対応するアクションを取得する
 func getInteractionActions(world w.World, interactable *gc.Interactable, interactableEntity ecs.Entity, dirLabel string) []InteractionAction {
 	var result []InteractionAction
-
 	for _, interaction := range interactable.Interactions {
-		switch interaction {
-		case gc.InteractionDoor:
-			if world.Components.Door.Has(interactableEntity) {
-				door := world.Components.Door.Get(interactableEntity)
-				var label string
-				if door.IsOpen {
-					label = query.T(world, "Close (%s)", dirLabel)
-				} else {
-					label = query.T(world, "Open (%s)", dirLabel)
-				}
-				result = append(result, InteractionAction{
-					Label:       label,
-					Target:      interactableEntity,
-					Interaction: interaction,
-				})
-			}
-		case gc.InteractionTalk:
-			if world.Components.Name.Has(interactableEntity) {
-				result = append(result, InteractionAction{
-					Label:       query.T(world, "Talk (%s)", query.GetEntityName(interactableEntity, world)),
-					Target:      interactableEntity,
-					Interaction: interaction,
-				})
-			}
-		case gc.InteractionPortalNext:
-			result = append(result, InteractionAction{
-				Label:       query.T(world, "Warp (next floor)"),
-				Target:      interactableEntity,
-				Interaction: interaction,
-			})
-		case gc.InteractionPortalPrev:
-			result = append(result, InteractionAction{
-				Label:       query.T(world, "Warp (previous floor)"),
-				Target:      interactableEntity,
-				Interaction: interaction,
-			})
-		case gc.InteractionDungeonEnter:
-			result = append(result, InteractionAction{
-				Label:       query.T(world, "Enter ruins"),
-				Target:      interactableEntity,
-				Interaction: interaction,
-			})
-		case gc.InteractionRepair:
-			result = append(result, InteractionAction{
-				Label:       query.T(world, "Repair %s (%s)", query.GetEntityName(interactableEntity, world), dirLabel),
-				Target:      interactableEntity,
-				Interaction: interaction,
-			})
-		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
-			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
-			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
-		case gc.InteractionToggle, gc.InteractionOpenVehicleMenu, gc.InteractionDrive:
-			// 点け消しと乗り物のアクションは Interactable でなく、appendToggleActions と appendVehicleActions が
-			// 足元と隣を走査して組む。ここには来ないが exhaustive のため case を明示する
+		if label, ok := activity.InteractionSpecOf(interaction).MenuLabel(world, interactableEntity, dirLabel); ok {
+			result = append(result, InteractionAction{Label: label, Target: interactableEntity, Interaction: interaction})
 		}
 	}
-
 	return result
 }

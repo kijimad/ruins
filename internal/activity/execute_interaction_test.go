@@ -239,26 +239,36 @@ func TestExecuteInteraction_Melee_BareHands(t *testing.T) {
 func TestExecuteInteraction_Portal(t *testing.T) {
 	t.Parallel()
 
-	t.Run("次階への転移", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
+	tests := []struct {
+		name string
+		kind gc.InteractionKind
+		want gc.StateChangeRequest
+	}{
+		{"次階への転移は下りを要求する", gc.InteractionPortalNext, gc.WarpDescendEvent()},
+		{"前階への転移は上りを要求する", gc.InteractionPortalPrev, gc.WarpAscendEvent()},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
 
-		player := world.ECS.NewEntity()
-		world.Components.Player.Add(player, &gc.Player{})
+			player := world.ECS.NewEntity()
+			world.Components.Player.Add(player, &gc.Player{})
 
-		portalEntity := world.ECS.NewEntity()
-		world.Components.Interactable.Add(portalEntity, &gc.Interactable{
-			Interactions: []gc.InteractionKind{gc.InteractionPortalNext},
+			portalEntity := world.ECS.NewEntity()
+			world.Components.Interactable.Add(portalEntity, &gc.Interactable{
+				Interactions: []gc.InteractionKind{tt.kind},
+			})
+
+			result, err := ExecuteInteraction(player, portalEntity, tt.kind, world)
+
+			require.NoError(t, err)
+			assert.Equal(t, &ActionResult{Success: true, ActivityName: gc.BehaviorPortal, Message: "portal move"}, result)
+			req := lifecycle.ConsumeStateChange(world)
+			require.NotNil(t, req)
+			assert.Equal(t, tt.want, *req)
 		})
-
-		result, err := ExecuteInteraction(player, portalEntity, gc.InteractionPortalNext, world)
-
-		require.NoError(t, err)
-		require.NotNil(t, result)
-		assert.True(t, result.Success, "ポータル相互作用が成功するべき")
-		assert.Equal(t, gc.BehaviorPortal, result.ActivityName)
-	})
-
+	}
 }
 
 // TestExecuteInteraction_Door_NoDoorComponent はDoorコンポーネントがない場合のエラーを確認
