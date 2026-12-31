@@ -86,7 +86,8 @@ func validateRules(raws rawschema.Raws) error {
 
 // validateBiomes は、生物群系の範囲の行がどの気温と降水でもちょうど1つ当たることと、標高の行の下限が重ならないことと、
 // どの生物群系も違いを持つことを検証する。
-// 範囲の端は整数で、当たる行は端と端の間で変わらないので、端の値と最も低い端の1つ下だけを調べれば全部を調べたことになる
+// 範囲の端は整数で、当たる行は端と端の間で変わらないので、気温は端の値と最も低い端の1つ下を、降水は端の値と0を調べれば全部を調べたことになる。
+// 降水を0から調べるのは、スキーマで minPrecip を0以上に限り、広域の表の降水も負にならないから
 func validateBiomes(raws rawschema.Raws) error {
 	biomes := PtrSlice(raws.Biomes)
 	if len(biomes) == 0 {

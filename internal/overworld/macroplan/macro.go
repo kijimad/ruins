@@ -1,4 +1,4 @@
-package overworld
+package macroplan
 
 import (
 	"math"

@@ -1,4 +1,4 @@
-package overworld
+package macroplan
 
 import (
 	"image"
@@ -15,9 +15,9 @@ var (
 	macroCrashColor = colors.Red2
 )
 
-// RenderMacro は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上。
+// Render は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上。
 // 陸は生物群系の行の色で、海は青で、墜落現場は赤で塗る。北の帯ほど上に描く。生成の段が地形に合っているかを人が目で確かめるのに使う
-func RenderMacro(raws rawschema.Raws, runSeed uint64, bands, cellPx int) *image.RGBA {
+func Render(raws rawschema.Raws, runSeed uint64, bands, cellPx int) *image.RGBA {
 	crash := macroCrashSite(runSeed)
 	rows := consts.Chunk(bands) * macroBandRows
 	img := image.NewRGBA(image.Rect(0, 0, int(macroCols)*cellPx, int(rows)*cellPx))

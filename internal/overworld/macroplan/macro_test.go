@@ -1,4 +1,4 @@
-package overworld
+package macroplan
 
 import (
 	"bytes"
@@ -19,7 +19,7 @@ import (
 func TestGolden_Macro(t *testing.T) {
 	t.Parallel()
 
-	img := RenderMacro(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2)
+	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2)
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, img))
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())

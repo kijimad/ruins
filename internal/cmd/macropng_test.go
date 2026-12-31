@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -46,7 +46,7 @@ func TestRunMacroPNG_テストのrawと同じ広域の表をPNGに書きseedと�
 	got, err := png.Decode(f)
 	require.NoError(t, err)
 
-	want := overworld.RenderMacro(testutil.InitTestWorld(t).Resources.RawMaster, 7, 2, 1)
+	want := macroplan.Render(testutil.InitTestWorld(t).Resources.RawMaster, 7, 2, 1)
 	assert.Equal(t, want.Bounds(), got.Bounds())
 	assert.Equal(t, want.Pix, imageRGBA(got).Pix)
 }

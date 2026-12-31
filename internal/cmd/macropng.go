@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/kijimaD/ruins/internal/loader"
-	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/urfave/cli/v3"
 )
 
@@ -56,7 +56,7 @@ func runMacroPNG(_ context.Context, cmd *cli.Command) error {
 		return err
 	}
 	out := cmd.String(outFlag)
-	if err := writePNG(out, overworld.RenderMacro(raws, seed, bands, cellPx)); err != nil {
+	if err := writePNG(out, macroplan.Render(raws, seed, bands, cellPx)); err != nil {
 		return err
 	}
 	_, err = fmt.Fprintf(cmd.Writer, "seed: %d\nout: %s\n", seed, out)
