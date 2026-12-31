@@ -890,3 +890,45 @@ func TestPickup_敵が近くて探せない収納を選ぶと一覧に残る(t *
 	assert.Equal(t, es.TransNone, trans.Type)
 	assert.Nil(t, query.GetActivity(world, player))
 }
+
+// TestGetInteractionActions_種類ごとの行 は、足元と隣に種類の違う相互作用を並べ、メニューに出る行を固定する。
+// 拾得・収納・近接攻撃はメニューに出さない
+func TestGetInteractionActions_種類ごとの行(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	warpNext, err := lifecycle.SpawnProp(world, "warp_next", 10, 10)
+	require.NoError(t, err)
+	warpPrev, err := lifecycle.SpawnProp(world, "warp_prev", 10, 10)
+	require.NoError(t, err)
+	entrance, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", 10, 10, "森")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "bread", 10, 10, 1)
+	require.NoError(t, err)
+	closed, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
+	require.NoError(t, err)
+	opened, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 11}, gc.DoorOrientationHorizontal)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.OpenDoor(world, opened))
+	npc, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 9, Y: 10}, "merchant")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnProp(world, "wooden_crate", 11, 11)
+	require.NoError(t, err)
+
+	assert.ElementsMatch(t, []InteractionAction{
+		{Label: "Warp (next floor)", Target: warpNext, Interaction: gc.InteractionPortalNext},
+		{Label: "Warp (previous floor)", Target: warpPrev, Interaction: gc.InteractionPortalPrev},
+		{Label: "Enter ruins", Target: entrance, Interaction: gc.InteractionDungeonEnter},
+		{Label: "Open (up)", Target: closed, Interaction: gc.InteractionDoor},
+		{Label: "Close (down)", Target: opened, Interaction: gc.InteractionDoor},
+		{Label: fmt.Sprintf("Talk (%s)", query.GetEntityName(npc, world)), Target: npc, Interaction: gc.InteractionTalk},
+	}, GetInteractionActions(world))
+	assert.ElementsMatch(t, []InteractionAction{
+		{Label: "Warp (next floor)", Target: warpNext, Interaction: gc.InteractionPortalNext},
+		{Label: "Warp (previous floor)", Target: warpPrev, Interaction: gc.InteractionPortalPrev},
+		{Label: "Enter ruins", Target: entrance, Interaction: gc.InteractionDungeonEnter},
+	}, GetSameTileManualActions(world))
+}
