@@ -117,6 +117,144 @@
     base = 2
     spread = 3
 
+[[biomeVariants]]
+  biome = "cool_grassland"
+  id = "cool_grassland"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "mixed_forest"
+  id = "mixed_forest"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "marsh"
+  id = "marsh"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "cold_barren"
+  id = "cold_barren"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "peat_bog"
+  id = "peat_bog"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "rock_barren"
+  id = "rock_barren"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "tundra"
+  id = "tundra"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "frozen_wetland"
+  id = "frozen_wetland"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "ice_field"
+  id = "ice_field"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "alpine"
+  id = "alpine"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "conifer_forest"
+  id = "dense_conifer"
+  weight = 3
+
+[[biomeVariants]]
+  biome = "conifer_forest"
+  id = "burnt_conifer"
+  weight = 1
+
+[[biomeVariants]]
+  biome = "conifer_forest"
+  id = "fallen_conifer"
+  weight = 1
+
+[[biomes]]
+  color = "olive3"
+  id = "cool_grassland"
+  maxPrecip = 300
+  minTemp = -5
+
+[[biomes]]
+  color = "green3"
+  id = "mixed_forest"
+  maxPrecip = 700
+  minPrecip = 300
+  minTemp = -5
+
+[[biomes]]
+  color = "teal3"
+  id = "marsh"
+  minPrecip = 700
+  minTemp = -5
+
+[[biomes]]
+  color = "tan3"
+  id = "cold_barren"
+  maxPrecip = 300
+  maxTemp = -5
+  minTemp = -20
+
+[[biomes]]
+  color = "green2"
+  id = "conifer_forest"
+  maxPrecip = 700
+  maxTemp = -5
+  minPrecip = 300
+  minTemp = -20
+
+[[biomes]]
+  color = "olive2"
+  id = "peat_bog"
+  maxTemp = -5
+  minPrecip = 700
+  minTemp = -20
+
+[[biomes]]
+  color = "gray5"
+  id = "rock_barren"
+  maxPrecip = 300
+  maxTemp = -20
+  minTemp = -35
+
+[[biomes]]
+  color = "tan4"
+  id = "tundra"
+  maxPrecip = 700
+  maxTemp = -20
+  minPrecip = 300
+  minTemp = -35
+
+[[biomes]]
+  color = "cyan3"
+  id = "frozen_wetland"
+  maxTemp = -20
+  minPrecip = 700
+  minTemp = -35
+
+[[biomes]]
+  color = "white"
+  id = "ice_field"
+  maxTemp = -35
+
+[[biomes]]
+  color = "gray7"
+  id = "alpine"
+  minElevation = 1500
+
 [[bodyAttacks]]
   id = "tackle"
   name = "Tackle"

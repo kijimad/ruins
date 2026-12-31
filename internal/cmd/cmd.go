@@ -37,6 +37,7 @@ func NewMainApp() *cli.Command {
 			CmdCutSprite,
 			CmdLayoutPNG,
 			CmdOverworldPNG,
+			CmdMacroPNG,
 		},
 	}
 

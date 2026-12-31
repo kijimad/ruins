@@ -27,7 +27,7 @@ var CmdLayoutPNG = &cli.Command{
 	Usage:     "render a layout template as a png",
 	ArgsUsage: "<template name>",
 	Flags: []cli.Flag{
-		&cli.StringFlag{Name: outFlag, Usage: "output png path", Value: "layout.png"},
+		&cli.StringFlag{Name: outFlag, Usage: outPNGUsage, Value: "layout.png"},
 		&cli.Uint64Flag{Name: "seed", Usage: "seed to pick variants and placements", Value: 1},
 	},
 	Action: runLayoutPNG,

@@ -44,7 +44,7 @@ var CmdOverworldPNG = &cli.Command{
 	Name:  "overworldpng",
 	Usage: "generate a long overworld region and render it as a png with chunk coordinates",
 	Flags: []cli.Flag{
-		&cli.StringFlag{Name: outFlag, Usage: "output png path", Value: filepath.Join(os.TempDir(), "overworld.png")},
+		&cli.StringFlag{Name: outFlag, Usage: outPNGUsage, Value: filepath.Join(os.TempDir(), "overworld.png")},
 		&cli.Uint64Flag{Name: seedFlag, Usage: "overworld run seed. random when omitted"},
 		&cli.IntFlag{Name: northFlag, Usage: "chunk rows to generate north of the start row. time grows roughly with the square of the rows", Value: 20},
 		&cli.IntFlag{Name: southFlag, Usage: "chunk rows to generate south of the start row", Value: 1},
