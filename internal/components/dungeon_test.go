@@ -107,13 +107,3 @@ func TestSeamlessBand_AbsChunkRow(t *testing.T) {
 	assert.Equal(t, consts.Chunk(0), sb.AbsChunkRow(40), "次のチャンク境界で1つ南の行へ進む")
 	assert.Equal(t, consts.Chunk(1), sb.AbsChunkRow(90), "ローカル90はチャンク行2、NorthIndexぶん引いて1")
 }
-
-func TestSeamlessBand_SpawnChunkY(t *testing.T) {
-	t.Parallel()
-
-	// 湧き位置は初期帯の中央行なので絶対チャンク Y は Rows/2。奇数偶数とも切り捨て
-	assert.Equal(t, consts.Chunk(4), SeamlessBand{Rows: 9}.SpawnChunkY(), "rows=9 の中央行は 4")
-	assert.Equal(t, consts.Chunk(1), SeamlessBand{Rows: 3}.SpawnChunkY(), "rows=3 の中央行は 1")
-	// 湧き位置は絶対軸に焼き込んだ不変値なので、NorthIndex がいくつでも起点は変わらない
-	assert.Equal(t, consts.Chunk(4), SeamlessBand{Rows: 9, NorthIndex: 5}.SpawnChunkY(), "起点は NorthIndex に依存しない")
-}

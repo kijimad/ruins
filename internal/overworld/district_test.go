@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -241,9 +241,9 @@ func TestDistricts_seed100個の全てで通信施設が起点から北へ90チ�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	cat := zoneCatalogFrom(raws)
 	const within consts.Chunk = 90
-	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
-	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
 	for seed := range uint64(100) {
+		spawnRow := macroplan.CrashSite(seed).Y
 		found := false
 		for depth := consts.Chunk(0); depth <= within && !found; depth++ {
 			for x := range cols {

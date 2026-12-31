@@ -61,7 +61,7 @@ func PlayerArea(world w.World) (Area, bool) {
 		return Area{}, false
 	}
 	c := plane.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
-	return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), sb.GenParams.WideArea), true
+	return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.DepthOriginY, sb.GenParams.WideArea), true
 }
 
 // glyphName は id の地図記号の表示名を返す。記号が無ければ空

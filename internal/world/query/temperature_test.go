@@ -32,7 +32,7 @@ func TestNorthDepthChunks(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 		sb := query.EnsureSeamlessBand(world)
-		// ChunkH=0 はゼロ除算を、Rows=0 は起点計算をそれぞれ壊すので、退化入力は0で弾く
+		// ChunkH=0 はゼロ除算になり、Rows=0 は未初期化の帯なので、退化入力は0で弾く
 		sb.ChunkH, sb.Rows = 0, 0
 		assert.Equal(t, 0, query.NorthDepthChunks(world, 45), "ChunkH=0/Rows=0 の退化帯は0")
 	})
@@ -42,8 +42,8 @@ func TestNorthDepthChunks(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 		sb := query.EnsureSeamlessBand(world)
-		// chunkH=30, rows=3 なら中央行は chunk1。ここが湧き位置で奥行き0の起点。北は -Y
-		sb.ChunkH, sb.Rows = 30, 3
+		// 起点の chunk1 が奥行き0。北は -Y
+		sb.ChunkH, sb.Rows, sb.DepthOriginY = 30, 3, 1
 
 		assert.Equal(t, 0, query.NorthDepthChunks(world, 45), "中央行(chunk1)は起点なので0")
 		assert.Equal(t, 0, query.NorthDepthChunks(world, 75), "南(chunk2)はクランプで0")
@@ -55,7 +55,7 @@ func TestNorthDepthChunks(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 		sb := query.EnsureSeamlessBand(world)
-		sb.ChunkH, sb.Rows = 30, 3
+		sb.ChunkH, sb.Rows, sb.DepthOriginY = 30, 3, 1
 		sb.NorthIndex = 5 // 5チャンク北へストリーミング済み
 
 		// 絶対Y = 45 - 5*30 = -105 → chunk-4。起点 chunk1 から 5 北
@@ -68,7 +68,7 @@ func TestNorthDepthChunks(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			sb := query.EnsureSeamlessBand(world)
-			sb.ChunkH, sb.Rows, sb.NorthIndex = 30, 3, northIndex
+			sb.ChunkH, sb.Rows, sb.DepthOriginY, sb.NorthIndex = 30, 3, 1, northIndex
 			return query.NorthDepthChunks(world, 45)
 		}
 		// 同じ帯ローカル Y=45 で、北シフトが1増えると奥行きも丁度1増える。負の絶対Yの床除算で境界が飛ばない
@@ -473,7 +473,7 @@ func TestSnowFractionAt_春でも北へ進むほど雪の割合が増える(t *t
 			query.GetGameTime(world).TotalTurns = 0
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			sb := query.EnsureSeamlessBand(world)
-			sb.ChunkH, sb.Rows, sb.NorthIndex = 30, 3, tt.northIndex
+			sb.ChunkH, sb.Rows, sb.DepthOriginY, sb.NorthIndex = 30, 3, 1, tt.northIndex
 
 			assert.InDelta(t, tt.want, query.SnowFractionAt(world, 45), 1e-9)
 		})

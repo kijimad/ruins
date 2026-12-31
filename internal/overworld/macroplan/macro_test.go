@@ -42,7 +42,7 @@ func TestElevationAt_帯0の南の端の行は海で候補の列の北の端の2
 	}
 }
 
-func TestMacroCrashSite_どのseedでも帯0の海岸で真北が陸のマスを選ぶ(t *testing.T) {
+func TestCrashSite_どのseedでも帯0の海岸で真北が陸のマスを選ぶ(t *testing.T) {
 	t.Parallel()
 
 	lo, hi := macroCrashColumns()
@@ -50,7 +50,7 @@ func TestMacroCrashSite_どのseedでも帯0の海岸で真北が陸のマスを
 		return elevationAt(seed, plane.Coord[consts.Chunk]{X: x, Y: y}) >= 0
 	}
 	for seed := range uint64(50) {
-		c := macroCrashSite(seed)
+		c := CrashSite(seed)
 		assert.True(t, c.Y >= macroBandTop(0) && c.Y <= 0, "seed %d 帯0の行 %v", seed, c)
 		assert.True(t, c.X >= lo && c.X <= hi, "seed %d 候補の列 %v", seed, c)
 		assert.True(t, land(seed, c.X, c.Y), "seed %d 陸 %v", seed, c)
@@ -210,7 +210,7 @@ func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海は
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	seed := uint64(7)
-	origin := macroCrashSite(seed)
+	origin := CrashSite(seed)
 	for _, k := range []int{0, 3} {
 		band := planMacroBand(raws, seed, k, origin.Y)
 		require.Len(t, band.cells, int(macroBandRows))
@@ -234,7 +234,7 @@ func TestPlanMacroBand_北の帯ほど平均の気温が低く鉱脈が濃い(t 
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	seed := uint64(11)
-	origin := macroCrashSite(seed)
+	origin := CrashSite(seed)
 	mean := func(k int) (temp, ore float64) {
 		n := 0
 		for _, row := range planMacroBand(raws, seed, k, origin.Y).cells {

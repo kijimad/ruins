@@ -8,9 +8,9 @@ import (
 	"github.com/sebdah/goldie/v2"
 	"github.com/stretchr/testify/require"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
@@ -28,8 +28,8 @@ func TestGolden_OverworldMapSnapshot(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
-	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	spawnRow := macroplan.CrashSite(overworldMapSeed).Y
 	snaps := overworld.MapSnapshots(raws, overworldMapSeed, spawnRow, cols, spawnRow, overworld.DefaultGenParams(raws).WideArea)
 	require.NotEmpty(t, snaps)
 	var b strings.Builder

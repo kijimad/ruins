@@ -44,7 +44,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	chunkH := sb.ChunkH
 	playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
 
-	r, ok := nearestDistrictNorth(newSiteFinder(world.Resources.RawMaster, sb.RunSeed, sb.Cols, sb.SpawnChunkY(), wa), i, playerRow)
+	r, ok := nearestDistrictNorth(newSiteFinder(world.Resources.RawMaster, sb.RunSeed, sb.Cols, sb.DepthOriginY, wa), i, playerRow)
 	if !ok {
 		return fmt.Errorf("%w: %q", errNoDistrictNorth, id)
 	}

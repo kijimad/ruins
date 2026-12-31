@@ -160,9 +160,9 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 	return macroBand{cells: cells}
 }
 
-// macroCrashSite は墜落現場のマスを、帯0の陸のマスのうち、南か西か東の隣が海で真北が陸のものから seed で選ぶ。東西の海岸の線が届きうる所から
+// CrashSite は墜落現場のマスを、帯0の陸のマスのうち、南か西か東の隣が海で真北が陸のものから seed で選ぶ。東西の海岸の線が届きうる所から
 // macroCrashMargin 列までは選ばない。この範囲の列は帯0の南の端の行が海で北の端の2行が陸なので、どの列にも候補がある
-func macroCrashSite(runSeed uint64) plane.Coord[consts.Chunk] {
+func CrashSite(runSeed uint64) plane.Coord[consts.Chunk] {
 	land := func(c plane.Coord[consts.Chunk]) bool { return elevationAt(runSeed, c) >= 0 }
 	var cands []plane.Coord[consts.Chunk]
 	lo, hi := macroCrashColumns()
@@ -179,8 +179,8 @@ func macroCrashSite(runSeed uint64) plane.Coord[consts.Chunk] {
 	}
 	i, ok := random.PickUniform(random.HashRoll(random.Mix64(runSeed^macroCrashSiteSalt)), cands)
 	if !ok {
-		// 標高の決まりが候補を保証し、TestMacroCrashSite_どのseedでも帯0の海岸で真北が陸のマスを選ぶ が固定する
-		panic("macroCrashSite: no coastal land in band 0")
+		// 標高の決まりが候補を保証し、TestCrashSite_どのseedでも帯0の海岸で真北が陸のマスを選ぶ が固定する
+		panic("CrashSite: no coastal land in band 0")
 	}
 	return cands[i]
 }

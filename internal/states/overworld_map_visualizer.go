@@ -5,10 +5,10 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -44,8 +44,8 @@ func (st *OverworldMapVisualizerState) OnResume(_ w.World) error { return nil }
 
 // OnStart は計画区間の地上の地図を記録しながら作り、表示する段階と、地図が画面に収まることを確かめる
 func (st *OverworldMapVisualizerState) OnStart(world w.World) error {
-	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
-	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	spawnRow := macroplan.CrashSite(st.Seed).Y
 	st.snapshots = overworld.MapSnapshots(world.Resources.RawMaster, st.Seed, spawnRow, cols, spawnRow, overworld.DefaultGenParams(world.Resources.RawMaster).WideArea)
 	if st.SnapshotIndex < 0 || st.SnapshotIndex >= len(st.snapshots) {
 		return fmt.Errorf("SnapshotIndex %d out of range, snapshot count %d", st.SnapshotIndex, len(st.snapshots))
