@@ -23,7 +23,7 @@ id = "fence"
 
 [palette.props."p"]
 tile = "ground"
-candidates = [{ id = "plant", weight = 3 }, { id = "bush", weight = 1 }, { id = "broken_bicycle", weight = 1 }]
+candidates = [{ id = "plant", weight = 3 }, { id = "bush", weight = 1 }, { vehicle = "bicycle", weight = 1 }]
 
 [palette.props."+"]
 tile = "floor_wood"

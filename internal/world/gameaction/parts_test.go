@@ -124,7 +124,6 @@ func TestWeldPart(t *testing.T) {
 		mechanic   int
 		current    int
 		inBackpack bool
-		offBody    bool
 		wantErr    error
 	}{
 		{name: "溶接機と材料と知識があれば耐久を満たし材料を使う", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3},
@@ -132,7 +131,6 @@ func TestWeldPart(t *testing.T) {
 		{name: "溶接機と材料があっても知識が足りなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, current: 3, wantErr: errCannotWeld},
 		{name: "傷んでいなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 40, wantErr: ErrPartIntact},
 		{name: "持ち物の部品も付けずに直す", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3, inBackpack: true},
-		{name: "立っていない車体の部品は直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3, offBody: true, wantErr: errNotPart},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -147,9 +145,6 @@ func TestWeldPart(t *testing.T) {
 			if tt.inBackpack {
 				part, err = lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
 				require.NoError(t, err)
-			}
-			if tt.offBody {
-				world.Components.GridElement.Get(player).Coord = plane.Coord[consts.Tile]{X: 2, Y: 2}
 			}
 			world.Components.Charge.Get(part).Current = tt.current
 			for _, id := range tt.items {

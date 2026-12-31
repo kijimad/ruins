@@ -123,8 +123,10 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 	occupied := make(map[plane.Coord[consts.Tile]]bool)
 	lootRNG := rand.New(rand.NewPCG(seed, 0x4))
 	beingRNG := rand.New(rand.NewPCG(seed, 0x5))
+	var wrecks []wreckSpot
 	for y, row := range cells {
-		for x, cell := range row {
+		for x := range row {
+			cell := row[x]
 			pos := plane.Coord[consts.Tile]{X: g.offsetX + ox + consts.Tile(x), Y: g.offsetY + oy + consts.Tile(y)}
 			occupied[pos] = true
 
@@ -156,12 +158,15 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if err := spawnFacilityCell(world, g.tiles, cell, door(cell), pos, orientation, fac, danger, p, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
+			if cell.Vehicle != "" {
+				wrecks = append(wrecks, wreckSpot{vehicle: rawschema.VehicleId(cell.Vehicle), at: pos})
+			}
 		}
 	}
 
-	// 残骸は施設の置物をすべて置いてから乗り物に置き換える。先に置き換えると、あとから置く置物と車体が重なる。
+	// 残骸は施設の置物をすべて置いてから置く。先に置くと、あとから置く置物と車体が重なる。
 	// ストリームは戦利品の 0x4、敵の 0x5、建物の扉の 0x6 と分ける
-	if err := replaceWrecks(world, occupied, rand.New(rand.NewPCG(seed, 0x7))); err != nil {
+	if err := placeWrecks(world, wrecks, occupied, rand.New(rand.NewPCG(seed, 0x7))); err != nil {
 		return nil, nil, fmt.Errorf("facility %q wreck: %w", fac, err)
 	}
 
@@ -169,20 +174,17 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 	return isWall, occupied, nil
 }
 
-// replaceWrecks は施設のマス area に置いた残骸を、上から下、左から右の順に乗り物へ置き換える。順を決めて同じ種から同じ傷みにする。
-// 車体は area の中に収める。施設の外は街区の塀や道があとから置かれ、車体と重なる
-func replaceWrecks(world w.World, area query.TileSet, rng *rand.Rand) error {
-	var wrecks []ecs.Entity
-	q := query.ActiveFilter2[gc.Wreck, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		if area[g.Coord] {
-			wrecks = append(wrecks, q.Entity())
-		}
-	}
-	query.SortByCoord(world, wrecks)
-	for _, wreck := range wrecks {
-		if _, _, err := lifecycle.ReplaceWreck(world, wreck, area, rng); err != nil {
+// wreckSpot は施設の絵が残骸を置くマスと、そこへ置く乗り物の行
+type wreckSpot struct {
+	vehicle rawschema.VehicleId
+	at      plane.Coord[consts.Tile]
+}
+
+// placeWrecks は施設の絵が残骸を置くマス spots に、絵の上から下、左から右の順で部品の欠けた乗り物を置く。順を決めて同じ種から
+// 同じ傷みにする。車体は施設のマス area の中に収める。施設の外は街区の塀や道があとから置かれ、車体と重なる
+func placeWrecks(world w.World, spots []wreckSpot, area query.TileSet, rng *rand.Rand) error {
+	for _, spot := range spots {
+		if _, _, err := lifecycle.PlaceWreck(world, spot.vehicle, spot.at, area, rng); err != nil {
 			return err
 		}
 	}
@@ -276,7 +278,8 @@ func voidEnclosedTall(cells [][]maptemplate.MapCell, blocks, isTall func(terrain
 	}
 	var enclosed [][2]int
 	for y, row := range cells {
-		for x, c := range row {
+		for x := range row {
+			c := row[x]
 			if !isTall(c.Terrain) || c.Prop != "" {
 				continue
 			}

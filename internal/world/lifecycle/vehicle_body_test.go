@@ -86,16 +86,14 @@ func TestSpawnVehicle_引けない部品があれば何も置かない(t *testin
 	assert.Equal(t, []int{0, 0}, counts, "乗り物も、引ける1つ目の部品も置かない")
 }
 
-func TestReplaceWreck_残骸を運転に要る部品の欠けた乗り物に置き換える(t *testing.T) {
+func TestPlaceWreck_運転に要る部品の欠けた乗り物を置く(t *testing.T) {
 	t.Parallel()
 	for seed := range uint64(20) {
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 2, Y: 2}, "ash")
 		require.NoError(t, err)
-		wreck, err := lifecycle.SpawnProp(world, "broken_bicycle", 10, 10)
-		require.NoError(t, err)
 
-		vehicle, ok, err := lifecycle.ReplaceWreck(world, wreck, nil, rand.New(rand.NewPCG(seed, 0)))
+		vehicle, ok, err := lifecycle.PlaceWreck(world, "bicycle", plane.Coord[consts.Tile]{X: 10, Y: 10}, nil, rand.New(rand.NewPCG(seed, 0)))
 		require.NoError(t, err)
 		require.True(t, ok)
 
@@ -103,22 +101,19 @@ func TestReplaceWreck_残骸を運転に要る部品の欠けた乗り物に置�
 			c := world.Components.Charge.Get(p)
 			require.True(t, c.Current >= 1 && c.Current <= c.Max, "残る部品の耐久は1から上限まで")
 		}
-		assert.Equal(t, []any{false, plane.Coord[consts.Tile]{X: 10, Y: 10}, rawschema.VehicleId("bicycle"), false, 2}, []any{
-			world.ECS.Alive(wreck),
+		assert.Equal(t, []any{plane.Coord[consts.Tile]{X: 10, Y: 10}, rawschema.VehicleId("bicycle"), false, 2}, []any{
 			world.Components.GridElement.Get(vehicle).Coord,
 			world.Components.VehicleSource.Get(vehicle).ID,
 			query.Drivable(world, vehicle),
 			len(query.BodyTiles(world, vehicle)),
-		}, "残骸は消え、残骸のマスを位置にした2マスの自転車が、運転に要る部品を欠いて停まる")
+		}, "起点のマスを位置にした2マスの自転車が、運転に要る部品を欠いて停まる")
 	}
 }
 
-func TestReplaceWreck_車体が空かなければ残骸を消すだけにする(t *testing.T) {
+func TestPlaceWreck_車体が空かなければ置かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
-	require.NoError(t, err)
-	wreck, err := lifecycle.SpawnProp(world, "broken_bicycle", 10, 10)
 	require.NoError(t, err)
 	for y := range consts.Tile(40) {
 		for x := range consts.Tile(40) {
@@ -131,10 +126,10 @@ func TestReplaceWreck_車体が空かなければ残骸を消すだけにする(
 	}
 	query.InvalidateSpatialIndex(world)
 
-	_, ok, err := lifecycle.ReplaceWreck(world, wreck, nil, rand.New(rand.NewPCG(1, 0)))
+	_, ok, err := lifecycle.PlaceWreck(world, "bicycle", plane.Coord[consts.Tile]{X: 10, Y: 10}, nil, rand.New(rand.NewPCG(1, 0)))
 
 	require.NoError(t, err)
-	assert.Equal(t, []any{false, false, 0}, []any{ok, world.ECS.Alive(wreck), len(query.VehiclesOnStage(world))})
+	assert.Equal(t, []any{false, 0}, []any{ok, len(query.VehiclesOnStage(world))})
 }
 
 func TestStartDriving_StopDriving(t *testing.T) {
@@ -180,8 +175,9 @@ func TestShiftVehicle_車体の設備と容器の中身だけを動かす(t *tes
 	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
 		"乗り物は動き、車体にただ置いた物と車体の外の置物は残る")
 	assert.True(t, query.InVehicleBody(world, vehicle, plane.Coord[consts.Tile]{X: 5, Y: 6}), "枠は一緒に動く")
-	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 9})
-	require.True(t, ok, "容器は相対位置を保って動く")
+	parts := query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 5, Y: 9})
+	require.Len(t, parts, 1, "容器は相対位置を保って動く")
+	storage := parts[0]
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")
 }
 

@@ -213,7 +213,6 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
 		{"乗り物の部品", func(r *rawschema.Raws) { (*r.Vehicles)[0].Body[0].Parts = &[]rawschema.ItemId{"none"} }, "vehicles.0.body.0.parts_ref.0"},
-		{"残骸が置き換わる乗り物", func(r *rawschema.Raws) { (*r.Props)[0].Wreck = &rawschema.Wreck{Vehicle: "none"} }, "props.0.wreck.vehicle_ref"},
 		{"部品を付け外しするのに要る知識", func(r *rawschema.Raws) {
 			(*r.Items)[0].Deployable = &rawschema.Deployable{Location: rawschema.PartLocationCenter,
 				Mount: &rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}},

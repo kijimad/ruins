@@ -445,15 +445,14 @@ func TestPalette_GetTerrainAndProp(t *testing.T) {
 
 	t.Run("存在するPropsを取得できる", func(t *testing.T) {
 		t.Parallel()
-		prop, lootTable, ok := palette.GetProp("T", rand.New(rand.NewPCG(1, 1)))
+		pick, ok := palette.PickProp("T", rand.New(rand.NewPCG(1, 1)))
 		assert.True(t, ok)
-		assert.Equal(t, "table", prop)
-		assert.Empty(t, lootTable)
+		assert.Equal(t, PropPick{Prop: "table"}, pick)
 	})
 
 	t.Run("存在しないPropsはfalseを返す", func(t *testing.T) {
 		t.Parallel()
-		_, _, ok := palette.GetProp("X", rand.New(rand.NewPCG(1, 1)))
+		_, ok := palette.PickProp("X", rand.New(rand.NewPCG(1, 1)))
 		assert.False(t, ok)
 	})
 
@@ -462,11 +461,22 @@ func TestPalette_GetTerrainAndProp(t *testing.T) {
 		p := &Palette{Props: map[string]PaletteEntry{
 			"n": {Tile: "floor", Candidates: []WeightedID{{ID: nullCandidate, Weight: 1}}},
 		}}
-		_, _, ok := p.GetProp("n", rand.New(rand.NewPCG(1, 1)))
+		_, ok := p.PickProp("n", rand.New(rand.NewPCG(1, 1)))
 		assert.False(t, ok)
 		terrain, ok := p.GetTerrain("n")
 		assert.True(t, ok)
 		assert.Equal(t, "floor", terrain)
+	})
+
+	t.Run("乗り物の候補が選ばれたら置物でなく残骸の乗り物を返す", func(t *testing.T) {
+		t.Parallel()
+		p := &Palette{Props: map[string]PaletteEntry{
+			"b": {Tile: "floor", Candidates: []WeightedID{{Vehicle: "bicycle", Weight: 1}}},
+			"v": {Tile: "floor", Vehicle: "bicycle"},
+		}}
+		fromCandidate, ok1 := p.PickProp("b", rand.New(rand.NewPCG(1, 1)))
+		direct, ok2 := p.PickProp("v", rand.New(rand.NewPCG(1, 1)))
+		assert.Equal(t, []any{PropPick{Vehicle: "bicycle"}, true, PropPick{Vehicle: "bicycle"}, true}, []any{fromCandidate, ok1, direct, ok2})
 	})
 }
 

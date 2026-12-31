@@ -125,17 +125,6 @@ func SortParts(world w.World, es []ecs.Entity) {
 	})
 }
 
-// SortByCoord は位置を持つ実体 es を、マスの上から下、左から右の順に並べ替える。乱数を引く順を決めるのに使う
-func SortByCoord(world w.World, es []ecs.Entity) {
-	slices.SortFunc(es, func(a, b ecs.Entity) int {
-		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
-		if ca.Y != cb.Y {
-			return cmp.Compare(ca.Y, cb.Y)
-		}
-		return cmp.Compare(ca.X, cb.X)
-	})
-}
-
 // PartsAt は vehicle の車体の coord のマスに付いた部品を、付く場所の順に返す
 func PartsAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []ecs.Entity {
 	var out []ecs.Entity
@@ -165,11 +154,6 @@ func locationRank(l rawschema.PartLocation) int {
 		return 2
 	}
 	return 3
-}
-
-// LocationRank は付く場所 l を重ねる順を返す。小さいほど下に描く
-func LocationRank(l rawschema.PartLocation) int {
-	return locationRank(l)
 }
 
 // PartAtLocation は vehicle の車体の coord のマスで、付く場所 location に付いた部品を返す。無ければ ok は偽
@@ -349,15 +333,6 @@ func TurnSweep(world w.World, vehicle ecs.Entity, to plane.Coord[consts.Tile]) [
 		add(RotateAround(t, pivot, from, to))
 	}
 	return out
-}
-
-// IsInstalledFacility は facility が車体に装着した設備かを返す
-func IsInstalledFacility(world w.World, facility ecs.Entity) bool {
-	if !world.Components.Prop.Has(facility) {
-		return false
-	}
-	_, ok := FacilityVehicle(world, facility)
-	return ok
 }
 
 // FacilityVehicle は部品 facility を付けた乗り物を返す。車体のマスに設備のマスが入る乗り物で、車体どうしは重ならない

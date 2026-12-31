@@ -150,31 +150,6 @@ func TestTurnSweep_後ろへ長い車体の遠い角が通るマスを飛ばさ�
 	assert.Contains(t, query.TurnSweep(world, vehicle, at(1, 0)), at(8, 22), "位置から12マス後ろの端が、回り始めてすぐに通るマス")
 }
 
-func TestIsInstalledFacility(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle := spawnTestVehicle(t, world, plane.Coord[consts.Tile]{X: 10, Y: 10})
-	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
-	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, vehicle, installed, plane.Coord[consts.Tile]{X: 9, Y: 11})
-	require.NoError(t, err)
-	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
-	require.NoError(t, err)
-	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 12, 1)
-	require.NoError(t, err)
-	outside, err := lifecycle.SpawnProp(world, "lantern", 30, 30)
-	require.NoError(t, err)
-
-	assert.Equal(t, []bool{true, false, false, false}, []bool{
-		query.IsInstalledFacility(world, installed),
-		query.IsInstalledFacility(world, carried),
-		query.IsInstalledFacility(world, dropped),
-		query.IsInstalledFacility(world, outside),
-	}, "装着した設備、持ち物、車体のマスに落ちたアイテム、車体の外の置物")
-}
-
 func TestBodySets_乗り物ごとに車体のマスを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

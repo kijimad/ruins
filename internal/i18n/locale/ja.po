@@ -7376,8 +7376,6 @@ msgstr "松明。火種で点ける。燃やせる物を足せば燃え続ける
 msgid "A bicycle with a front basket. It needs no fuel and fits through narrow places."
 msgstr "前かごの付いた自転車。燃料が要らず、狭い所も通れる"
 
-msgid "Broken Bicycle"
-msgstr "壊れた自転車"
 
 
 

@@ -45,8 +45,7 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 		world.Components.GridElement.Get(loose).Coord,
 	}, "乗り物とプレイヤーは動き、車体にただ置いた物は残る")
 	assert.True(t, query.PlayerOnVehicleBody(world, vehicle), "枠は一緒に動き、プレイヤーは車体の上にいる")
-	_, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 8, Y: 12})
-	assert.True(t, ok, "容器も相対位置を保って動く")
+	assert.Len(t, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 8, Y: 12}), 1, "容器も相対位置を保って動く")
 	assert.Equal(t, fuel-cost, query.VehicleFuelTotal(world, vehicle), "1歩ぶんの燃料を使う")
 }
 
@@ -214,8 +213,7 @@ func TestExecuteDriveAction_右の入力は立つマスを中心に右へ90度�
 		world.Components.GridElement.Get(vehicle).Coord,
 		world.Components.GridElement.Get(player).Coord,
 	}, "乗り物の位置とプレイヤーは動かない")
-	_, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
-	assert.True(t, ok, "後ろの左の容器は、立つマスを中心に回ったマスへ移る")
+	assert.Len(t, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 7, Y: 8}), 1, "後ろの左の容器は、立つマスを中心に回ったマスへ移る")
 	assert.Equal(t, fuel-cost, query.VehicleFuelTotal(world, vehicle), "向き直りも1歩と同じ燃料を使う")
 }
 

@@ -30,6 +30,10 @@ func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) 
 	for _, x := range raw.PtrSlice(raws.Props) {
 		propIDs[string(x.Id)] = true
 	}
+	vehicleIDs := map[string]bool{}
+	for _, x := range raw.PtrSlice(raws.Vehicles) {
+		vehicleIDs[string(x.Id)] = true
+	}
 	decorIDs := map[string]bool{}
 	for _, x := range raw.PtrSlice(raws.Decors) {
 		decorIDs[string(x.Id)] = true
@@ -66,8 +70,13 @@ func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) 
 			if e.ID != "" {
 				check(name, "props.id", char, e.ID, propIDs)
 			}
+			if e.Vehicle != "" {
+				check(name, "props.vehicle", char, e.Vehicle, vehicleIDs)
+			}
 			for _, c := range e.Candidates {
-				if c.ID != nullCandidate {
+				if c.Vehicle != "" {
+					check(name, "props.candidates.vehicle", char, c.Vehicle, vehicleIDs)
+				} else if c.ID != nullCandidate {
 					check(name, "props.candidates", char, c.ID, propIDs)
 				}
 			}

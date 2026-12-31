@@ -135,9 +135,7 @@ func (v *vehicleView) update(world w.World) {
 		}
 	}
 	for c, es := range parts {
-		slices.SortFunc(es, func(a, b ecs.Entity) int {
-			return cmp.Or(cmp.Compare(query.LocationRank(world.Components.Deployable.Get(a).Location), query.LocationRank(world.Components.Deployable.Get(b).Location)), cmp.Compare(a.ID(), b.ID()))
-		})
+		query.SortParts(world, es)
 		xf := out[c]
 		xf.facility = true
 		for _, e := range es {

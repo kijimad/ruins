@@ -27,7 +27,6 @@ type EntitySpec struct {
 	Value              *Value
 	Weight             *Weight
 	Recipe             *Recipe
-	Wreck              *Wreck
 	Wearable           *Wearable
 	Abilities          *Abilities
 	Ammo               *Ammo
@@ -133,7 +132,6 @@ type Components struct {
 	Value              *ecs.Map[Value]
 	Weight             *ecs.Map[Weight]
 	Recipe             *ecs.Map[Recipe]
-	Wreck              *ecs.Map[Wreck]
 	Wearable           *ecs.Map[Wearable]
 	Abilities          *ecs.Map[Abilities]
 	Ammo               *ecs.Map[Ammo]
@@ -239,7 +237,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Value = ecs.NewMap[Value](world)
 	c.Weight = ecs.NewMap[Weight](world)
 	c.Recipe = ecs.NewMap[Recipe](world)
-	c.Wreck = ecs.NewMap[Wreck](world)
 	c.Wearable = ecs.NewMap[Wearable](world)
 	c.Abilities = ecs.NewMap[Abilities](world)
 	c.Ammo = ecs.NewMap[Ammo](world)
@@ -347,7 +344,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Value, entity, spec.Value)
 	addComp(c.Weight, entity, spec.Weight)
 	addComp(c.Recipe, entity, spec.Recipe)
-	addComp(c.Wreck, entity, spec.Wreck)
 	addComp(c.Wearable, entity, spec.Wearable)
 	addComp(c.Abilities, entity, spec.Abilities)
 	addComp(c.Ammo, entity, spec.Ammo)

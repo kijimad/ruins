@@ -345,7 +345,8 @@ func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l plane.C
 // 高さのある地形が無い部屋は wall を返す
 func roomWall(room [][]maptemplate.MapCell, isTall func(terrain string) bool) string {
 	for _, row := range room {
-		for _, c := range row {
+		for i := range row {
+			c := row[i]
 			if isTall(c.Terrain) {
 				return c.Terrain
 			}

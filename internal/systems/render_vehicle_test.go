@@ -68,8 +68,9 @@ func TestVehicleView_車体と一緒に回すのは設備とその上の印だ�
 	_, err = lifecycle.PlaceFacility(world, vehicle, chest, world.Components.GridElement.Get(vehicle).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
 	require.NoError(t, err)
 	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
-	storage, ok := query.FacilityAt(world, storageAt)
-	require.True(t, ok)
+	parts := query.PartsAt(world, vehicle, storageAt)
+	require.Len(t, parts, 1)
+	storage := parts[0]
 	looseAt := plane.Coord[consts.Tile]{X: 9, Y: 12}
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
 	require.NoError(t, err)

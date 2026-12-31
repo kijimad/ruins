@@ -79,16 +79,12 @@ func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。actor の立つ車体に付いた部品も、actor のバックパックの部品も
-// 同じに直す。傷みの深さによらず要る物は同じ。溶接で直せないか、そのどちらでもないか、傷んでいないか、要る物が揃っていなければ
-// 何も変えずに error を返す
+// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。車体に付いた部品も、バックパックの部品も同じに直す。
+// 傷みの深さによらず要る物は同じ。溶接で直せないか、傷んでいないか、要る物が揃っていなければ何も変えずに error を返す
 func WeldPart(world w.World, actor, part ecs.Entity) error {
 	check, ok := WeldCheck(world, actor, part)
 	if !ok {
 		return errNotWeldable
-	}
-	if !withinWork(world, actor, part) {
-		return errNotPart
 	}
 	// 溶接で直せる部品は耐久を持つ。耐久を持たない部品は直す耐久が無い
 	if !world.Components.Charge.Has(part) {
@@ -106,16 +102,4 @@ func WeldPart(world w.World, actor, part ecs.Entity) error {
 	}
 	charge.Current = charge.Max
 	return nil
-}
-
-// withinWork は部品 part が、actor のバックパックにあるか、actor の立つ乗り物の車体に付いているかを返す
-func withinWork(world w.World, actor, part ecs.Entity) bool {
-	if world.Components.LocationInBackpack.Has(part) {
-		return world.Components.LocationInBackpack.Get(part).Owner == actor
-	}
-	vehicle, ok := query.FacilityVehicle(world, part)
-	if !ok || !query.IsPlacedPart(world, part) || !world.Components.GridElement.Has(actor) {
-		return false
-	}
-	return query.InVehicleBody(world, vehicle, world.Components.GridElement.Get(actor).Coord)
 }

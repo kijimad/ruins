@@ -25,8 +25,10 @@ var (
 	errPaletteTileRequired = errors.New("tile is required")
 	// errPaletteCharDuplicated は同じ文字が複数の分類で使われているときに返す
 	errPaletteCharDuplicated = errors.New("char is duplicated")
-	// errPalettePropIDAmbiguous は prop の id と候補の両方か、どちらも無いときに返す
-	errPalettePropIDAmbiguous = errors.New("prop needs exactly one of id or candidates")
+	// errPalettePropIDAmbiguous は prop の id と乗り物と候補のうち、ちょうど1つでないときに返す
+	errPalettePropIDAmbiguous = errors.New("prop needs exactly one of id, vehicle or candidates")
+	// errPaletteCandidateAmbiguous は候補の id と乗り物のうち、ちょうど1つでないときに返す
+	errPaletteCandidateAmbiguous = errors.New("candidate needs exactly one of id or vehicle")
 	// errPaletteDecorIDRequired は地面の飾りの id が未指定のときに返す
 	errPaletteDecorIDRequired = errors.New("decor id is required")
 	// errPaletteItemGroupRequired は床の戦利品の itemGroup が未指定のときに返す
@@ -41,7 +43,9 @@ var (
 type PaletteEntry struct {
 	ID   string `toml:"id"`
 	Tile string `toml:"tile,omitempty"`
-	// Candidates は prop を重み付きで選ぶ候補。ID とどちらか一方だけを書く。候補の nullCandidate は何も置かない
+	// Vehicle は置物の代わりに、このマスを起点に部品の欠けた残骸として置く乗り物の行の id
+	Vehicle string `toml:"vehicle,omitempty"`
+	// Candidates は prop か乗り物を重み付きで選ぶ候補。ID と Vehicle と Candidates のうち1つだけを書く。候補の nullCandidate は何も置かない
 	Candidates []WeightedID `toml:"candidates,omitempty"`
 	// LootTable は収納の中身を引く itemTables の id。収納でなければ空
 	LootTable string `toml:"lootTable,omitempty"`
@@ -57,8 +61,10 @@ type DecorEntry struct {
 
 // WeightedID は重み付きの候補の1つ
 type WeightedID struct {
-	ID     string `toml:"id"`
-	Weight int    `toml:"weight"`
+	ID string `toml:"id,omitempty"`
+	// Vehicle は置物の代わりに残骸として置く乗り物の行の id。置物の候補でだけ書け、ID と一方だけを書く
+	Vehicle string `toml:"vehicle,omitempty"`
+	Weight  int    `toml:"weight"`
 }
 
 // ItemEntry は床に落ちる戦利品を置く文字の定義。家具など別の分類と同じ文字にも重ねて書け、そのマスの上に置く
@@ -174,10 +180,13 @@ func (l *PaletteLoader) validate(p *Palette) error {
 		if err := validateTileChar("props", char, entry.Tile); err != nil {
 			return err
 		}
-		if (entry.ID == "") == (len(entry.Candidates) == 0) {
+		if count(entry.ID != "", entry.Vehicle != "", len(entry.Candidates) > 0) != 1 {
 			return fmt.Errorf("props %w: %q", errPalettePropIDAmbiguous, char)
 		}
 		for _, c := range entry.Candidates {
+			if (c.ID == "") == (c.Vehicle == "") {
+				return fmt.Errorf("props %q: %w", char, errPaletteCandidateAmbiguous)
+			}
 			if c.Weight <= 0 {
 				return fmt.Errorf("props %q candidate %q: %w: %d", char, c.ID, errNonPositiveWeight, c.Weight)
 			}
@@ -343,20 +352,39 @@ func MergePalettes(palettes ...*Palette) *Palette {
 	return merged
 }
 
-// GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選び、何も置かない候補なら ok が偽
-func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {
+// PropPick は置物の文字から引いた1つ。置物の Prop か、残骸として置く乗り物の Vehicle のどちらか一方を持つ
+type PropPick struct {
+	Prop      string
+	Vehicle   string
+	LootTable string
+}
+
+// PickProp は文字から置物か乗り物と、収納の中身の表を引く。候補を持つ文字は rng で1つ選び、何も置かない候補なら ok が偽
+func (p *Palette) PickProp(char string, rng *rand.Rand) (PropPick, bool) {
 	entry, ok := p.Props[char]
 	if !ok {
-		return "", "", false
+		return PropPick{}, false
 	}
 	if len(entry.Candidates) == 0 {
-		return entry.ID, entry.LootTable, true
+		return PropPick{Prop: entry.ID, Vehicle: entry.Vehicle, LootTable: entry.LootTable}, true
 	}
 	i, _ := random.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })
-	if entry.Candidates[i].ID == nullCandidate {
-		return "", "", false
+	c := entry.Candidates[i]
+	if c.ID == nullCandidate {
+		return PropPick{}, false
 	}
-	return entry.Candidates[i].ID, entry.LootTable, true
+	return PropPick{Prop: c.ID, Vehicle: c.Vehicle, LootTable: entry.LootTable}, true
+}
+
+// count は真の数を返す
+func count(conds ...bool) int {
+	n := 0
+	for _, c := range conds {
+		if c {
+			n++
+		}
+	}
+	return n
 }
 
 // GetNPC は文字からNPC種別を取得する

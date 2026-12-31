@@ -82,8 +82,8 @@ func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [
 	for y, row := range cells {
 		out[y] = make([]maptemplate.MapCell, len(row))
 		copy(out[y], row)
-		for x, cell := range row {
-			if cell.Terrain != maptemplate.GroundTerrain {
+		for x := range row {
+			if row[x].Terrain != maptemplate.GroundTerrain {
 				continue
 			}
 			e, ok := tiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: ox + consts.Tile(x), Y: oy + consts.Tile(y)}}]

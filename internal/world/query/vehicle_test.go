@@ -167,31 +167,6 @@ func TestBackpackDeployables_バックパックの装着アイテムだけ返す
 	assert.Equal(t, []ecs.Entity{d}, query.BackpackDeployables(world, player), "このプレイヤーの装着アイテム1件だけ")
 }
 
-func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-
-	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
-	require.NoError(t, err)
-	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
-	_, err = lifecycle.PlaceFacility(world, vehicle, item, coord)
-	require.NoError(t, err)
-
-	got, ok := query.FacilityAt(world, coord)
-	require.True(t, ok, "装着したマスの設備を引く")
-	assert.Equal(t, item, got)
-
-	// バックパックの装着は座標を持たないので引かれない。空きマスも引かれない
-	_, err = lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
-	require.NoError(t, err)
-	_, ok = query.FacilityAt(world, plane.Coord[consts.Tile]{X: 11, Y: 11})
-	assert.False(t, ok, "設備が無いマスは引かない")
-}
-
 func TestVehicleWeight_装着モジュールも合算する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

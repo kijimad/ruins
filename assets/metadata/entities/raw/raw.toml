@@ -24456,22 +24456,6 @@
     maxWeight = "5 kg"
 
 [[props]]
-  description = "前かごの付いた自転車。倒れて錆びている"
-  hp = 15
-  id = "broken_bicycle"
-  name = "Broken Bicycle"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.passable]
-    cost = 150
-  [props.spriteRender]
-    depth = "floor"
-    spriteKey = "bicycle"
-    spriteSheetName = "field"
-  [props.wreck]
-    vehicle = "bicycle"
-
-[[props]]
   description = "口を縛ったゴミ袋の山"
   hp = 5
   id = "garbage_bags"

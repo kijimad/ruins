@@ -129,18 +129,6 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// FacilityAt は指定タイルのフィールドに付いた部品を1つ返す。
-// フィールドに付いている Deployable だけを対象にするので、grass など部品でない prop は撤去できない。
-// LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
-func FacilityAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
-	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e) {
-			return e, true
-		}
-	}
-	return gc.InvalidEntity, false
-}
-
 // VehicleFacing は車体の前の向きを返す。向きを持たなければ北
 func VehicleFacing(world w.World, vehicle ecs.Entity) plane.Coord[consts.Tile] {
 	if !world.Components.Vehicle.Has(vehicle) {

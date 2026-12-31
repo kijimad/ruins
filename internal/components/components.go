@@ -185,11 +185,6 @@ type Recipe struct {
 	Requirements
 }
 
-// Wreck は捨てられた乗り物の残骸の置物に付く。施設を置き終えたあと、傷んだ枠を持つ Vehicle の乗り物に置き換わる
-type Wreck struct {
-	Vehicle rawschema.VehicleId
-}
-
 // Ammo は弾薬アイテムの性能を定義する
 type Ammo struct {
 	AmmoTag       rawschema.AmmoKindId // 口径タグ。武器の AmmoTag とマッチする

@@ -2610,8 +2610,6 @@ type Prop struct {
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
-
-	Wreck *Wreck `json:"wreck,omitempty"`
 }
 
 // PropId 置物 props の行の id
@@ -4016,11 +4014,6 @@ type WidenStep struct {
 
 // WindSpeed 風速。m/s。上限は外れ値を弾くための値
 type WindSpeed = float64
-
-// Wreck 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、部品の欠けた vehicle の乗り物として置き換わる
-type Wreck struct {
-	Vehicle VehicleId `json:"vehicle"`
-}
 
 // Zone 区域の地区の表。区域の層が候補として持ち、施設は建つ地区として持つ。地区を足すときは raw にこの表の行を1つ足す
 type Zone struct {

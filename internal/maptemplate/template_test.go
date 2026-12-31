@@ -557,7 +557,8 @@ func cellsToString(cells [][]MapCell) string {
 		if y > 0 {
 			sb.WriteByte('\n')
 		}
-		for _, cell := range row {
+		for x := range row {
+			cell := &row[x]
 			if len(cell.Terrain) == 1 {
 				sb.WriteString(cell.Terrain)
 			} else {

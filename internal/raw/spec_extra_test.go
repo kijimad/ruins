@@ -817,18 +817,6 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
 }
 
-func TestNewPropSpec_残骸の置物は置き換わる乗り物を持つ(t *testing.T) {
-	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
-	require.NoError(t, err)
-
-	spec, err := NewPropSpec(raws, "broken_bicycle")
-	require.NoError(t, err)
-
-	require.NotNil(t, spec.Wreck)
-	assert.Equal(t, gc.Wreck{Vehicle: "bicycle"}, *spec.Wreck)
-}
-
 func TestNewItemSpec_部品は付く場所と働きと付け外しと溶接に要る物と耐久を持つ(t *testing.T) {
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")

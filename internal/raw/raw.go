@@ -997,10 +997,6 @@ func NewPropSpec(raws rawschema.Raws, id rawschema.PropId) (gc.EntitySpec, error
 		interactions = append(interactions, gc.InteractionStorage)
 	}
 
-	if propRaw.Wreck != nil {
-		entitySpec.Wreck = &gc.Wreck{Vehicle: propRaw.Wreck.Vehicle}
-	}
-
 	if len(interactions) > 0 {
 		entitySpec.Interactable = &gc.Interactable{Interactions: interactions}
 	}

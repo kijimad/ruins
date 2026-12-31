@@ -37,29 +37,23 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	return world.Components.AddEntity(world.ECS, &spec), nil
 }
 
-// ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が within の中に収まり空く所へ、残骸の乗り物として置き換える。
+// PlaceWreck は行 id の乗り物を、from のマスから探して車体が within の中に収まり空く所へ、残骸として置く。
 // within が nil なら区画で絞らない。運転に要る働きを持つ部品を rng で少なくとも1つ欠かし、ほかの部品も wreckLossChance で欠かす。
 // 残る部品の耐久は1から上限までばらつかせる。耐久の尽きた部品は消えるので、壊れた部品は欠けた部品として表れる。
-// 車体が空く所が無ければ残骸を消すだけにし、ok は偽。置いた部品を今のステージの絞り込みで引くので、SpawnVehicle と同じく
+// 車体が空く所が無ければ置かず、ok は偽。置いた部品を今のステージの絞り込みで引くので、SpawnVehicle と同じく
 // 今のステージの生成の中から呼ぶ
-func ReplaceWreck(world w.World, wreck ecs.Entity, within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
-	id := world.Components.Wreck.Get(wreck).Vehicle
+func PlaceWreck(world w.World, id rawschema.VehicleId, from plane.Coord[consts.Tile], within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, false, err
 	}
-	from := world.Components.GridElement.Get(wreck).Coord
-	at, found := query.FindBodySpaceWithin(world, wreck, from, raw.VehicleBodyShape(row), query.BodySpawnReach, within)
-	vehicle := gc.InvalidEntity
-	if found {
-		if vehicle, err = SpawnVehicle(world, id, at); err != nil {
-			return gc.InvalidEntity, false, err
-		}
-	}
-	Destroy(world, []ecs.Entity{wreck})
-	query.InvalidateSpatialIndex(world)
+	at, found := query.FindBodySpaceWithin(world, gc.InvalidEntity, from, raw.VehicleBodyShape(row), query.BodySpawnReach, within)
 	if !found {
 		return gc.InvalidEntity, false, nil
+	}
+	vehicle, err := SpawnVehicle(world, id, at)
+	if err != nil {
+		return gc.InvalidEntity, false, err
 	}
 	parts := query.BodyFacilities(world, vehicle)
 	query.SortParts(world, parts)

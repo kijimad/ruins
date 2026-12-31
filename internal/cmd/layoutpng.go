@@ -71,7 +71,8 @@ func renderLayout(cells [][]maptemplate.MapCell, size int) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, width*size, len(cells)*size))
 	byTerrain := terrainColorsOf(cells)
 	for y, row := range cells {
-		for x, c := range row {
+		for x := range row {
+			c := &row[x]
 			r := image.Rect(x*size, y*size, (x+1)*size, (y+1)*size)
 			draw.Draw(img, r, image.NewUniform(byTerrain[c.Terrain]), image.Point{}, draw.Src)
 			if c.Prop != "" {
@@ -89,8 +90,8 @@ func renderLayout(cells [][]maptemplate.MapCell, size int) *image.NRGBA {
 func terrainNames(cells [][]maptemplate.MapCell) []string {
 	seen := map[string]bool{}
 	for _, row := range cells {
-		for _, c := range row {
-			seen[c.Terrain] = true
+		for x := range row {
+			seen[row[x].Terrain] = true
 		}
 	}
 	names := make([]string, 0, len(seen))

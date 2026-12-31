@@ -1295,8 +1295,8 @@ import (
 		charge!: _ @rawgen(-)
 	}
 
-	// 車体に付ける物は耐久を持つ。ためる物は耐久と同じ残りの表示を使うので持たない
-	if deployable != _|_ if energyStore == _|_ {
+	// 車体に付ける部品は耐久を持つ
+	if deployable != _|_ {
 		charge!: _ @rawgen(-)
 	}
 
@@ -1763,7 +1763,6 @@ import (
 	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
-	wreck?:           #Wreck
 	// 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
 	tool?: #Tool
 
@@ -2045,12 +2044,6 @@ import (
 	id!:    #SkillId
 	id_ref: _skillIDs[id] @rawgen(-)
 	level!: #SkillLevel & >=1
-}
-
-// 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、部品の欠けた vehicle の乗り物として置き換わる
-#Wreck: {
-	vehicle!:    #VehicleId
-	vehicle_ref: _vehicleIDs[vehicle] @rawgen(-)
 }
 
 // レシピ素材
