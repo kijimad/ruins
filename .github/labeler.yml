@@ -1,18 +1,21 @@
-# 変えたファイルのパスで、レビューの段を決める。番号の意味は .github/workflows/review-label.yml にある。
+# 変えたファイルのパスで、人のレビューの段を決める。番号が大きいほど人がすることが重い。
 # N は 1 のパス、U は 1 と 2 のパス、D は U に assets を足したパス、R はこの判定の規則を書いたファイル。
 # どの PR にも1つだけが当たる。R を変えた PR は、自分を判定する規則を軽くできないよう 5 にする。
 # any-glob-to-all-files は1つのグロブが全ファイルに当たるかを見るので、パスの集まりは1つのブレースにまとめる
 
+# 規則ごと確かめる。このラベルの判定の規則を変えた
 review:5:
   - changed-files:
       - any-glob-to-any-file: ['{.github/labeler.yml,.github/workflows/review-label.yml}']
 
+# じっくり読む。本体のコードを変えた
 review:4:
   - all:
       - changed-files:
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*,assets/**}']
           - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
 
+# 差分を読む。raw や絵など assets のデータを変えた
 review:3:
   - all:
       - changed-files:
@@ -20,6 +23,7 @@ review:3:
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
           - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
 
+# さっと眺める。テスト・doc・CI だけ
 review:2:
   - all:
       - changed-files:
@@ -27,6 +31,7 @@ review:2:
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
           - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
 
+# 読まなくてよい。依存・生成物・golden だけ
 review:1:
   - changed-files:
       - any-glob-to-all-files: ['{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
