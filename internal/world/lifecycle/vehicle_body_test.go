@@ -68,6 +68,27 @@ func TestSpawnVehicle_自転車は前と後ろの2マスで燃料タンクを持
 	assert.False(t, world.Components.EnergyStore.Has(vehicle))
 }
 
+func TestSpawnVehicle_引けない枠があれば何も置かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	raws := world.Resources.RawMaster
+	raws.Vehicles = &[]rawschema.Vehicle{{Id: "cube", Name: "Cube", Body: []rawschema.VehicleBodyTile{
+		{Frame: "cube_frame"},
+		{Dy: 1, Frame: "no_such_frame"},
+	}}}
+	world.Resources.RawMaster = raws
+
+	_, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
+
+	require.Error(t, err)
+	vehicles := ecs.NewFilter1[gc.Vehicle](world.ECS).Query()
+	frames := ecs.NewFilter1[gc.VehicleFrame](world.ECS).Query()
+	counts := []int{vehicles.Count(), frames.Count()}
+	vehicles.Close()
+	frames.Close()
+	assert.Equal(t, []int{0, 0}, counts, "乗り物も、引ける1枚目の枠も置かない")
+}
+
 func TestStartDriving_StopDriving(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

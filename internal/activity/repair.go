@@ -14,8 +14,6 @@ import (
 )
 
 var (
-	// errRepairNotRepairable は直す対象が直し方を持たないときに返す
-	errRepairNotRepairable = errors.New("target is not repairable")
 	// errRepairOutOfReach は直す対象が隣にも足元にも無いときに返す
 	errRepairOutOfReach = errors.New("target is not within reach")
 )
@@ -56,7 +54,7 @@ func (rb *RepairBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	}
 	check, ok := gameaction.RepairCheck(world, actor, p.Target)
 	if !ok {
-		return errRepairNotRepairable
+		return gameaction.ErrNotRepairable
 	}
 	if !query.InReach(world, actor, p.Target) {
 		return errRepairOutOfReach

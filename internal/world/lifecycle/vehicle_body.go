@@ -25,6 +25,12 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	spec.GridElement = &gc.GridElement{Coord: at}
 	spec.LocationOnField = &gc.LocationOnField{}
 	spec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
+	// 枠を置き始めてから失敗すると、乗り物を持たない枠が地上に残る。置く前にすべての枠を引けるか確かめる
+	for _, t := range row.Body {
+		if _, err := raw.NewItemSpec(world.Resources.RawMaster, t.Frame); err != nil {
+			return gc.InvalidEntity, err
+		}
+	}
 	for _, t := range row.Body {
 		if err := spawnFacility(world, t.Frame, at.Add(plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)})); err != nil {
 			return gc.InvalidEntity, err
