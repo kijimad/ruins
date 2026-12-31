@@ -451,11 +451,23 @@ func TestValidate_床の模様の段に形を書くと位置で返す(t *testing
 
 func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
 	t.Parallel()
-	var ce *rawcheck.Error
-	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Recipes)[0].Requires.Inputs = &[]rawschema.RecipeInput{}
-	})), &ce)
-	assert.Equal(t, []string{"recipes.0.inputs_nonempty"}, ce.Paths())
+	tests := []struct {
+		name   string
+		inputs *[]rawschema.RecipeInput
+	}{
+		{name: "材料の欄が空", inputs: &[]rawschema.RecipeInput{}},
+		{name: "材料の欄が無い", inputs: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var ce *rawcheck.Error
+			require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+				(*r.Recipes)[0].Requires.Inputs = tt.inputs
+			})), &ce)
+			assert.Equal(t, []string{"recipes.0.inputs_nonempty"}, ce.Paths())
+		})
+	}
 }
 
 func TestValidate_解体に使う分類の道具だけが近接の値を求められる(t *testing.T) {

@@ -895,7 +895,7 @@ func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec,
 	return spec, nil
 }
 
-// VehicleBodyShape は乗り物の行の最初の車体のマスを、位置からの差で返す。前は北で、先頭は位置そのもの
+// VehicleBodyShape は乗り物の行の車体のマスを、前を北にした位置からの差で返す。先頭は位置そのもの
 func VehicleBodyShape(row rawschema.Vehicle) []plane.Coord[consts.Tile] {
 	out := make([]plane.Coord[consts.Tile], len(row.Body))
 	for i, t := range row.Body {

@@ -43,8 +43,8 @@ func BodySets(world w.World, vehicles []ecs.Entity) map[ecs.Entity]TileSet {
 }
 
 // frameTiles は現ステージの置いた枠のマスを集めて返す。置いた枠は Prop になる。枠のアイテムを床に落としただけの物は
-// Item のままで、車体にしない。置いた枠はどれかの乗り物につながる。生成、置き足し、分ける外し方の禁止、南端の行で
-// 車体ごと消すことでこれを守る。つながらない枠が残ると、隣へ来た車体に取り込まれる
+// Item のままで、車体にしない。置いた枠はどれかの乗り物につながる。行の body の検査、生成、南端の行で車体ごと消すことで
+// これを守る。つながらない枠が残ると、隣へ来た車体に取り込まれる
 func frameTiles(world w.World) TileSet {
 	out := TileSet{}
 	q := ActiveFilter4[gc.VehicleFrame, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
