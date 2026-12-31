@@ -1,0 +1,20 @@
+name: Review Label
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  label-by-path:
+    # 変えたファイルのパスで review: のラベルを1つ付ける。番号の意味と決まりは .github/labeler.yml にある。
+    # fork からの PR では GITHUB_TOKEN が読み取り専用になり書けないので飛ばす
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Label by changed paths
+        uses: actions/labeler@v7
+        with:
+          sync-labels: true
