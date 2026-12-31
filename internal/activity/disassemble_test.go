@@ -18,9 +18,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func itemCount(t *testing.T, world w.World, owner ecs.Entity, id string) int {
+func itemCount(t *testing.T, world w.World, owner ecs.Entity, id rawschema.ItemId) int {
 	t.Helper()
-	e, ok := query.FindStackInInventory(world, owner, rawschema.ItemId(id))
+	e, ok := query.FindStackInInventory(world, owner, id)
 	if !ok {
 		return 0
 	}
@@ -217,13 +217,13 @@ func TestDisassembleBehavior_Finish_戻した素材と数をログに出す(t *t
 	require.NoError(t, err)
 	id, count, ok := query.ItemDisassemblyYield(world, hammer)
 	require.True(t, ok)
-	before := itemCount(t, world, player, string(id))
+	before := itemCount(t, world, player, id)
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(hammer, world), player, world))
 
 	material, ok := query.FindStackInInventory(world, player, id)
 	require.True(t, ok)
-	assert.Equal(t, before+count, itemCount(t, world, player, string(id)))
+	assert.Equal(t, before+count, itemCount(t, world, player, id))
 	assert.Equal(t, []string{query.T(world, "disassembled into %s x%d", query.GetEntityName(material, world), count)}, query.GetGameLog(world).GetRecent(1))
 }
 
@@ -239,12 +239,12 @@ func TestDisassembleBehavior_Finish_所持品に無い物は消さず素材も�
 	require.False(t, world.Components.LocationInBackpack.Has(hammer))
 	id, _, ok := query.ItemDisassemblyYield(world, hammer)
 	require.True(t, ok)
-	before := itemCount(t, world, player, string(id))
+	before := itemCount(t, world, player, id)
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(comp, player, world))
 
 	assert.True(t, world.ECS.Alive(hammer))
-	assert.Equal(t, before, itemCount(t, world, player, string(id)))
+	assert.Equal(t, before, itemCount(t, world, player, id))
 }
 
 func TestDisassembleBehavior_Finish_ほかの者の所持品にある物は消さず素材も出さない(t *testing.T) {
@@ -260,12 +260,12 @@ func TestDisassembleBehavior_Finish_ほかの者の所持品にある物は消�
 	require.Equal(t, enemy, world.Components.LocationInBackpack.Get(hammer).Owner)
 	id, _, ok := query.ItemDisassemblyYield(world, hammer)
 	require.True(t, ok)
-	before := itemCount(t, world, player, string(id))
+	before := itemCount(t, world, player, id)
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(hammer, world), player, world))
 
 	assert.True(t, world.ECS.Alive(hammer))
-	assert.Equal(t, before, itemCount(t, world, player, string(id)))
+	assert.Equal(t, before, itemCount(t, world, player, id))
 }
 
 func TestDisassembleBehavior_Finish_分解できない物は消さず素材も出さない(t *testing.T) {
