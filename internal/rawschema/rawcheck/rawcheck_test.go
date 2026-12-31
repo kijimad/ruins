@@ -26,6 +26,16 @@ func TestValidate_違反を位置で返す(t *testing.T) {
 	assert.Equal(t, []string{"items.0.spriteKey"}, ce.Paths())
 }
 
+func TestValidate_実りの濃さが0から1の外なら位置で返す(t *testing.T) {
+	t.Parallel()
+	for _, harvest := range []float64{-0.1, 1.5} {
+		raws := rawschema.Raws{Biomes: &[]rawschema.Biome{{Id: "x", Color: "white", Harvest: harvest}}}
+		var ce *rawcheck.Error
+		require.ErrorAs(t, rawcheck.Validate(raws), &ce, harvest)
+		assert.Equal(t, []string{"biomes.0.harvest"}, ce.Paths(), harvest)
+	}
+}
+
 func TestValidate_地上の生成の調整値が生成を壊す値なら位置で返す(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

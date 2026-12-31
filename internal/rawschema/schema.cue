@@ -1441,6 +1441,9 @@ import (
 	}
 }
 
+// 広域の表の実りや鉱脈の濃さ。0 で無く、1 で最も濃い
+#Richness: number & >=0 & <=1
+
 // 生物群系 biomes の行の id
 #BiomeId: #TableId @rawgen(defined)
 
@@ -1459,6 +1462,8 @@ import (
 	maxPrecip?: int & >0
 	// 標高の下限。m
 	minElevation?: int & >0
+	// 実りの濃さ
+	harvest!: #Richness
 	// 広域の表の絵で塗る色
 	color!: #PaletteColor
 }

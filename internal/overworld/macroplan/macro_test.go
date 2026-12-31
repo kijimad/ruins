@@ -19,7 +19,18 @@ import (
 func TestGolden_Macro(t *testing.T) {
 	t.Parallel()
 
-	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2)
+	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerBiome)
+	var buf bytes.Buffer
+	require.NoError(t, png.Encode(&buf, img))
+	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
+}
+
+// TestGolden_MacroBait は TestGolden_Macro と同じ3帯を、餌の濃さの濃淡で描いた1枚の画像で固定する。実りと鉱脈の段や
+// 生物群系の行の harvest を変えると、南の実りと北の鉱脈の濃さの並びの変わり方がこの画像の差分で見える
+func TestGolden_MacroBait(t *testing.T) {
+	t.Parallel()
+
+	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerBait)
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, img))
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
@@ -136,6 +147,27 @@ func TestMacroOre(t *testing.T) {
 	}
 }
 
+func TestMacroCell_bait(t *testing.T) {
+	t.Parallel()
+
+	forest := &rawschema.Biome{Id: "forest", Harvest: 0.6}
+	tests := []struct {
+		name string
+		cell macroCell
+		want float64
+	}{
+		{name: "生物群系を持たないマスは実りを0とし鉱脈だけを数える", cell: macroCell{ore: 0.4}, want: 0.2},
+		{name: "実りと鉱脈の和を2で割る", cell: macroCell{ore: 0.2, biome: forest}, want: 0.4},
+		{name: "実りも鉱脈も最も濃ければ1", cell: macroCell{ore: 1, biome: &rawschema.Biome{Id: "rich", Harvest: 1}}, want: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.InDelta(t, tt.want, tt.cell.bait(), 1e-9)
+		})
+	}
+}
+
 func TestBiomeOf(t *testing.T) {
 	t.Parallel()
 
@@ -229,27 +261,29 @@ func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海は
 	}
 }
 
-func TestPlanMacroBand_北の帯ほど平均の気温が低く鉱脈が濃い(t *testing.T) {
+func TestPlanMacroBand_北の帯ほど平均の気温が低く鉱脈が濃く実りが薄い(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	seed := uint64(11)
 	origin := CrashSite(seed)
-	mean := func(k int) (temp, ore float64) {
+	mean := func(k int) (temp, ore, harvest float64) {
 		n := 0
 		for _, row := range planMacroBand(raws, seed, k, origin.Y).cells {
 			for _, cell := range row {
 				if !cell.isSea() {
 					temp += cell.temperature
 					ore += cell.ore
+					harvest += cell.harvest()
 					n++
 				}
 			}
 		}
-		return temp / float64(n), ore / float64(n)
+		return temp / float64(n), ore / float64(n), harvest / float64(n)
 	}
-	t0, o0 := mean(0)
-	t2, o2 := mean(2)
+	t0, o0, h0 := mean(0)
+	t2, o2, h2 := mean(2)
 	assert.Greater(t, t0, t2)
 	assert.Less(t, o0, o2)
+	assert.Greater(t, h0, h2)
 }

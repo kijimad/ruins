@@ -238,6 +238,9 @@ type Biome struct {
 	// Color 広域の表の絵で塗る色
 	Color PaletteColor `json:"color"`
 
+	// Harvest 実りの濃さ
+	Harvest Richness `json:"harvest"`
+
 	Id BiomeId `json:"id"`
 
 	// MaxPrecip 年降水量の上限。mm
@@ -2923,6 +2926,9 @@ type Requirements struct {
 	// Tools 手の届く範囲で働いている物の道具から満たす
 	Tools *[]ToolRequirement `json:"tools,omitempty"`
 }
+
+// Richness 広域の表の実りや鉱脈の濃さ。0 で無く、1 で最も濃い
+type Richness = float64
 
 // Road 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
 // 交わる所は先の道のまま残す
