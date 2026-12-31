@@ -72,7 +72,6 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			{Id: rawschema.PointFeatureKindSettlement, Spacing: 3, Separation: 1, Salt: 1},
 		},
 		RoadNetwork: &rawschema.RoadNetwork{Trunk: "lane", SpanRows: 6},
-		Calamity:    &rawschema.Calamity{Spawner: "bed"},
 		Roads:       &[]rawschema.Road{{Id: "lane", Tile: "floor", Width: 3, Sidewalk: &rawschema.Sidewalk{Tile: "floor", Width: 1}}},
 		ScatterZones: &[]rawschema.ScatterZone{{
 			Id: "meadow", Ground: "floor", LootGroup: "junk",
@@ -211,8 +210,6 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.RoadId("none")) }, "settlements.0.road_ref"},
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
-		{"災厄のスポナー", func(r *rawschema.Raws) { r.Calamity.Spawner = "none" }, "calamity.spawner_ref"},
-		{"災厄のスポナーがスポナーの欄を持たない", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner = nil }, "calamity.spawner_ref"},
 		{"キューブの操縦盤", func(r *rawschema.Raws) { (*r.Cubes)[0].Controls = "none" }, "cubes.0.controls_ref"},
 		{"キューブの枠", func(r *rawschema.Raws) { (*r.Cubes)[0].Frame = "none" }, "cubes.0.frame_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},

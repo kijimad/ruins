@@ -323,12 +323,6 @@ type BuildingStart struct {
 	Id StartId `json:"id"`
 }
 
-// Calamity 予告付きの災厄。全体に1つ。省くと災厄は起きない
-type Calamity struct {
-	// Spawner 拠点の北に現れるスポナーの置物。enemySpawner の欄を持つ行を指す
-	Spawner PropId `json:"spawner"`
-}
-
 // Chance 確率
 type Chance = float64
 
@@ -946,6 +940,9 @@ func ElementValues() []Element {
 
 // EnemySpawnerRaw 巣の敵を呼び続けるスポナー
 type EnemySpawnerRaw struct {
+	// CalamityWeight 予告付きの災厄で拠点の北に現れるときの重み。災厄はこの欄を持つスポナーから重みで1つ引く。省くと災厄では現れない
+	CalamityWeight *EntryWeight `json:"calamityWeight,omitempty"`
+
 	// EnemyTable 湧かせる敵を引く enemyTables の id
 	EnemyTable EnemyTableId `json:"enemyTable"`
 
@@ -2603,8 +2600,6 @@ type Raws struct {
 	BodyParts *[]BodyPart `json:"bodyParts,omitempty"`
 
 	BuildingStarts *[]BuildingStart `json:"buildingStarts,omitempty"`
-
-	Calamity *Calamity `json:"calamity,omitempty"`
 
 	ClearingStarts *[]ClearingStart `json:"clearingStarts,omitempty"`
 

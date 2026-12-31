@@ -875,13 +875,6 @@ import (
 // 攻撃属性
 #Element: "NONE" | "FIRE" | "THUNDER" | "CHILL" | "PHOTON" @rawgen(prefix)
 
-// 予告付きの災厄。全体に1つ。省くと災厄は起きない
-#Calamity: {
-	// 拠点の北に現れるスポナーの置物。enemySpawner の欄を持つ行を指す
-	spawner!:    #PropId
-	spawner_ref: _enemySpawnerPropIDs[spawner] @rawgen(-)
-}
-
 // 巣の敵を呼び続けるスポナー
 #EnemySpawnerRaw: {
 	// 湧かせる敵を引く enemyTables の id
@@ -890,6 +883,8 @@ import (
 	// 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
 	facility!:    #FacilityId
 	facility_ref: _facilityIDs[facility] @rawgen(-)
+	// 予告付きの災厄で拠点の北に現れるときの重み。災厄はこの欄を持つスポナーから重みで1つ引く。省くと災厄では現れない
+	calamityWeight?: #EntryWeight
 }
 
 // 敵の表 enemyTables の行の id
@@ -1838,7 +1833,6 @@ import (
 	dialogues?:        [...#Dialogue]
 	roadNetwork?:      #RoadNetwork
 	overworldGen?:     #OverworldGen
-	calamity?:         #Calamity
 	roads?:            [...#Road]
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く

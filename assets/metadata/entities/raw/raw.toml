@@ -392,9 +392,6 @@
     base = 3
     spread = 3
 
-[calamity]
-  spawner = "enemy_spawner"
-
 [[clearingStarts]]
   id = "forest_clearings"
   [clearingStarts.clearingSize]
@@ -24637,6 +24634,7 @@
   remainsId = "stone_rubble"
   seeThrough = true
   [props.enemySpawner]
+    calamityWeight = 1
     enemyTable = "nest"
     facility = "nest"
   [props.lightSource]

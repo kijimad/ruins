@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -297,24 +298,30 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 	assert.Equal(t, 0, crates, "巣の建物は置かない")
 }
 
-// TestEnemySpawnerSystem_災厄の行が指すスポナーを実データで確かめる は、calamity の行が指す置物の湧かせる敵と巣の施設を固定する
-func TestEnemySpawnerSystem_災厄の行が指すスポナーを実データで確かめる(t *testing.T) {
-	t.Parallel()
-	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	require.NotNil(t, raws.Calamity)
-	assert.Equal(t, rawschema.Calamity{Spawner: "enemy_spawner"}, *raws.Calamity)
-	prop, err := raw.GetProp(raws, raws.Calamity.Spawner)
-	require.NoError(t, err)
-	require.NotNil(t, prop.EnemySpawner)
-	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest"}, *prop.EnemySpawner)
-}
-
-func TestEnemySpawnerSystem_災厄の行が無ければ現れない(t *testing.T) {
+// TestSelectCalamitySpawner_実データでは巣のスポナーを引く は、災厄で現れる置物の湧かせる敵と巣の施設を実データで固定する
+func TestSelectCalamitySpawner_実データでは巣のスポナーを引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.RawMaster.Calamity = nil
+	prop, ok := raw.SelectCalamitySpawner(world.Resources.RawMaster, world.Resources.Config.RNG)
+	require.True(t, ok)
+	assert.Equal(t, rawschema.PropId("enemy_spawner"), prop.Id)
+	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest", CalamityWeight: new(rawschema.EntryWeight(1))}, *prop.EnemySpawner)
+}
+
+func TestEnemySpawnerSystem_災厄で現れるスポナーが無ければ現れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 15), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
+	props := slices.Clone(*world.Resources.RawMaster.Props)
+	for i := range props {
+		if props[i].EnemySpawner != nil {
+			sp := *props[i].EnemySpawner
+			sp.CalamityWeight = nil
+			props[i].EnemySpawner = &sp
+		}
+	}
+	world.Resources.RawMaster.Props = &props
 	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
 
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))

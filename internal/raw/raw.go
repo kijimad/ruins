@@ -1046,6 +1046,22 @@ func GetProfession(raws rawschema.Raws, id rawschema.ProfessionId) (rawschema.Pr
 	return prof, nil
 }
 
+// SelectCalamitySpawner は災厄で現れるスポナーの置物を、スポナーの欄の calamityWeight で重み付きランダムに選ぶ。
+// その欄を持つ置物が無ければ ok は偽
+func SelectCalamitySpawner(raws rawschema.Raws, rng *rand.Rand) (rawschema.Prop, bool) {
+	props := PtrSlice(raws.Props)
+	i, ok := random.Pick(rng, props, func(p rawschema.Prop) float64 {
+		if p.EnemySpawner == nil || p.EnemySpawner.CalamityWeight == nil {
+			return 0
+		}
+		return *p.EnemySpawner.CalamityWeight
+	})
+	if !ok {
+		return rawschema.Prop{}, false
+	}
+	return props[i], true
+}
+
 // SelectCommandByWeight はコマンドテーブルから行を重み付きランダムに選ぶ。重みを持つ行が無ければ ok は偽
 func SelectCommandByWeight(ct rawschema.CommandTable, rng *rand.Rand) (rawschema.CommandTableEntry, bool) {
 	i, ok := random.Pick(rng, ct.Entries, func(e rawschema.CommandTableEntry) float64 { return e.Weight })
