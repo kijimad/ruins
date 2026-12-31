@@ -20,18 +20,18 @@ func TestInteractionSpecs_全行が発動できる(t *testing.T) {
 	for _, kind := range kinds {
 		t.Run(string(kind), func(t *testing.T) {
 			t.Parallel()
-			spec := interactionSpecOf(kind)
-			require.NoError(t, spec.config.ActivationRange.Valid())
-			require.NoError(t, spec.config.ActivationWay.Valid())
+			spec := InteractionSpecOf(kind)
+			require.NoError(t, spec.Config.ActivationRange.Valid())
+			require.NoError(t, spec.Config.ActivationWay.Valid())
 			assert.NotNil(t, spec.execute)
-			assert.Equal(t, spec.config.ActivationWay == gc.ActivationWayOnCollision, spec.collides != nil)
+			assert.Equal(t, spec.Config.ActivationWay == gc.ActivationWayOnCollision, spec.collides != nil)
 		})
 	}
 }
 
-func TestInteractionConfigOf_未知の種類は無効な設定を返す(t *testing.T) {
+func TestInteractionSpecOf_未知の種類は無効な設定を返す(t *testing.T) {
 	t.Parallel()
-	config := InteractionConfigOf(gc.InteractionKind("UNKNOWN"))
+	config := InteractionSpecOf(gc.InteractionKind("UNKNOWN")).Config
 	require.ErrorIs(t, config.ActivationRange.Valid(), gc.ErrInvalidEnumType)
 	require.ErrorIs(t, config.ActivationWay.Valid(), gc.ErrInvalidEnumType)
 }

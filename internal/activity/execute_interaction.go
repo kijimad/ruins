@@ -23,11 +23,11 @@ var (
 
 // ExecuteInteraction は相互作用の種類に応じたアクティビティを実行する。
 func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.InteractionKind, world w.World) (*ActionResult, error) {
-	spec := interactionSpecOf(interaction)
-	if err := spec.config.ActivationRange.Valid(); err != nil {
+	spec := InteractionSpecOf(interaction)
+	if err := spec.Config.ActivationRange.Valid(); err != nil {
 		return nil, fmt.Errorf("invalid ActivationRange: %w", err)
 	}
-	if err := spec.config.ActivationWay.Valid(); err != nil {
+	if err := spec.Config.ActivationWay.Valid(); err != nil {
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 	return spec.execute(actor, target, world)

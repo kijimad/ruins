@@ -62,7 +62,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	for _, interactableEntity := range interactablesAtSameTile(world, targetGrid) {
 		interactable := world.Components.Interactable.Get(interactableEntity)
 		for _, interaction := range interactable.Interactions {
-			collides := interactionSpecOf(interaction).collides
+			collides := InteractionSpecOf(interaction).collides
 			if collides == nil || !collides(world, entity, interactableEntity) {
 				continue
 			}
@@ -142,7 +142,7 @@ func GetAllInteractiveInteractablesInRange(world w.World, targetGrid *gc.GridEle
 		gridElement := world.Components.GridElement.Get(entity)
 
 		for _, interaction := range interactable.Interactions {
-			config := InteractionConfigOf(interaction)
+			config := InteractionSpecOf(interaction).Config
 			if (config.ActivationWay == gc.ActivationWayManual || config.ActivationWay == gc.ActivationWayOnCollision) &&
 				query.IsInActivationRange(targetGrid, gridElement, config.ActivationRange) {
 				results = append(results, entity)
@@ -194,13 +194,13 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 		interactable := world.Components.Interactable.Get(entity)
 		entityGrid := world.Components.GridElement.Get(entity)
 		for _, interaction := range interactable.Interactions {
-			spec := interactionSpecOf(interaction)
-			if spec.config.ActivationWay != gc.ActivationWayManual || spec.hereMessage == nil {
+			spec := InteractionSpecOf(interaction)
+			if spec.Config.ActivationWay != gc.ActivationWayManual || spec.hereMessage == nil {
 				continue
 			}
 			// 実体はいずれかの相互作用で範囲内だが、ログはこの相互作用自身の範囲を満たすときだけ出す。
 			// 別の相互作用で範囲入りした実体の、直上専用ログを隣接で出さない
-			if !query.IsInActivationRange(playerGrid, entityGrid, spec.config.ActivationRange) {
+			if !query.IsInActivationRange(playerGrid, entityGrid, spec.Config.ActivationRange) {
 				continue
 			}
 			if key, ok := query.StackKeyOf(world, entity); ok {

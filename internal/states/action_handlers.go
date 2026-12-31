@@ -52,7 +52,7 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		// GetAllInteractiveInteractablesInRange と同じ IsInActivationRange を使う
 		var inRange []gc.InteractionKind
 		for _, interaction := range interactable.Interactions {
-			config := activity.InteractionConfigOf(interaction)
+			config := activity.InteractionSpecOf(interaction).Config
 			if (config.ActivationWay == gc.ActivationWayManual || config.ActivationWay == gc.ActivationWayOnCollision) &&
 				query.IsInActivationRange(gridElement, interactableGrid, config.ActivationRange) {
 				inRange = append(inRange, interaction)
@@ -139,7 +139,7 @@ func GetSameTileManualActions(world w.World) []InteractionAction {
 		// Manual+SameTileのインタラクションのみフィルタする
 		var filtered []gc.InteractionKind
 		for _, interaction := range interactable.Interactions {
-			config := activity.InteractionConfigOf(interaction)
+			config := activity.InteractionSpecOf(interaction).Config
 			if config.ActivationRange == gc.ActivationRangeSameTile && config.ActivationWay == gc.ActivationWayManual {
 				filtered = append(filtered, interaction)
 			}
@@ -230,7 +230,7 @@ func storageLabel(world w.World, storage ecs.Entity, dirLabel string) string {
 func getInteractionActions(world w.World, interactable *gc.Interactable, interactableEntity ecs.Entity, dirLabel string) []InteractionAction {
 	var result []InteractionAction
 	for _, interaction := range interactable.Interactions {
-		if label, ok := activity.InteractionMenuLabel(world, interaction, interactableEntity, dirLabel); ok {
+		if label, ok := activity.InteractionSpecOf(interaction).MenuLabel(world, interactableEntity, dirLabel); ok {
 			result = append(result, InteractionAction{Label: label, Target: interactableEntity, Interaction: interaction})
 		}
 	}
