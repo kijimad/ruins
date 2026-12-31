@@ -177,18 +177,18 @@ const (
 	latitudeColdMax = 55
 )
 
-// NorthDepthChunks は帯ローカル座標 y が湧き位置から北へ何チャンク進んだかを返す。
-// 起点は初期帯の中央行 SpawnChunkY で、開始地点を穏やかに保つ。手前や帯を持たないステージでは0。
+// NorthDepthChunks は帯ローカル座標 y が起点の行から北へ何チャンクにあるかを返す。
+// 起点は墜落現場の行 DepthOriginY で、開始地点を穏やかに保つ。手前や帯を持たないステージでは0。
 // 緯度勾配と HUD の奥地表示がこの1関数を共有する。絶対軸 Y で測るので帯シフトをまたいでも連続。
 func NorthDepthChunks(world w.World, y consts.Tile) int {
 	sb := GetSeamlessBand(world)
-	// ChunkH<=0 はゼロ除算を、Rows<=0 は起点計算を壊す。未初期化の退化帯を計算より前に弾く
+	// ChunkH<=0 はゼロ除算になる。Rows<=0 と合わせ、未初期化の退化帯を計算より前に弾く
 	if sb == nil || sb.ChunkH <= 0 || sb.Rows <= 0 {
 		return 0
 	}
 	// 絶対 Y は北側で負になりうるので plane.FloorDiv でチャンク境界を連続させる
 	currentChunkY := plane.FloorDiv(int(sb.LocalToAbsY(y)), int(sb.ChunkH))
-	if depth := int(sb.SpawnChunkY()) - currentChunkY; depth > 0 {
+	if depth := int(sb.DepthOriginY) - currentChunkY; depth > 0 {
 		return depth
 	}
 	return 0
@@ -205,7 +205,7 @@ func latitudeCold(world w.World, y consts.Tile) int {
 	return cold
 }
 
-// latitudeColdForDepth は湧き位置から奥へ進んだチャンク距離から差し引く℃を返す純粋計算。
+// latitudeColdForDepth は起点の行から奥へのチャンク距離から差し引く℃を返す純粋計算。
 // 距離に比例して単調増加し、latitudeColdMax で頭打ちになる。起点手前や負の距離では0。
 func latitudeColdForDepth(chunksDeep int) int {
 	if chunksDeep <= 0 {

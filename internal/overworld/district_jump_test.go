@@ -25,7 +25,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 
 	const cols, rows consts.Chunk = 7, 9
 	world := testutil.InitTestWorld(t)
-	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, cols, rows), &NewGameParams{RunSeed: 5})
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, cols, rows), &NewGameParams{RunSeed: 1})
 	require.NoError(t, s.Start(world))
 	raws := world.Resources.RawMaster
 	sb := query.GetSeamlessBand(world)
@@ -40,7 +40,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 		row := sb.AbsChunkRow(pg.Y)
 		col := consts.Chunk(pg.X / testChunkW)
 		assert.Less(t, row, before, "北へ進む")
-		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.SpawnChunkY(), DefaultGenParams(raws).WideArea)
+		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.DepthOriginY, DefaultGenParams(raws).WideArea)
 		require.True(t, ok, "プレイヤーのすぐ北が区域")
 		assert.Equal(t, plane.Coord[consts.Chunk]{X: r.anchor.X + r.w/2, Y: r.anchor.Y + r.h}, plane.Coord[consts.Chunk]{X: col, Y: row}, "区域の南の端の真ん中の列のすぐ外")
 		assert.Equal(t, rows/2, consts.Chunk(pg.Y/testChunkH), "帯の中央の行に留まる")
@@ -53,7 +53,7 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
-	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 7, 9), &NewGameParams{RunSeed: 5})
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 7, 9), &NewGameParams{RunSeed: 1})
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)

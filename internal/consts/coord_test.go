@@ -30,7 +30,7 @@ func TestTileCenterToWorld(t *testing.T) {
 	}
 }
 
-// TestBandOriginY は北進チャンク数と帯高から帯の絶対原点 Y を固定する。北は -Y なので負へ伸びる。
+// TestBandOriginY は northIndex と帯高から帯の絶対原点 Y を固定する。北は -Y なので負へ伸びる。
 func TestBandOriginY(t *testing.T) {
 	t.Parallel()
 

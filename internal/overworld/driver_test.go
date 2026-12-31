@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/overworld/macroplan"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/save"
@@ -57,6 +58,7 @@ func TestDriver_MaybeShift_北へ進むとシフトする(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -66,7 +68,7 @@ func TestDriver_MaybeShift_北へ進むとシフトする(t *testing.T) {
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	assert.True(t, shifted, "北へ踏み込むとシフトする")
-	assert.Equal(t, 1, int(s.NorthIndex()), "北シフトで northIndex が進む")
+	assert.Equal(t, 1, int(s.NorthIndex()-start), "北シフトで northIndex が進む")
 	assert.Equal(t, testChunkH, world.Components.GridElement.Get(player).Y, "プレイヤーは中央へ戻る")
 }
 
@@ -75,6 +77,7 @@ func TestDriver_MaybeShift_停めた乗り物があってもシフトする(t *t
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnVehicle(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
@@ -84,7 +87,7 @@ func TestDriver_MaybeShift_停めた乗り物があってもシフトする(t *t
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 
-	assert.Equal(t, []any{true, 1, testChunkH}, []any{shifted, int(s.NorthIndex()), world.Components.GridElement.Get(player).Y},
+	assert.Equal(t, []any{true, 1, testChunkH}, []any{shifted, int(s.NorthIndex() - start), world.Components.GridElement.Get(player).Y},
 		"停めた乗り物は帯を止めず、北へシフトしてプレイヤーは中央へ戻る")
 }
 
@@ -93,6 +96,7 @@ func TestDriver_MaybeShift_複数チャンク跨ぎで連続シフト(t *testing
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -101,20 +105,20 @@ func TestDriver_MaybeShift_複数チャンク跨ぎで連続シフト(t *testing
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	assert.True(t, shifted)
-	assert.Equal(t, 2, int(s.NorthIndex()), "収まるまで連続シフトして northIndex=2")
+	assert.Equal(t, 2, int(s.NorthIndex()-start), "収まるまで2行連続でシフトする")
 	py := world.Components.GridElement.Get(player).Y
 	assert.GreaterOrEqual(t, py, consts.Tile(testRows/2)*testChunkH, "プレイヤーは中央チャンク内に収まる")
 	assert.Less(t, py, consts.Tile(testRows/2+1)*testChunkH, "プレイヤーは中央チャンク内に収まる")
 }
 
-// TestDriver_MaybeShift_開始点より南へはシフトしない は northIndex=0 で南へ移動しても
-// northIndex を負にしないことを固定する。
+// TestDriver_MaybeShift_開始点より南へはシフトしない は開始の帯から南へ移動しても
+// northIndex を開始の値より小さくしないことを固定する。
 func TestDriver_MaybeShift_開始点より南へはシフトしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
-	require.Equal(t, 0, int(s.NorthIndex()), "前提: 開始時 northIndex=0")
+	start := s.NorthIndex()
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -122,7 +126,7 @@ func TestDriver_MaybeShift_開始点より南へはシフトしない(t *testing
 
 	_, err = s.MaybeShift(world)
 	require.NoError(t, err)
-	assert.Equal(t, 0, int(s.NorthIndex()), "開始点より南へはシフトしない（northIndex は負にならない）")
+	assert.Equal(t, 0, int(s.NorthIndex()-start), "開始点より南へはシフトしない")
 }
 
 // TestDriver_MaybeShift_北進後は南へ戻らない は、北へシフトした後に南端より南へ移動しても
@@ -133,6 +137,7 @@ func TestDriver_MaybeShift_北進後は南へ戻らない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -142,14 +147,14 @@ func TestDriver_MaybeShift_北進後は南へ戻らない(t *testing.T) {
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	require.True(t, shifted, "前提: 北へ1回シフトする")
-	require.Equal(t, 1, int(s.NorthIndex()), "前提: northIndex=1 になる")
+	require.Equal(t, 1, int(s.NorthIndex()-start), "前提: 1行北へ進む")
 
 	// 帯南端より南へ移動しても南シフトは起きず northIndex は戻らない
 	world.Components.GridElement.Get(player).Y = testRows.Tiles(testChunkH) - 1
 	shifted, err = s.MaybeShift(world)
 	require.NoError(t, err)
 	assert.False(t, shifted, "南へ移動してもシフトしない")
-	assert.Equal(t, 1, int(s.NorthIndex()), "到達最南端より南へは戻れない（南チャンクを再生成しない）")
+	assert.Equal(t, 1, int(s.NorthIndex()-start), "到達最南端より南へは戻れない（南チャンクを再生成しない）")
 }
 
 func TestDriver_MaybeShift_中央では動かない(t *testing.T) {
@@ -157,11 +162,12 @@ func TestDriver_MaybeShift_中央では動かない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	assert.False(t, shifted, "中央チャンク内ではシフトしない")
-	assert.Equal(t, 0, int(s.NorthIndex()), "中央チャンク内では northIndex 据え置き")
+	assert.Equal(t, 0, int(s.NorthIndex()-start), "中央チャンク内では northIndex 据え置き")
 }
 
 // TestDriver_セーブ往復で帯状態が復元される は、SeamlessBand が serde に乗り、ロード後に
@@ -176,16 +182,17 @@ func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, chunkW, chunkH, cols, rows), &NewGameParams{RunSeed: 12345})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
-	// 北へ1回シフトして northIndex=1 にする
+	// 北へ1回シフトさせる
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	world.Components.GridElement.Get(player).Y = 0
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	require.True(t, shifted)
-	require.Equal(t, 1, int(s.NorthIndex()))
-	require.Equal(t, 1, int(query.GetSeamlessBand(world).NorthIndex), "永続状態に同期される")
+	require.Equal(t, 1, int(s.NorthIndex()-start))
+	require.Equal(t, 1, int(query.GetSeamlessBand(world).NorthIndex-start), "永続状態に同期される")
 
 	// セーブ往復（メモリ内）
 	sm, err := save.NewSerializationManager()
@@ -199,15 +206,16 @@ func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 	// SeamlessBand が復元されている
 	sb := *query.GetSeamlessBand(world2)
 	assert.True(t, sb.Active, "Active が復元される")
-	assert.Equal(t, 1, int(sb.NorthIndex), "NorthIndex が復元される")
+	assert.Equal(t, 1, int(sb.NorthIndex-start), "NorthIndex が復元される")
 	assert.Equal(t, uint64(12345), sb.RunSeed, "RunSeed が復元される")
+	assert.Equal(t, macroplan.CrashSite(12345).Y, sb.DepthOriginY, "DepthOriginY が復元される")
 	assert.Equal(t, chunkH, sb.ChunkH, "ChunkH が復元される")
 	assert.Equal(t, rows, sb.Rows, "Rows が復元される")
 
-	// 復元ワールドでロード用ドライバを起動 → Band が northIndex=1 で再構築される
+	// 復元ワールドでロード用ドライバを起動 → Band が同じ northIndex で再構築される
 	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
 	require.NoError(t, s2.Start(world2))
-	assert.Equal(t, 1, int(s2.NorthIndex()), "ロード復元で Band が northIndex=1 で再構築される")
+	assert.Equal(t, 1, int(s2.NorthIndex()-start), "ロード復元で Band が同じ northIndex で再構築される")
 	assert.Equal(t, rows.Tiles(chunkH), query.GetCurrentStageField(world2).Level.TileHeight, "帯全高の Level が保たれる")
 
 	// 復元ワールドに帯タイルが存在する（serde 復元）
@@ -294,6 +302,7 @@ func TestDriver_3行帯の通し(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, rows), &NewGameParams{RunSeed: 900})
 	require.NoError(t, s.Start(world))
+	start := s.NorthIndex()
 
 	countRows := func(wld w.World) []int {
 		counts := make([]int, int(rows))
@@ -328,7 +337,7 @@ func TestDriver_3行帯の通し(t *testing.T) {
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
 	require.True(t, shifted, "北へ踏み込むとシフトする")
-	assert.Equal(t, 1, int(s.NorthIndex()), "northIndex が進む")
+	assert.Equal(t, 1, int(s.NorthIndex()-start), "northIndex が進む")
 	for r, c := range countRows(world) {
 		assert.Positivef(t, c, "シフト後も行%d にタイルがある", r)
 	}
@@ -357,16 +366,17 @@ func TestDriver_3行帯の通し(t *testing.T) {
 func TestDriver_シフト後もタイルは座標ごとに1枚(t *testing.T) {
 	t.Parallel()
 
-	// 北へ3行流した帯に市街地の断片が入る seed を選ぶ。3回目に生成する行 -3 で探す
+	// 北へ3行流した帯に市街地の断片が入る seed を選ぶ。最初の帯は墜落現場の行を真ん中に置くので、3回目に生成する行はその3行北の北端
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	for s := uint64(1); s < 500; s++ {
-		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY(), DefaultGenParams(raws).WideArea); ok {
+		origin := macroplan.CrashSite(s).Y
+		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: origin - testRows/2 - 3}, testCols, origin, DefaultGenParams(raws).WideArea); ok {
 			seed = s
 			break
 		}
 	}
-	require.NotZero(t, seed, "前提: 市街地が行 -3 に当たる seed がある")
+	require.NotZero(t, seed, "前提: 市街地が3回目に生成する行に当たる seed がある")
 
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: seed})

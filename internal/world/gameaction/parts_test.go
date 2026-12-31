@@ -209,3 +209,22 @@ func TestInstallPart_部品をすべて外しても車体は残り付け直す�
 	assert.Equal(t, []any{2, 0, false}, empty, "部品をすべて外しても車体は2マスのまま残り、運転できない")
 	assert.Equal(t, []any{true, bike, true}, []any{query.Drivable(world, bike), active, ok}, "外した部品を付け直すと運転できる今の乗り物になる")
 }
+
+func TestInstallPart_部品は乗り物の種類によらずどのフレームにも付く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	at := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, at, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnVehicle(world, "cube", at)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+	require.NoError(t, err)
+	wheel, err := lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
+	require.NoError(t, err)
+
+	require.NoError(t, InstallPart(world, player, cube, wheel, at))
+
+	assert.Equal(t, []any{at, true}, []any{world.Components.GridElement.Get(wheel).Coord, query.IsPlacedPart(world, wheel)},
+		"自転車の車輪もキューブのフレームに付く")
+}

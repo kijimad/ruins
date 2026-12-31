@@ -225,7 +225,7 @@ func TestIsWastelandChunk_chunkTypeAtの荒れ地判定と一致する(t *testin
 	for row := consts.Chunk(-80); row < 10; row++ {
 		for col := range sb.Cols {
 			c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
-			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), DefaultGenParams(raws).WideArea) == chunkWasteland
+			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.DepthOriginY, DefaultGenParams(raws).WideArea) == chunkWasteland
 			if want {
 				sawWasteland = true
 			} else {
