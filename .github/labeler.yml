@@ -1,15 +1,22 @@
 # 変えたファイルのパスで、レビューの段を決める。番号の意味は CLAUDE.md の PR 作成時の節にある。
-# N は 1 のパス、U は 1 と 2 を合わせたパス、R はこの判定の規則を書いたファイル。どの PR にも1つだけが当たる。
-# 4 はパスでは見分けられないので付けない。R を変えた PR は、自分を判定する規則を軽くできないよう 5 にする。
+# N は 1 のパス、U は 1 と 2 のパス、D は U に assets を足したパス、R はこの判定の規則を書いたファイル。
+# どの PR にも1つだけが当たる。R を変えた PR は、自分を判定する規則を軽くできないよう 5 にする。
 # any-glob-to-all-files は1つのグロブが全ファイルに当たるかを見るので、パスの集まりは1つのブレースにまとめる
 
 review:5:
   - changed-files:
       - any-glob-to-any-file: ['{.github/labeler.yml,.github/workflows/review-label.yml}']
 
+review:4:
+  - all:
+      - changed-files:
+          - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*,assets/**}']
+          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
+
 review:3:
   - all:
       - changed-files:
+          - any-glob-to-all-files: ['{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*,assets/**}']
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
           - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
 
