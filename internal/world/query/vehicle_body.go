@@ -245,6 +245,12 @@ func bodySpaceFreeWith(world w.World, others TileSet, tiles []plane.Coord[consts
 // 乗り物に置き換わる置物で、それ自身と、乗り物ならその設備と枠を物として数えず、重なりの判定からも外す。新しく置くなら
 // gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
 func FindBodySpace(world w.World, self ecs.Entity, near plane.Coord[consts.Tile], shape []plane.Coord[consts.Tile], maxDist consts.Tile) (plane.Coord[consts.Tile], bool) {
+	return FindBodySpaceWithin(world, self, near, shape, maxDist, nil)
+}
+
+// FindBodySpaceWithin は FindBodySpace と同じく探し、車体のマスがすべて within に入る位置だけを返す。within が nil なら絞らない。
+// 生成の途中で置く車体を、あとから別の物が置かれない区画の中に収めるのに使う
+func FindBodySpaceWithin(world w.World, self ecs.Entity, near plane.Coord[consts.Tile], shape []plane.Coord[consts.Tile], maxDist consts.Tile, within TileSet) (plane.Coord[consts.Tile], bool) {
 	own := map[ecs.Entity]bool{self: true}
 	if world.ECS.Alive(self) {
 		for _, f := range BodyFacilities(world, self) {
@@ -272,7 +278,7 @@ func FindBodySpace(world w.World, self ecs.Entity, near plane.Coord[consts.Tile]
 				empty := true
 				for i, o := range shape {
 					tiles[i] = at.Add(o)
-					if occupied[tiles[i]] {
+					if occupied[tiles[i]] || (within != nil && !within[tiles[i]]) {
 						empty = false
 					}
 				}

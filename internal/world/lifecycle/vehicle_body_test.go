@@ -144,7 +144,7 @@ func TestReplaceWreck_残骸を傷んだ部品の乗り物に置き換える(t *
 		wreck, err := lifecycle.SpawnProp(world, "broken_bicycle", 10, 10)
 		require.NoError(t, err)
 
-		vehicle, ok, err := lifecycle.ReplaceWreck(world, wreck, rand.New(rand.NewPCG(seed, 0)))
+		vehicle, ok, err := lifecycle.ReplaceWreck(world, wreck, nil, rand.New(rand.NewPCG(seed, 0)))
 		require.NoError(t, err)
 		require.True(t, ok)
 
@@ -183,7 +183,7 @@ func TestReplaceWreck_車体が空かなければ残骸を消すだけにする(
 	}
 	query.InvalidateSpatialIndex(world)
 
-	_, ok, err := lifecycle.ReplaceWreck(world, wreck, rand.New(rand.NewPCG(1, 0)))
+	_, ok, err := lifecycle.ReplaceWreck(world, wreck, nil, rand.New(rand.NewPCG(1, 0)))
 
 	require.NoError(t, err)
 	assert.Equal(t, []any{false, false, 0}, []any{ok, world.ECS.Alive(wreck), len(query.VehiclesOnStage(world))})

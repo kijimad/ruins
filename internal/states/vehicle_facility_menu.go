@@ -218,7 +218,10 @@ func replacePart(world w.World, frame ecs.Entity) error {
 	}
 	name := gamelog.Tag("item", query.GetEntityName(frame, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, _ := gameaction.ReplaceCheck(world, player, frame)
+	check, ok := gameaction.ReplaceCheck(world, player, frame)
+	if !ok {
+		return nil
+	}
 	if !check.Met() {
 		logger.Markup(query.T(world, "Not enough to replace %s: %s", name, missingLabels(world, check))).Log()
 		return nil
@@ -242,7 +245,10 @@ func weldPart(world w.World, frame ecs.Entity) error {
 	}
 	name := gamelog.Tag("item", query.GetEntityName(frame, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, _ := gameaction.WeldCheck(world, player, frame)
+	check, ok := gameaction.WeldCheck(world, player, frame)
+	if !ok {
+		return nil
+	}
 	if !check.Met() {
 		logger.Markup(query.T(world, "Not enough to weld %s: %s", name, missingLabels(world, check))).Log()
 		return nil

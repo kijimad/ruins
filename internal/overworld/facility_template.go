@@ -171,8 +171,9 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 	return isWall, occupied, nil
 }
 
-// replaceWrecks は施設のマス area に置いた残骸を、上から下、左から右の順に乗り物へ置き換える。順を決めて同じ種から同じ傷みにする
-func replaceWrecks(world w.World, area map[plane.Coord[consts.Tile]]bool, rng *rand.Rand) error {
+// replaceWrecks は施設のマス area に置いた残骸を、上から下、左から右の順に乗り物へ置き換える。順を決めて同じ種から同じ傷みにする。
+// 車体は area の中に収める。施設の外は街区の塀や道があとから置かれ、車体と重なる
+func replaceWrecks(world w.World, area query.TileSet, rng *rand.Rand) error {
 	var wrecks []ecs.Entity
 	q := query.ActiveFilter2[gc.Wreck, gc.GridElement](world).Query()
 	for q.Next() {
@@ -189,7 +190,7 @@ func replaceWrecks(world w.World, area map[plane.Coord[consts.Tile]]bool, rng *r
 		return cmp.Compare(ca.X, cb.X)
 	})
 	for _, wreck := range wrecks {
-		if _, _, err := lifecycle.ReplaceWreck(world, wreck, rng); err != nil {
+		if _, _, err := lifecycle.ReplaceWreck(world, wreck, area, rng); err != nil {
 			return err
 		}
 	}

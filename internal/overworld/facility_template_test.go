@@ -815,21 +815,40 @@ func TestSpawnFacility_敵のマスに倍率を確率として掛ける(t *testi
 	}
 }
 
-func TestReplaceWrecks_施設のマスの残骸だけを乗り物に置き換える(t *testing.T) {
+func TestReplaceWrecks_施設のマスの残骸だけを車体が施設に収まる所へ置き換える(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
-	require.NoError(t, err)
-	inside, err := lifecycle.SpawnProp(world, "broken_bicycle", 5, 5)
-	require.NoError(t, err)
-	outside, err := lifecycle.SpawnProp(world, "broken_bicycle", 20, 5)
-	require.NoError(t, err)
+	tests := []struct {
+		name        string
+		area        query.TileSet
+		wantVehicle bool
+	}{
+		{name: "車体が施設に収まれば乗り物にする", area: query.TileSet{{X: 5, Y: 5}: true, {X: 5, Y: 6}: true}, wantVehicle: true},
+		{name: "車体が施設からはみ出すなら残骸を消すだけにする", area: query.TileSet{{X: 5, Y: 5}: true}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+			require.NoError(t, err)
+			inside, err := lifecycle.SpawnProp(world, "broken_bicycle", 5, 5)
+			require.NoError(t, err)
+			outside, err := lifecycle.SpawnProp(world, "broken_bicycle", 20, 5)
+			require.NoError(t, err)
 
-	require.NoError(t, replaceWrecks(world, map[plane.Coord[consts.Tile]]bool{{X: 5, Y: 5}: true}, rand.New(rand.NewPCG(1, 0x7))))
+			require.NoError(t, replaceWrecks(world, tt.area, rand.New(rand.NewPCG(1, 0x7))))
 
-	vehicles := query.VehiclesOnStage(world)
-	require.Len(t, vehicles, 1)
-	assert.Equal(t, []any{false, true, plane.Coord[consts.Tile]{X: 5, Y: 5}}, []any{
-		world.ECS.Alive(inside), world.ECS.Alive(outside), world.Components.GridElement.Get(vehicles[0]).Coord,
-	}, "施設のマスの残骸は乗り物になり、外の残骸は残る")
+			vehicles := query.VehiclesOnStage(world)
+			tiles := make([]plane.Coord[consts.Tile], 0, 2*len(vehicles))
+			for _, v := range vehicles {
+				tiles = append(tiles, query.BodyTiles(world, v)...)
+			}
+			want := []plane.Coord[consts.Tile]{}
+			if tt.wantVehicle {
+				want = []plane.Coord[consts.Tile]{{X: 5, Y: 5}, {X: 5, Y: 6}}
+			}
+			assert.ElementsMatch(t, want, tiles, "車体は施設のマスの中だけ")
+			assert.Equal(t, []bool{false, true}, []bool{world.ECS.Alive(inside), world.ECS.Alive(outside)}, "施設の外の残骸は残る")
+		})
+	}
 }

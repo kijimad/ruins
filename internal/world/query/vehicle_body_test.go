@@ -398,6 +398,7 @@ func TestSparePart(t *testing.T) {
 	}{
 		{name: "付いた部品より耐久の多い同じ種類の枠のうち一番多い物を返す", installed: 3, wantGood: true, wantOK: true},
 		{name: "付いた部品より傷んだ枠しか無ければ返さない", installed: 40},
+		{name: "付いた部品と同じ耐久の枠は返さない", installed: 30},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

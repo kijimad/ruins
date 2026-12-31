@@ -15,7 +15,7 @@ import (
 )
 
 // SpawnVehicle は raw の vehicles の行 id の乗り物を、位置 at に停めて生成する。車体は行の body の枠で組む。
-// 今のステージへ明示束縛する
+// 今のステージへ明示束縛する。stage.SwapTo の未訪問の分岐の生成の中では CurrentStage がまだ前のステージなので、そこからは呼ばない
 func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
 	if err != nil {
@@ -36,27 +36,28 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 	return world.Components.AddEntity(world.ECS, &spec), nil
 }
 
-// ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が空く所へ、残骸の乗り物として置き換える。
-// 枠の耐久は rng で0から上限までばらつかせ、少なくとも1つを0にする。車体が空く所が無ければ残骸を消すだけにし、ok は偽
-func ReplaceWreck(world w.World, wreck ecs.Entity, rng *rand.Rand) (ecs.Entity, bool, error) {
+// ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が within の中に収まり空く所へ、残骸の乗り物として置き換える。
+// within が nil なら区画で絞らない。枠の耐久は rng で0から上限までばらつかせ、少なくとも1つを0にする。
+// 車体が空く所が無ければ残骸を消すだけにし、ok は偽
+func ReplaceWreck(world w.World, wreck ecs.Entity, within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
 	id := world.Components.Wreck.Get(wreck).Vehicle
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, false, err
 	}
 	from := world.Components.GridElement.Get(wreck).Coord
-	at, found := query.FindBodySpace(world, wreck, from, raw.VehicleBodyShape(row), query.BodySpawnReach)
-	if !found {
-		Destroy(world, []ecs.Entity{wreck})
-		query.InvalidateSpatialIndex(world)
-		return gc.InvalidEntity, false, nil
-	}
-	vehicle, err := SpawnVehicle(world, id, at)
-	if err != nil {
-		return gc.InvalidEntity, false, err
+	at, found := query.FindBodySpaceWithin(world, wreck, from, raw.VehicleBodyShape(row), query.BodySpawnReach, within)
+	vehicle := gc.InvalidEntity
+	if found {
+		if vehicle, err = SpawnVehicle(world, id, at); err != nil {
+			return gc.InvalidEntity, false, err
+		}
 	}
 	Destroy(world, []ecs.Entity{wreck})
 	query.InvalidateSpatialIndex(world)
+	if !found {
+		return gc.InvalidEntity, false, nil
+	}
 	frames := query.BodyFrames(world, vehicle)
 	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
 	for _, f := range frames {
