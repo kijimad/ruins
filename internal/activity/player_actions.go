@@ -62,31 +62,12 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	for _, interactableEntity := range interactablesAtSameTile(world, targetGrid) {
 		interactable := world.Components.Interactable.Get(interactableEntity)
 		for _, interaction := range interactable.Interactions {
-			if interaction.Config().ActivationWay != gc.ActivationWayOnCollision {
+			collides := InteractionSpecOf(interaction).collides
+			if collides == nil || !collides(world, entity, interactableEntity) {
 				continue
 			}
-			switch interaction {
-			case gc.InteractionDoor:
-				// 扉は閉じている場合のみ実行（開いている場合は通過）
-				if world.Components.Door.Has(interactableEntity) {
-					door := world.Components.Door.Get(interactableEntity)
-					if !door.IsOpen {
-						_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
-						return err
-					}
-				}
-			case gc.InteractionMelee:
-				if query.FactionRelation(world, entity, interactableEntity) == query.RelationHostile {
-					_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
-					return err
-				}
-			case gc.InteractionTalk:
-				// 会話は歩き込むだけで発動する
-				_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
-				return err
-			default:
-				// 衝突時に自動発動しない種類はここでは扱わない
-			}
+			_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
+			return err
 		}
 	}
 
@@ -161,9 +142,9 @@ func GetAllInteractiveInteractablesInRange(world w.World, targetGrid *gc.GridEle
 		gridElement := world.Components.GridElement.Get(entity)
 
 		for _, interaction := range interactable.Interactions {
-			way := interaction.Config().ActivationWay
-			if (way == gc.ActivationWayManual || way == gc.ActivationWayOnCollision) &&
-				query.IsInActivationRange(targetGrid, gridElement, interaction.Config().ActivationRange) {
+			config := InteractionSpecOf(interaction).Config
+			if (config.ActivationWay == gc.ActivationWayManual || config.ActivationWay == gc.ActivationWayOnCollision) &&
+				query.IsInActivationRange(targetGrid, gridElement, config.ActivationRange) {
 				results = append(results, entity)
 				break // 同じエンティティを重複追加しない
 			}
@@ -213,48 +194,23 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 		interactable := world.Components.Interactable.Get(entity)
 		entityGrid := world.Components.GridElement.Get(entity)
 		for _, interaction := range interactable.Interactions {
-			config := interaction.Config()
-			if config.ActivationWay != gc.ActivationWayManual {
+			spec := InteractionSpecOf(interaction)
+			if spec.Config.ActivationWay != gc.ActivationWayManual || spec.hereMessage == nil {
 				continue
 			}
 			// 実体はいずれかの相互作用で範囲内だが、ログはこの相互作用自身の範囲を満たすときだけ出す。
 			// 別の相互作用で範囲入りした実体の、直上専用ログを隣接で出さない
-			if !query.IsInActivationRange(playerGrid, entityGrid, config.ActivationRange) {
+			if !query.IsInActivationRange(playerGrid, entityGrid, spec.Config.ActivationRange) {
 				continue
 			}
-			switch interaction {
-			case gc.InteractionItem:
-				key, ok := query.StackKeyOf(world, entity)
-				if ok && loggedItemStacks[key] {
+			if key, ok := query.StackKeyOf(world, entity); ok {
+				if loggedItemStacks[key] {
 					continue
 				}
-				if ok {
-					loggedItemStacks[key] = true
-				}
-				formattedName := query.FormatItemName(world, entity)
-				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "%s is here.", gamelog.Tag("item", formattedName))).
-					Log()
-			case gc.InteractionPortalNext:
-				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "There is a warp gate. Press Enter to move.")).
-					Log()
-				logged[entity] = true
-			case gc.InteractionPortalPrev:
-				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "There is an up staircase. Press Enter to move.")).
-					Log()
-				logged[entity] = true
-			case gc.InteractionDungeonEnter:
-				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "There is a ruins entrance. Press Enter to enter.")).
-					Log()
-				logged[entity] = true
-			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionToggle,
-				gc.InteractionOpenCubeMenu, gc.InteractionDrive:
-				// 足元ログを出さない種類。default を置かず exhaustive に全種別を
-				// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
+				loggedItemStacks[key] = true
 			}
+			gamelog.New(query.GetGameLog(world)).Markup(spec.hereMessage(world, entity)).Log()
+			logged[entity] = true
 		}
 	}
 

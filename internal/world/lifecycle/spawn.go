@@ -149,7 +149,6 @@ func SpawnNeutralNPC(world w.World, pos plane.Coord[consts.Tile], id rawschema.M
 		solo.DurationSubStateTurns = consts.Turn(2 + rand.IntN(3))
 		solo.Origin = pos
 		solo.PatrolDir.X = initialPatrolDir()
-		solo.ViewDistance = consts.AIVisionDistance
 	}
 
 	npcEntity := world.Components.AddEntity(world.ECS, &entitySpec)
@@ -184,7 +183,6 @@ func SpawnEnemy(world w.World, pos plane.Coord[consts.Tile], id rawschema.Member
 	solo.DurationSubStateTurns = consts.Turn(2 + rand.IntN(3))
 	solo.Origin = pos
 	solo.PatrolDir.X = initialPatrolDir()
-	solo.ViewDistance = consts.AIVisionDistance
 	entitySpec.Interactable = &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionMelee},
 	}

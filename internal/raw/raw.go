@@ -571,6 +571,7 @@ func NewMemberSpec(raws rawschema.Raws, id rawschema.MemberId) (gc.EntitySpec, e
 		solo := gc.SoloAI{
 			CombatDefault: rawschema.Attack,
 			CombatCurrent: rawschema.Attack,
+			ViewDistance:  consts.AIVisionDistance,
 		}
 		if member.CombatPolicy != nil && *member.CombatPolicy != "" {
 			solo.CombatDefault = *member.CombatPolicy
@@ -1043,6 +1044,22 @@ func GetProfession(raws rawschema.Raws, id rawschema.ProfessionId) (rawschema.Pr
 		return rawschema.Profession{}, NewKeyNotFoundError(id, "Professions")
 	}
 	return prof, nil
+}
+
+// SelectCalamitySpawner は災厄で現れるスポナーの置物を、スポナーの欄の calamityWeight で重み付きランダムに選ぶ。
+// その欄を持つ置物が無ければ ok は偽
+func SelectCalamitySpawner(raws rawschema.Raws, rng *rand.Rand) (rawschema.Prop, bool) {
+	props := PtrSlice(raws.Props)
+	i, ok := random.Pick(rng, props, func(p rawschema.Prop) float64 {
+		if p.EnemySpawner == nil || p.EnemySpawner.CalamityWeight == nil {
+			return 0
+		}
+		return *p.EnemySpawner.CalamityWeight
+	})
+	if !ok {
+		return rawschema.Prop{}, false
+	}
+	return props[i], true
 }
 
 // SelectCommandByWeight はコマンドテーブルから行を重み付きランダムに選ぶ。重みを持つ行が無ければ ok は偽

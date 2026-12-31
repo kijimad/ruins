@@ -44,12 +44,13 @@ func (sys *AutoInteractionSystem) Update(world w.World) error {
 
 		// いずれかのインタラクションが範囲内にあれば候補に追加する
 		for _, interaction := range interactable.Interactions {
-			if query.IsInActivationRange(playerGrid, interactableGrid, interaction.Config().ActivationRange) {
+			config := activity.InteractionSpecOf(interaction).Config
+			if query.IsInActivationRange(playerGrid, interactableGrid, config.ActivationRange) {
 				logger.New(logger.CategoryAction).Debug("Found interactable in range",
 					"entity", entity,
 					"playerPos", playerGrid,
 					"interactablePos", interactableGrid,
-					"range", interaction.Config().ActivationRange)
+					"range", config.ActivationRange)
 				interactablesToProcess = append(interactablesToProcess, entity)
 				break
 			}
@@ -61,7 +62,7 @@ func (sys *AutoInteractionSystem) Update(world w.World) error {
 		interactable := world.Components.Interactable.Get(interactableEntity)
 
 		for _, interaction := range interactable.Interactions {
-			config := interaction.Config()
+			config := activity.InteractionSpecOf(interaction).Config
 
 			if err := config.ActivationRange.Valid(); err != nil {
 				logger.New(logger.CategoryAction).Warn("skipping interaction with invalid ActivationRange",

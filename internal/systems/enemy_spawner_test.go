@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -297,12 +298,33 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 	assert.Equal(t, 0, crates, "巣の建物は置かない")
 }
 
-// TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ は、Go が名指しするスポナーの置物の行を実データで確かめる。
-// 名前を変えたり欄を消したりすると、災厄が起きる時でなくテストで止まる
-func TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ(t *testing.T) {
+// TestEnemySpawnerSystem_実データでは災厄に巣のスポナーを引く は、災厄で現れる置物の湧かせる敵と巣の施設を実データで固定する
+func TestEnemySpawnerSystem_実データでは災厄に巣のスポナーを引く(t *testing.T) {
 	t.Parallel()
-	prop, err := raw.GetProp(testutil.InitTestWorld(t).Resources.RawMaster, enemySpawnerProp)
-	require.NoError(t, err)
-	require.NotNil(t, prop.EnemySpawner)
-	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest"}, *prop.EnemySpawner)
+	world := testutil.InitTestWorld(t)
+	prop, ok := raw.SelectCalamitySpawner(world.Resources.RawMaster, world.Resources.Config.RNG)
+	require.True(t, ok)
+	assert.Equal(t, rawschema.PropId("enemy_spawner"), prop.Id)
+	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest", CalamityWeight: new(rawschema.EntryWeight(1))}, *prop.EnemySpawner)
+}
+
+func TestEnemySpawnerSystem_災厄で現れるスポナーが無ければ現れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	props := slices.Clone(*world.Resources.RawMaster.Props)
+	for i := range props {
+		if props[i].EnemySpawner != nil {
+			sp := *props[i].EnemySpawner
+			sp.CalamityWeight = nil
+			props[i].EnemySpawner = &sp
+		}
+	}
+	world.Resources.RawMaster.Props = &props
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	assert.Empty(t, spawnerEntities(world))
 }

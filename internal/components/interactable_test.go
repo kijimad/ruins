@@ -4,45 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
-
-// TestInteractionKind_Config は各種類のConfigが正しいことを確認
-func TestInteractionKind_Config(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		kind      InteractionKind
-		wantRange ActivationRange
-		wantWay   ActivationWay
-	}{
-		{InteractionDoor, ActivationRangeAdjacent, ActivationWayOnCollision},
-		{InteractionTalk, ActivationRangeAdjacent, ActivationWayOnCollision},
-		{InteractionMelee, ActivationRangeAdjacent, ActivationWayOnCollision},
-		{InteractionItem, ActivationRangeSameTile, ActivationWayManual},
-		{InteractionPortalNext, ActivationRangeSameTile, ActivationWayManual},
-		{InteractionStorage, ActivationRangeAdjacent, ActivationWayManual},
-		{InteractionOpenCubeMenu, ActivationRangeSameOrAdjacent, ActivationWayManual},
-	}
-
-	for _, tt := range tests {
-		t.Run(string(tt.kind), func(t *testing.T) {
-			t.Parallel()
-			config := tt.kind.Config()
-			assert.Equal(t, tt.wantRange, config.ActivationRange)
-			assert.Equal(t, tt.wantWay, config.ActivationWay)
-		})
-	}
-}
-
-// TestInteractionKind_Config_Unknown は未知の種類がゼロ値（無効）のConfigを返すことを確認
-func TestInteractionKind_Config_Unknown(t *testing.T) {
-	t.Parallel()
-
-	config := InteractionKind("UNKNOWN").Config()
-	require.Error(t, config.ActivationRange.Valid(), "未知の種類は無効なConfigを返す")
-	require.Error(t, config.ActivationWay.Valid(), "未知の種類は無効なConfigを返す")
-}
 
 // TestActivationRange_Valid は有効なActivationRangeの検証
 func TestActivationRange_Valid(t *testing.T) {
@@ -133,30 +95,6 @@ func TestActivationWay_Valid(t *testing.T) {
 			} else {
 				assert.Error(t, err, "Valid()はエラーを返すべき")
 			}
-		})
-	}
-}
-
-// TestInteractionKind_ConfigConsistency は既知の全種類のConfigが有効な値を返すことを確認
-func TestInteractionKind_ConfigConsistency(t *testing.T) {
-	t.Parallel()
-
-	// Config() の default なし exhaustive switch に対応する全種を列挙する。
-	// InteractionKind を足したらここにも足す。抜けると Config() の regression を見逃す
-	kinds := []InteractionKind{
-		InteractionPortalNext, InteractionPortalPrev, InteractionDungeonEnter,
-		InteractionDoor, InteractionTalk, InteractionItem,
-		InteractionStorage, InteractionMelee,
-		InteractionToggle,
-		InteractionOpenCubeMenu,
-	}
-
-	for _, kind := range kinds {
-		t.Run(string(kind), func(t *testing.T) {
-			t.Parallel()
-			config := kind.Config()
-			require.NoError(t, config.ActivationRange.Valid(), "%s のActivationRangeは有効でなければならない", kind)
-			require.NoError(t, config.ActivationWay.Valid(), "%s のActivationWayは有効でなければならない", kind)
 		})
 	}
 }

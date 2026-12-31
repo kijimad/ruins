@@ -883,6 +883,8 @@ import (
 	// 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
 	facility!:    #FacilityId
 	facility_ref: _facilityIDs[facility] @rawgen(-)
+	// 予告付きの災厄で拠点の北に現れるときの重み。災厄はこの欄を持つスポナーから重みで1つ引く。省くと災厄では現れない
+	calamityWeight?: #EntryWeight
 }
 
 // 敵の表 enemyTables の行の id
@@ -1583,7 +1585,6 @@ import (
 	factionType?:     #FactionMemberType
 	combatPolicy?:    #CombatPolicyType
 	movementPattern?: #MovementPatternType
-	viewDistance?:    #ViewDistance
 	dialog?:          #Dialog
 
 	// プレイヤーキャラクターでは省略可能
@@ -2328,9 +2329,6 @@ import (
 
 // 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 #ToolGrade: int & >=1 & <=3
-
-// AI視界距離（タイル単位）
-#ViewDistance: int & >=1 & <=100
 
 // 体力。HPに影響する
 #Vitality: int & >=-100 & <=100

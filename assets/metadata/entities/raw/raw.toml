@@ -24783,6 +24783,7 @@
   remainsId = "stone_rubble"
   seeThrough = true
   [props.enemySpawner]
+    calamityWeight = 1
     enemyTable = "nest"
     facility = "nest"
   [props.lightSource]
