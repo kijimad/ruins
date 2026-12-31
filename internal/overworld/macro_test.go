@@ -205,7 +205,7 @@ func TestVariantOf_違いの無い大分類ならnil(t *testing.T) {
 	assert.Nil(t, variantOf(variants, "grass", 0.5))
 }
 
-func TestPlanMacroBand_実データで陸は生物群系と違いと実りを持ち海は持たない(t *testing.T) {
+func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海は持たない(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -224,7 +224,6 @@ func TestPlanMacroBand_実データで陸は生物群系と違いと実りを持
 				require.NotNil(t, cell.biome, "band %d row %d col %d", k, r, x)
 				require.NotNil(t, cell.variant, "band %d row %d col %d", k, r, x)
 				assert.Equal(t, cell.biome.Id, cell.variant.Biome)
-				assert.InDelta(t, float64(cell.biome.Harvest), cell.harvest, 1e-9)
 			}
 		}
 	}

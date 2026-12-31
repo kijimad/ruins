@@ -95,8 +95,6 @@ type macroCell struct {
 	temperature float64
 	// precipitation は年降水量の mm
 	precipitation float64
-	// harvest は実りの濃さ。生物群系の行から引く
-	harvest float64
 	// ore は鉱脈の濃さ。0から1
 	ore float64
 	// biome と variant は陸のマスの生物群系。海のマスは nil
@@ -154,7 +152,6 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 				cell.biome = biomeOf(biomes, e, cell.temperature, cell.precipitation)
 			}
 			if cell.biome != nil {
-				cell.harvest = float64(cell.biome.Harvest)
 				cell.variant = variantOf(variants, cell.biome.Id, macroNoise(runSeed^macroVariantChannel, fx, fy, macroVariantCell))
 			}
 			cells[r][x] = cell
