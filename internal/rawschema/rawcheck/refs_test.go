@@ -35,7 +35,6 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		}},
 		Cubes: &[]rawschema.Cube{{
 			Id: "cube", Name: "Cube", Description: "Cube", Controls: "iron", Frame: "iron",
-			StartingFacilities: []rawschema.CubeStartingFacility{{Id: "iron", Contents: []rawschema.ItemId{"iron"}}},
 		}},
 		Members: &[]rawschema.Member{{
 			Id: "slime", Name: "Slime", SpriteSheetName: "field", SpriteKey: "slime",
@@ -46,7 +45,6 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			StartingEquips: &[]rawschema.ProfessionEquip{{Name: "iron", Slot: rawschema.EquipSlotHAND1}},
 			StartingItems:  &[]rawschema.ProfessionItem{{Name: "iron", Count: 1}},
 			Stock:          &[]rawschema.ProfessionItem{{Name: "iron", Count: 1}},
-			StartingCube:   new(rawschema.CubeId("cube")),
 		}},
 		BodyAttacks:     &[]rawschema.BodyAttack{{Id: "punch", Name: "Punch", Melee: rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}}},
 		CommandTables:   &[]rawschema.CommandTable{{Id: "fists", Name: "Fists", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("punch")), Weight: 1}, {Item: new(rawschema.ItemId("iron")), Weight: 1}}}},
@@ -214,9 +212,6 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
 		{"キューブの操縦盤", func(r *rawschema.Raws) { (*r.Cubes)[0].Controls = "none" }, "cubes.0.controls_ref"},
 		{"キューブの枠", func(r *rawschema.Raws) { (*r.Cubes)[0].Frame = "none" }, "cubes.0.frame_ref"},
-		{"キューブの最初の設備", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Id = "none" }, "cubes.0.startingFacilities.0.id_ref"},
-		{"キューブの最初の設備の中身", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Contents[0] = "none" }, "cubes.0.startingFacilities.0.contents_ref.0"},
-		{"最初のキューブ", func(r *rawschema.Raws) { (*r.Members)[0].StartingCube = new(rawschema.CubeId("none")) }, "members.0.startingCube_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},

@@ -1406,12 +1406,6 @@
   id = "cube"
   name = "Cube"
 
-  [[cubes.startingFacilities]]
-    contents = ["garlic_bread"]
-    id = "deployable_storage"
-    x = -2
-    y = 3
-
 [[decors]]
   id = "grass"
   name = "Grass"
@@ -7455,21 +7449,6 @@
   [[itemCollections.entries]]
     chance = 100
     id = "ration_bar"
-    pack = "1d1"
-
-  [[itemCollections.entries]]
-    chance = 100
-    id = "deployable_bed"
-    pack = "1d1"
-
-  [[itemCollections.entries]]
-    chance = 100
-    id = "deployable_lamp"
-    pack = "1d1"
-
-  [[itemCollections.entries]]
-    chance = 100
-    id = "deployable_heater"
     pack = "1d1"
 
   [[itemCollections.entries]]
@@ -21160,7 +21139,6 @@
   player = true
   spriteKey = "player"
   spriteSheetName = "field"
-  startingCube = "cube"
   [members.abilities]
     agility = 5
     defense = 3

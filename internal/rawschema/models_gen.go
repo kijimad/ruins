@@ -570,9 +570,6 @@ type Cube struct {
 	Id CubeId `json:"id"`
 
 	Name EntityName `json:"name"`
-
-	// StartingFacilities ゲームを始めるときに車体へ載せておく設備
-	StartingFacilities []CubeStartingFacility `json:"startingFacilities"`
 }
 
 // CubeControls 操縦盤の印。値を持たない
@@ -587,19 +584,6 @@ type CubeId EntityID
 // CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
-}
-
-// CubeStartingFacility ゲームを始めるときに車体へ載せておく設備1つ
-type CubeStartingFacility struct {
-	// Contents 設備の容器へ入れておく物
-	Contents []ItemId `json:"contents"`
-
-	Id ItemId `json:"id"`
-
-	// X 操縦盤からの相対位置
-	X int `json:"x"`
-
-	Y int `json:"y"`
 }
 
 // DamageBonus ダメージ補正値
@@ -1976,9 +1960,6 @@ type Member struct {
 	SpriteKey SpriteKey `json:"spriteKey"`
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
-
-	// StartingCube ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
-	StartingCube *CubeId `json:"startingCube,omitempty"`
 
 	// StartingEquips 生成時に装備して持たせるアイテム。startingItems より先に持たせる
 	StartingEquips *[]ProfessionEquip `json:"startingEquips,omitempty"`
