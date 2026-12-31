@@ -36,6 +36,7 @@ const (
 	verbUse         verbID = "use"         // 使う
 	verbThrow       verbID = "throw"       // 投げる
 	verbDisassemble verbID = "disassemble" // 分解する
+	verbWeld        verbID = "weld"        // 溶接する
 )
 
 // itemVerb は動詞タブ1つ分の定義。Accept で対象アイテムを絞り、Exec で選択アイテムへ動詞を適用する。
@@ -134,6 +135,29 @@ var verbList = []itemVerb{
 		Accept:  acceptDisassemble,
 		Exec:    execDisassemble,
 	},
+	{
+		ID:      verbWeld,
+		Label:   "Weld",
+		KeyHint: "w",
+		Key:     ebiten.KeyW,
+		Action:  ActionVerbWeld,
+		Accept:  acceptWeld,
+		Exec:    execWeld,
+	},
+}
+
+// acceptWeld は溶接で直せる傷んだ部品を溶接するの対象とする。外して持ち帰った部品も、付けずに直せる
+func acceptWeld(world w.World, entity ecs.Entity) bool {
+	if !world.Components.VehicleFrame.Has(entity) || world.Components.VehicleFrame.Get(entity).Weld == nil {
+		return false
+	}
+	charge := world.Components.Charge.Get(entity)
+	return charge.Current < charge.Max
+}
+
+// execWeld は選択した部品を溶接し、結果をログに出してダンジョンへ戻る。判定と文言は設備の画面の溶接と同じ
+func execWeld(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
+	return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, entity)
 }
 
 // acceptDisassemble は材質の素材に戻せるアイテムを分解するの対象とする

@@ -9,20 +9,20 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestReplacePart(t *testing.T) {
+func TestRemovePart(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name    string
 		items   []rawschema.ItemId
 		wantErr error
 	}{
-		{name: "道具と予備の部品があれば取り替える", items: []rawschema.ItemId{"monkey_wrench", "bicycle_rear"}},
-		{name: "道具が無ければ取り替えない", items: []rawschema.ItemId{"bicycle_rear"}, wantErr: errCannotReplace},
-		{name: "予備の部品が無ければ取り替えない", items: []rawschema.ItemId{"monkey_wrench"}, wantErr: ErrNoSparePart},
+		{name: "道具があれば外して持ち物へ入れる", items: []rawschema.ItemId{"monkey_wrench"}},
+		{name: "道具が無ければ外さない", wantErr: errCannotMount},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -33,28 +33,64 @@ func TestReplacePart(t *testing.T) {
 			require.NoError(t, err)
 			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 			require.NoError(t, err)
-			old := query.BodyFrames(world, bike)[1]
-			world.Components.Charge.Get(old).Current = 0
+			rear := query.BodyFrames(world, bike)[1]
 			for _, id := range tt.items {
 				_, err := lifecycle.SpawnBackpackItem(world, id, 1)
 				require.NoError(t, err)
 			}
 
-			spare, err := ReplacePart(world, player, old)
+			err = RemovePart(world, player, rear)
 
 			if tt.wantErr != nil {
 				require.ErrorIs(t, err, tt.wantErr)
-				assert.Equal(t, []any{true, true}, []any{world.Components.Prop.Has(old), query.FrameBroken(world, old)}, "壊れた部品が付いたまま")
+				assert.True(t, world.Components.Prop.Has(rear), "部品は付いたまま")
 				return
 			}
 			require.NoError(t, err)
-			_, wrench := query.FindStackInInventory(world, player, "monkey_wrench")
-			assert.Equal(t, []any{true, true, true}, []any{
-				world.Components.Item.Has(old),
-				world.Components.Prop.Has(spare),
-				wrench,
-			}, "壊れた部品は持ち物へ入り、予備の部品が付き、道具は残る")
-			assert.Empty(t, query.BrokenFrames(world, bike))
+			assert.Equal(t, []any{player, 1}, []any{world.Components.LocationInBackpack.Get(rear).Owner, len(query.MissingSlots(world, bike))})
+		})
+	}
+}
+
+func TestInstallPart(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		part    rawschema.ItemId
+		tool    bool
+		wantErr error
+	}{
+		{name: "道具があり種類の合う部品なら付ける", part: "bicycle_rear", tool: true},
+		{name: "道具が無ければ付けない", part: "bicycle_rear", wantErr: errCannotMount},
+		{name: "種類の違う部品は付けない", part: "bicycle_front", tool: true, wantErr: lifecycle.ErrFrameKindMismatch},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			at := plane.Coord[consts.Tile]{X: 10, Y: 10}
+			rearAt := at.Add(plane.Coord[consts.Tile]{Y: 1})
+			player, err := lifecycle.SpawnPlayer(world, at, "ash")
+			require.NoError(t, err)
+			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
+			require.NoError(t, err)
+			lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, bike)[1]})
+			part, err := lifecycle.SpawnBackpackItem(world, tt.part, 1)
+			require.NoError(t, err)
+			if tt.tool {
+				_, err := lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+				require.NoError(t, err)
+			}
+
+			err = InstallPart(world, player, bike, part, rearAt)
+
+			if tt.wantErr != nil {
+				require.ErrorIs(t, err, tt.wantErr)
+				assert.Equal(t, []any{true, 1}, []any{world.Components.LocationInBackpack.Has(part), len(query.MissingSlots(world, bike))}, "部品は持ち物のまま")
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, []any{rearAt, true}, []any{world.Components.GridElement.Get(part).Coord, query.Drivable(world, bike)})
 		})
 	}
 }
@@ -62,16 +98,18 @@ func TestReplacePart(t *testing.T) {
 func TestWeldPart(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		items    []rawschema.ItemId
-		mechanic int
-		current  int
-		wantErr  error
+		name       string
+		items      []rawschema.ItemId
+		mechanic   int
+		current    int
+		inBackpack bool
+		wantErr    error
 	}{
 		{name: "溶接機と材料と知識があれば耐久を満たし材料を使う", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3},
 		{name: "溶接機が無ければ直さない", items: []rawschema.ItemId{"scrap_iron"}, mechanic: 1, current: 3, wantErr: errCannotWeld},
 		{name: "知識が足りなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, current: 3, wantErr: errCannotWeld},
 		{name: "傷んでいなければ直さない", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 40, wantErr: ErrPartIntact},
+		{name: "持ち物の部品も付けずに直す", items: []rawschema.ItemId{"welder", "scrap_iron"}, mechanic: 1, current: 3, inBackpack: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -83,6 +121,10 @@ func TestWeldPart(t *testing.T) {
 			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 			require.NoError(t, err)
 			frame := query.BodyFrames(world, bike)[0]
+			if tt.inBackpack {
+				frame, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+				require.NoError(t, err)
+			}
 			world.Components.Charge.Get(frame).Current = tt.current
 			for _, id := range tt.items {
 				_, err := lifecycle.SpawnBackpackItem(world, id, 1)

@@ -3,75 +3,94 @@ package gameaction
 import (
 	"errors"
 
-	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// 部品を直せない理由。呼び出し側とテストが errors.Is で同定できるよう sentinel にする
+// 部品を付け外しも溶接もできない理由。呼び出し側とテストが errors.Is で同定できるよう sentinel にする
 var (
-	// ErrNoSparePart は取り替える同じ種類の部品を持っていないことを表す。プレイヤーに知らせる理由なので公開する
-	ErrNoSparePart = errors.New("no spare part of the same kind")
 	// ErrPartIntact は耐久の減っていない部品を溶接しようとしたことを表す
-	ErrPartIntact    = errors.New("the part is not damaged")
-	errNotPart       = errors.New("target is not a vehicle part")
-	errNotWeldable   = errors.New("the part cannot be welded")
-	errCannotReplace = errors.New("missing what is needed to replace the part")
-	errCannotWeld    = errors.New("missing what is needed to weld the part")
+	ErrPartIntact  = errors.New("the part is not damaged")
+	errNotPart     = errors.New("target is not a vehicle part")
+	errNotWeldable = errors.New("the part cannot be welded")
+	errCannotMount = errors.New("missing what is needed to mount the part")
+	errCannotWeld  = errors.New("missing what is needed to weld the part")
 )
 
-// ReplaceCheck は actor が車体の枠 frame を取り替えるのに要る物を確かめる。frame が枠でなければ ok は偽
-func ReplaceCheck(world w.World, actor, frame ecs.Entity) (RequirementCheck, bool) {
-	if !world.Components.VehicleFrame.Has(frame) {
+// MountCheck は actor が部品 part を車体から外すか車体へ付けるのに要る物を確かめる。要る物は部品ごとの行の mount で、
+// 外すのにも付けるのにも同じ物を使う。part が部品でなければ ok は偽
+func MountCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
+	if !world.Components.VehicleFrame.Has(part) {
 		return RequirementCheck{}, false
 	}
-	req := world.Components.VehicleFrame.Get(frame).Replace
+	req := world.Components.VehicleFrame.Get(part).Mount
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// ReplacePart は actor が車体の枠 frame を、バックパックの同じ種類で耐久のより多い部品のうち一番多い物と取り替え、付けた部品を返す。
-// 外した部品は傷んだまま actor のバックパックへ入る。要る物が揃っていないか、部品を持っていなければ何も変えずに error を返す
-func ReplacePart(world w.World, actor, frame ecs.Entity) (ecs.Entity, error) {
-	check, ok := ReplaceCheck(world, actor, frame)
+// RemovePart は actor が車体の部品 frame を外し、耐久を持ったまま actor のバックパックへ入れる。
+// 要る物が揃っていないか、部品の上に設備が載っていれば何も変えずに error を返す
+func RemovePart(world w.World, actor, frame ecs.Entity) error {
+	check, ok := MountCheck(world, actor, frame)
 	if !ok {
-		return gc.InvalidEntity, errNotPart
+		return errNotPart
 	}
 	if !check.Met() {
-		return gc.InvalidEntity, errCannotReplace
+		return errCannotMount
 	}
-	spare, ok := query.SparePart(world, actor, frame)
-	if !ok {
-		return gc.InvalidEntity, ErrNoSparePart
+	if _, onTop := query.FacilityAt(world, world.Components.GridElement.Get(frame).Coord); onTop {
+		return lifecycle.ErrFrameUnderFacility
 	}
 	if err := consumeRequirements(world, actor, check); err != nil {
-		return gc.InvalidEntity, err
+		return err
 	}
-	if err := lifecycle.SwapFrame(world, frame, spare, actor); err != nil {
-		return gc.InvalidEntity, err
-	}
-	return spare, nil
+	return lifecycle.RemoveFrame(world, frame, actor)
 }
 
-// WeldCheck は actor が車体の枠 frame を外さずに溶接するのに要る物を確かめる。frame が溶接で直せる枠でなければ ok は偽
-func WeldCheck(world w.World, actor, frame ecs.Entity) (RequirementCheck, bool) {
-	if !world.Components.VehicleFrame.Has(frame) || world.Components.VehicleFrame.Get(frame).Weld == nil {
+// InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。
+// 要る物が揃っていないか、マスに合わない部品か、マスが埋まっていれば何も変えずに error を返す
+func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	check, ok := MountCheck(world, actor, item)
+	if !ok {
+		return errNotPart
+	}
+	if !check.Met() {
+		return errCannotMount
+	}
+	slot, inBody := query.SlotAt(world, vehicle, coord)
+	if !inBody || slot.Frame != world.Components.ItemSource.Get(item).ID {
+		return lifecycle.ErrFrameKindMismatch
+	}
+	if _, filled := query.FrameAt(world, vehicle, coord); filled {
+		return lifecycle.ErrSlotFilled
+	}
+	if err := consumeRequirements(world, actor, check); err != nil {
+		return err
+	}
+	return lifecycle.InstallFrame(world, vehicle, item, coord)
+}
+
+// WeldCheck は actor が部品 part を溶接するのに要る物を確かめる。part が溶接で直せる部品でなければ ok は偽
+func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
+	if !world.Components.VehicleFrame.Has(part) || world.Components.VehicleFrame.Get(part).Weld == nil {
 		return RequirementCheck{}, false
 	}
-	req := *world.Components.VehicleFrame.Get(frame).Weld
+	req := *world.Components.VehicleFrame.Get(part).Weld
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// WeldPart は actor が車体の枠 frame を溶接し、耐久を上限まで満たす。傷みの深さによらず要る物は同じ。
-// 溶接で直せないか、傷んでいないか、要る物が揃っていなければ何も変えずに error を返す
-func WeldPart(world w.World, actor, frame ecs.Entity) error {
-	check, ok := WeldCheck(world, actor, frame)
+// WeldPart は actor が部品 part を溶接し、耐久を上限まで満たす。車体に付いた部品も、バックパックの部品も同じに直す。
+// 傷みの深さによらず要る物は同じ。溶接で直せないか、傷んでいないか、要る物が揃っていなければ何も変えずに error を返す
+func WeldPart(world w.World, actor, part ecs.Entity) error {
+	check, ok := WeldCheck(world, actor, part)
 	if !ok {
 		return errNotWeldable
 	}
-	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
-	charge := world.Components.Charge.Get(frame)
+	// 部品の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
+	charge := world.Components.Charge.Get(part)
 	if charge.Current >= charge.Max {
 		return ErrPartIntact
 	}

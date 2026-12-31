@@ -3668,7 +3668,7 @@ type TreeStep struct {
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
 
-// Vehicle 乗って運転する物。車体は枠をつないだ形で、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
+// Vehicle 乗って運転する物。車体は行の形のマスに部品を1つずつ付けたもので、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
 type Vehicle struct {
 	// Body 車体のマス。形はこの行で決まり、遊びの中で変えない。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。
 	// 帯の形の条件を守るため30マスを超えない
@@ -3693,10 +3693,10 @@ type VehicleBodyTile struct {
 	Frame ItemId `json:"frame"`
 }
 
-// VehicleFrame 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が0の枠を持つ乗り物は運転できない
+// VehicleFrame 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が尽きた部品は消え、部品の欠けた乗り物は運転できない
 type VehicleFrame struct {
-	// Replace 同じ種類の枠と取り替えるのに要る物。外すことと付けることを1回で行う
-	Replace Requirements `json:"replace"`
+	// Mount 車体から外すのにも、車体の空いたマスへ付けるのにも要る物
+	Mount Requirements `json:"mount"`
 
 	// Weld 外さずにその場で耐久を満たすのに要る物。省くと溶接で直せない
 	Weld *Requirements `json:"weld,omitempty"`

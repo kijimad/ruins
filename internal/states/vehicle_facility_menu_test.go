@@ -295,7 +295,7 @@ func TestVehicleTileMenu_空きマスでは設備を置くかを選ぶ(t *testin
 		return out
 	}
 
-	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}), "傷んでいない部品は直す選択肢を出さない")
+	assert.Equal(t, []string{query.T(world, "Place facility"), query.T(world, "Remove part"), query.T(world, "Close")}, labels(plane.Coord[consts.Tile]{X: 9, Y: 13}), "傷んでいない部品は外せるが溶接は出さない")
 }
 
 func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出す(t *testing.T) {
@@ -330,7 +330,7 @@ func TestVehicleFacilityCellMenu_中身の残る収納は外さずログに出�
 	assert.Equal(t, query.T(world, "Cannot remove: empty its contents first."), entries[0].Text())
 }
 
-func TestVehicleTileMenu_傷んだ部品は取り替えと溶接を選べ結果をログに出す(t *testing.T) {
+func TestVehicleTileMenu_部品を外して付け直し結果をログに出す(t *testing.T) {
 	t.Parallel()
 	world, _, vehicle := parkedFacilityState(t)
 	query.GetUserSettings(world).Language = "en"
@@ -338,34 +338,50 @@ func TestVehicleTileMenu_傷んだ部品は取り替えと溶接を選べ結果�
 	frame, ok := query.FrameAt(world, vehicle, coord)
 	require.True(t, ok)
 	world.Components.Charge.Get(frame).Current = 10
-	st, err := newVehicleTileMenuState(vehicle, coord)()
-	require.NoError(t, err)
-	menu, ok := st.(*ChoiceMenuState)
-	require.True(t, ok)
-	_, choices := menu.provide(world)
-	labels := make([]string, len(choices))
-	for i, c := range choices {
-		labels[i] = c.Label
+	choicesAt := func() []Choice {
+		st, err := newVehicleTileMenuState(vehicle, coord)()
+		require.NoError(t, err)
+		menu, ok := st.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, cs := menu.provide(world)
+		return cs
 	}
-	require.Equal(t, []string{"Replace part", "Weld part", "Close"}, labels)
+	labelsOf := func(cs []Choice) []string {
+		out := make([]string, len(cs))
+		for i, c := range cs {
+			out[i] = c.Label
+		}
+		return out
+	}
 
-	_, err = choices[0].Run(world)
+	attached := choicesAt()
+	_, err := attached[0].Run(world)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+	_, err = lifecycle.SpawnBackpackItem(world, "welder", 1)
 	require.NoError(t, err)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	world.Components.Skills.Get(player).Get("mechanic").Value = 2
-	_, err = choices[0].Run(world)
+	_, err = attached[0].Run(world)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	missing := choicesAt()
+	trans, err := missing[0].Run(world)
 	require.NoError(t, err)
-	_, err = choices[0].Run(world)
+	require.Len(t, trans.NewStateFuncs, 1)
+	st, err := trans.NewStateFuncs[0]()
+	require.NoError(t, err)
+	picker, ok := st.(*ChoiceMenuState)
+	require.True(t, ok)
+	_, parts := picker.provide(world)
+	_, err = parts[0].Run(world)
 	require.NoError(t, err)
 
+	assert.Equal(t, [][]string{{"Remove part", "Weld part", "Close"}, {"Install part", "Close"}, {"Cube Frame", "Close"}},
+		[][]string{labelsOf(attached), labelsOf(missing), labelsOf(parts)})
 	assert.Equal(t, []string{
-		"Not enough to replace Cube Frame: Prying 0/1, Mechanic 0/2",
-		"You have no spare Cube Frame.",
-		"You replaced Cube Frame.",
+		"Not enough to remove Cube Frame: Welding 0/1, Mechanic 0/2",
+		"You removed Cube Frame.",
+		"You installed Cube Frame.",
 	}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []any{coord, 10}, []any{world.Components.GridElement.Get(frame).Coord, world.Components.Charge.Get(frame).Current}, "外した部品が耐久を持ったまま同じマスへ戻る")
 }

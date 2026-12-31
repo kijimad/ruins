@@ -239,22 +239,20 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 	}
 }
 
-// partLines は乗り物の部品なら、耐久の行と、取り替えと溶接に要る物ごとに満たしたかの印を付けた行を返す。
-// 印は gameaction.ReplaceCheck と gameaction.WeldCheck の判定で、直すときのゲートと同じ値を見る
+// partLines は乗り物の部品なら、耐久の行と、付け外しと溶接に要る物ごとに満たしたかの印を付けた行を返す。
+// 印は gameaction.MountCheck と gameaction.WeldCheck の判定で、付け外しと溶接のゲートと同じ値を見る
 func partLines(world w.World, entity ecs.Entity) []string {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
-	replace, ok := gameaction.ReplaceCheck(world, player, entity)
+	mount, ok := gameaction.MountCheck(world, player, entity)
 	if !ok {
 		return nil
 	}
 	charge := world.Components.Charge.Get(entity)
-	out := []string{fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max)}
-	_, spare := query.SparePart(world, player, entity)
-	out = append(out, query.T(world, "Replace:"), markLine(spare, query.T(world, "Spare %s", query.GetEntityName(entity, world))))
-	for _, line := range replace.Lines(world) {
+	out := []string{fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max), query.T(world, "Mount:")}
+	for _, line := range mount.Lines(world) {
 		out = append(out, markLine(line.Met, line.Label))
 	}
 	if weld, ok := gameaction.WeldCheck(world, player, entity); ok {

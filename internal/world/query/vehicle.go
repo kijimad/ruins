@@ -1,12 +1,15 @@
 package query
 
 import (
+	"cmp"
 	"errors"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -85,26 +88,20 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// SparePart は owner のバックパックにある、枠 frame と同じ種類で frame より耐久の多い枠のうち、耐久の一番多い物を返す。
-// 付けても良くならない部品は予備に数えないので、無ければ ok は偽
-func SparePart(world w.World, owner, frame ecs.Entity) (ecs.Entity, bool) {
-	id := world.Components.ItemSource.Get(frame).ID
-	best, bestCharge := gc.InvalidEntity, world.Components.Charge.Get(frame).Current
+// MountableParts は owner のバックパックにある種類 frame の部品を、耐久の多い順に返す
+func MountableParts(world w.World, owner ecs.Entity, frame rawschema.ItemId) []ecs.Entity {
+	var out []ecs.Entity
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.VehicleFrame, gc.ItemSource](world.ECS).Query()
 	for q.Next() {
 		loc, _, src := q.Get()
-		if loc.Owner != owner || src.ID != id {
-			continue
-		}
-		charge := 0
-		if world.Components.Charge.Has(q.Entity()) {
-			charge = world.Components.Charge.Get(q.Entity()).Current
-		}
-		if charge > bestCharge {
-			best, bestCharge = q.Entity(), charge
+		if loc.Owner == owner && src.ID == frame {
+			out = append(out, q.Entity())
 		}
 	}
-	return best, best != gc.InvalidEntity
+	slices.SortStableFunc(out, func(a, b ecs.Entity) int {
+		return cmp.Compare(world.Components.Charge.Get(b).Current, world.Components.Charge.Get(a).Current)
+	})
+	return out
 }
 
 // BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。

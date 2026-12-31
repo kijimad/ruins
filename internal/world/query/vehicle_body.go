@@ -8,15 +8,14 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
 
 // TileSet はマスの集まり
 type TileSet map[plane.Coord[consts.Tile]]bool
-
-// fourNeighbors は上下左右の隣への差
-var fourNeighbors = []plane.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 
 const (
 	// BodySpawnOffset は、プレイヤーの近くに車体を置くときに探し始める、プレイヤーから東への距離
@@ -30,62 +29,51 @@ func IsPlacedFrame(world w.World, e ecs.Entity) bool {
 	return world.Components.VehicleFrame.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e)
 }
 
-// BodySets は vehicles の車体のマスの集まりを、乗り物ごとに返す。枠を集めるのは1回で済ませる
+// BodySets は vehicles の車体のマスの集まりを、乗り物ごとに返す
 func BodySets(world w.World, vehicles []ecs.Entity) map[ecs.Entity]TileSet {
-	frames := frameTiles(world)
 	out := make(map[ecs.Entity]TileSet, len(vehicles))
 	for _, vehicle := range vehicles {
-		if !world.Components.GridElement.Has(vehicle) {
-			out[vehicle] = TileSet{}
-			continue
-		}
-		out[vehicle] = connectedFrom(frames, world.Components.GridElement.Get(vehicle).Coord)
+		out[vehicle] = BodySet(world, vehicle)
 	}
 	return out
 }
 
-// frameTiles は現ステージの置いた枠のマスを集めて返す。置いた枠は Prop になる。枠のアイテムを床に落としただけの物は
-// Item のままで、車体にしない。置いた枠はどれかの乗り物につながる。行の body の検査、生成、南端の行で車体ごと消すことで
-// これを守る。つながらない枠が残ると、隣へ来た車体に取り込まれる
-func frameTiles(world w.World) TileSet {
-	out := TileSet{}
-	q := ActiveFilter4[gc.VehicleFrame, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
-	for q.Next() {
-		_, _, _, g := q.Get()
-		out[g.Coord] = true
+// Slot は車体の1マスと、そこに付ける部品の種類
+type Slot struct {
+	Coord plane.Coord[consts.Tile]
+	Frame rawschema.ItemId
+}
+
+// BodySlots は vehicle の車体のマスを、乗り物の行の形を前の向きへ回して位置へずらして返す。並びは行の順。
+// 形は行で決まるので、部品を外してもマスは車体に残る。位置か行を持たなければ空を返す
+func BodySlots(world w.World, vehicle ecs.Entity) []Slot {
+	if !world.Components.GridElement.Has(vehicle) || !world.Components.VehicleSource.Has(vehicle) {
+		return nil
+	}
+	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
+	if err != nil {
+		return nil
+	}
+	at := world.Components.GridElement.Get(vehicle).Coord
+	facing := VehicleFacing(world, vehicle)
+	out := make([]Slot, len(row.Body))
+	for i, t := range row.Body {
+		c := at.Add(plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)})
+		out[i] = Slot{Coord: RotateAround(c, at, north, facing), Frame: t.Frame}
 	}
 	return out
 }
 
-// connectedFrom は frames のうち、start から上下左右でつながるマスを返す
-func connectedFrom(frames TileSet, start plane.Coord[consts.Tile]) TileSet {
-	out := TileSet{}
-	if !frames[start] {
-		return out
-	}
-	stack := []plane.Coord[consts.Tile]{start}
-	out[start] = true
-	for len(stack) > 0 {
-		c := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		for _, d := range fourNeighbors {
-			n := c.Add(d)
-			if !frames[n] || out[n] {
-				continue
-			}
-			out[n] = true
-			stack = append(stack, n)
-		}
-	}
-	return out
-}
+// north は行の形が前にしている向き
+var north = plane.Coord[consts.Tile]{Y: -1}
 
-// BodySet は vehicle の車体のマスの集まりを返す。乗り物の位置のマスから上下左右でつながる枠のマスが車体になる
+// BodySet は vehicle の車体のマスの集まりを返す。マスは BodySlots と同じ
 func BodySet(world w.World, vehicle ecs.Entity) TileSet {
-	if !world.Components.GridElement.Has(vehicle) {
-		return TileSet{}
+	out := TileSet{}
+	for _, s := range BodySlots(world, vehicle) {
+		out[s.Coord] = true
 	}
-	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(vehicle).Coord)
+	return out
 }
 
 // BodyTiles は vehicle の車体のマスを返す
@@ -176,49 +164,47 @@ func FrameAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) 
 	return gc.InvalidEntity, false
 }
 
-// FrameBroken は枠 frame の耐久が尽きているかを返す。耐久を持たない枠は壊れない。
-// 枠は耐久が0でも残るので、部品の耐久を減らすときは0で物を消す gameaction.ConsumeCharge を通さない
-func FrameBroken(world w.World, frame ecs.Entity) bool {
-	return world.Components.Charge.Has(frame) && world.Components.Charge.Get(frame).Current <= 0
-}
-
-// Drivable は vehicle が壊れた部品を持たず、運転できる乗り物かを返す。壊れた部品を持つ乗り物は世界に置かれた残骸と
-// 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
-func Drivable(world w.World, vehicle ecs.Entity) bool {
-	return len(BrokenFrames(world, vehicle)) == 0
-}
-
-// BrokenFrames は vehicle の車体の枠のうち、耐久の尽きたものを BodyFrames の順で返す。1つでもあれば運転できない
-func BrokenFrames(world w.World, vehicle ecs.Entity) []ecs.Entity {
-	var out []ecs.Entity
+// MissingSlots は vehicle の車体のマスのうち、部品の欠けたマスを行の順で返す。1つでもあれば運転できない。
+// 耐久の尽きた部品は消えるので、壊れた部品は欠けたマスとして表れる
+func MissingSlots(world w.World, vehicle ecs.Entity) []Slot {
+	present := TileSet{}
 	for _, f := range BodyFrames(world, vehicle) {
-		if FrameBroken(world, f) {
-			out = append(out, f)
+		present[world.Components.GridElement.Get(f).Coord] = true
+	}
+	var out []Slot
+	for _, s := range BodySlots(world, vehicle) {
+		if !present[s.Coord] {
+			out = append(out, s)
 		}
 	}
 	return out
 }
 
-// otherBodies は self 以外の乗り物の車体のマスと、その上下左右の隣のマスを合わせて返す。車体は位置から導くので、
-// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは上下左右では必ず1マス離れる
-func otherBodies(world w.World, self ecs.Entity) TileSet {
-	return otherBodiesIn(world, frameTiles(world), self)
+// SlotAt は vehicle の車体の coord のマスを返す。車体の外なら ok は偽
+func SlotAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) (Slot, bool) {
+	for _, s := range BodySlots(world, vehicle) {
+		if s.Coord == coord {
+			return s, true
+		}
+	}
+	return Slot{}, false
 }
 
-// otherBodiesIn は otherBodies を、先に集めた枠のマス frames から求める
-func otherBodiesIn(world w.World, frames TileSet, self ecs.Entity) TileSet {
+// Drivable は vehicle の部品が欠けておらず、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
+// 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
+func Drivable(world w.World, vehicle ecs.Entity) bool {
+	return len(MissingSlots(world, vehicle)) == 0
+}
+
+// otherBodies は self 以外の乗り物の車体のマスを合わせて返す
+func otherBodies(world w.World, self ecs.Entity) TileSet {
 	out := TileSet{}
-	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
-	for q.Next() {
-		if q.Entity() == self {
+	for _, v := range VehiclesOnStage(world) {
+		if v == self {
 			continue
 		}
-		_, g := q.Get()
-		for c := range connectedFrom(frames, g.Coord) {
+		for c := range BodySet(world, v) {
 			out[c] = true
-			for _, d := range fourNeighbors {
-				out[c.Add(d)] = true
-			}
 		}
 	}
 	return out
@@ -357,13 +343,9 @@ func FacilityVehicle(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 		return gc.InvalidEntity, false
 	}
 	coord := world.Components.GridElement.Get(facility).Coord
-	frames := frameTiles(world)
-	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		_, g := q.Get()
-		if connectedFrom(frames, g.Coord)[coord] {
-			return q.Entity(), true
+	for _, v := range VehiclesOnStage(world) {
+		if InVehicleBody(world, v, coord) {
+			return v, true
 		}
 	}
 	return gc.InvalidEntity, false
@@ -398,13 +380,14 @@ func NewBodyView(world w.World, vehicle ecs.Entity) BodyView {
 			}
 		}
 	}
-	if world.Components.GridElement.Has(vehicle) {
-		v.body = connectedFrom(v.frames, world.Components.GridElement.Get(vehicle).Coord)
-	} else {
-		v.body = TileSet{}
-	}
-	v.others = otherBodiesIn(world, v.frames, vehicle)
+	v.body = BodySet(world, vehicle)
+	v.others = otherBodies(world, vehicle)
 	return v
+}
+
+// SlotMissing は coord が車体のマスで、部品が欠けていて物も無いかを返す
+func (v BodyView) SlotMissing(coord plane.Coord[consts.Tile]) bool {
+	return v.body[coord] && !v.frames[coord] && !v.objects[coord]
 }
 
 // InBody は coord が車体のマスかを返す
@@ -421,10 +404,10 @@ func (v BodyView) FacilityAt(coord plane.Coord[consts.Tile]) (ecs.Entity, bool) 
 	return e, ok
 }
 
-// CellFree は車体の coord が設備を置ける空きかを返す。車体の外のマスと、壁、キャラ、置物、アイテムが1つでもあるマスは
-// 偽。置いた枠は車体の床なので物として見ない。メニューを開いたプレイヤーのマスは障害物として見ない
+// CellFree は車体の coord が設備を置ける空きかを返す。車体の外のマスと、部品の欠けたマスと、壁、キャラ、置物、アイテムが
+// 1つでもあるマスは偽。設備は部品の上に載せる。置いた枠は車体の床なので物として見ない。メニューを開いたプレイヤーのマスは障害物として見ない
 func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
-	if !v.body[coord] || v.objects[coord] {
+	if !v.body[coord] || !v.frames[coord] || v.objects[coord] {
 		return false
 	}
 	// 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
@@ -442,18 +425,11 @@ func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
 
 // VehicleBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかの乗り物の車体と重なるかを返す
 func VehicleBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
-	frames := frameTiles(world)
-	bodies := TileSet{}
-	q := ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		for c := range connectedFrom(frames, g.Coord) {
-			bodies[c] = true
-		}
-	}
-	for c := range bodies {
-		if c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height {
-			return true
+	for _, v := range VehiclesOnStage(world) {
+		for c := range BodySet(world, v) {
+			if c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height {
+				return true
+			}
 		}
 	}
 	return false

@@ -109,7 +109,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 	}
 }
 
-func TestExecuteDriveAction_壊れた部品があれば動かず理由を出す(t *testing.T) {
+func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	query.GetUserSettings(world).Language = "en"
@@ -118,7 +118,7 @@ func TestExecuteDriveAction_壊れた部品があれば動かず理由を出す(
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", front)
 	require.NoError(t, err)
-	world.Components.Charge.Get(query.BodyFrames(world, bike)[1]).Current = 0
+	lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, bike)[1]})
 	lifecycle.StartDriving(world, bike)
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionUp)
@@ -126,7 +126,7 @@ func TestExecuteDriveAction_壊れた部品があれば動かず理由を出す(
 	require.True(t, handled)
 
 	assert.Equal(t, front, world.Components.GridElement.Get(bike).Coord)
-	assert.Equal(t, []string{"Bicycle Rear is broken."}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"Bicycle Rear is missing."}, query.GetGameLog(world).GetHistory())
 }
 
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {

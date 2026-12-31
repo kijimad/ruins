@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
@@ -144,12 +145,13 @@ func (st *VehicleFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy
 	st.cursor = next.Sub(base)
 }
 
-// newVehicleTileMenuState は車体の空きマスで、設備を置くかを選ぶメニューを開くファクトリを返す
+// newVehicleTileMenuState は車体の設備の無いマスで、設備を置くか、部品を付け外しするかを選ぶメニューを開くファクトリを返す。
+// 設備は部品の付いた空きマスにだけ置ける
 func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile]) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
 			var choices []Choice
-			if player, err := query.GetPlayerEntity(world); err == nil && len(query.BackpackDeployables(world, player)) > 0 {
+			if player, err := query.GetPlayerEntity(world); err == nil && len(query.BackpackDeployables(world, player)) > 0 && lifecycle.FacilityCellFree(world, vehicle, coord) {
 				choices = append(choices, Choice{Label: query.T(world, "Place facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
 					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilitySelectState(vehicle, coord)}}, nil
 				}})
@@ -191,21 +193,28 @@ func newVehicleFacilityCellMenuState(vehicle, facility ecs.Entity, move func()) 
 	}
 }
 
-// partChoices は車体の coord のマスの傷んだ部品を、取り替えるか溶接するかの選択肢を返す。溶接は溶接で直せるときだけ出す。
-// 傷んでいない部品は、より良い部品が無く直す所も無いので出さない。要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
+// partChoices は車体の coord のマスの部品の選択肢を返す。部品が付いていて設備が載っていなければ外す、傷んでいて溶接で直せるなら溶接する。
+// 部品が欠けていれば付ける。要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
 func partChoices(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []Choice {
 	frame, ok := query.FrameAt(world, vehicle, coord)
 	if !ok {
-		return nil
+		slot, inBody := query.SlotAt(world, vehicle, coord)
+		if !inBody {
+			return nil
+		}
+		return []Choice{{Label: query.T(world, "Install part"), Run: func(world w.World) (es.Transition[w.World], error) {
+			return chooseInstallPart(world, vehicle, slot)
+		}}}
+	}
+	var choices []Choice
+	// 設備の載った部品は外せないので、外す選択肢は設備の無いマスにだけ出す
+	if _, onTop := query.FacilityAt(world, coord); !onTop {
+		choices = append(choices, Choice{Label: query.T(world, "Remove part"), Run: func(world w.World) (es.Transition[w.World], error) {
+			return es.Transition[w.World]{Type: es.TransPop}, removePart(world, frame)
+		}})
 	}
 	charge := world.Components.Charge.Get(frame)
-	if charge.Current >= charge.Max {
-		return nil
-	}
-	choices := []Choice{{Label: query.T(world, "Replace part"), Run: func(world w.World) (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransPop}, replacePart(world, frame)
-	}}}
-	if world.Components.VehicleFrame.Get(frame).Weld != nil {
+	if world.Components.VehicleFrame.Get(frame).Weld != nil && charge.Current < charge.Max {
 		choices = append(choices, Choice{Label: query.T(world, "Weld part"), Run: func(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, frame)
 		}})
@@ -213,30 +222,86 @@ func partChoices(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Til
 	return choices
 }
 
-// replacePart はプレイヤーが部品 frame を取り替え、結果をログに出す
-func replacePart(world w.World, frame ecs.Entity) error {
+// chooseInstallPart はバックパックにあるマス slot に合う部品を、耐久の多い順に並べて選ばせる。1つも無ければログで知らせて閉じる
+func chooseInstallPart(world w.World, vehicle ecs.Entity, slot query.Slot) (es.Transition[w.World], error) {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return es.Transition[w.World]{}, err
+	}
+	parts := query.MountableParts(world, player, slot.Frame)
+	if len(parts) == 0 {
+		name := gamelog.Tag("item", query.T(world, raw.ItemName(world.Resources.RawMaster, slot.Frame)))
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You have no %s.", name)).Log()
+		return es.Transition[w.World]{Type: es.TransPop}, nil
+	}
+	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) {
+		return NewChoiceMenu(func(world w.World) (string, []Choice) {
+			choices := make([]Choice, 0, len(parts)+1)
+			for _, part := range parts {
+				charge := world.Components.Charge.Get(part)
+				choices = append(choices, Choice{
+					Label: query.GetEntityName(part, world),
+					Value: fmt.Sprintf("%d/%d", charge.Current, charge.Max),
+					Run: func(world w.World) (es.Transition[w.World], error) {
+						return es.Transition[w.World]{Type: es.TransPop}, installPart(world, vehicle, part, slot.Coord)
+					},
+				})
+			}
+			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
+				return es.Transition[w.World]{Type: es.TransPop}, nil
+			}})
+			return query.T(world, "Install part"), choices
+		}), nil
+	}}}, nil
+}
+
+// removePart はプレイヤーが部品 frame を外し、結果をログに出す
+func removePart(world w.World, frame ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return err
 	}
 	name := gamelog.Tag("item", query.GetEntityName(frame, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, ok := gameaction.ReplaceCheck(world, player, frame)
+	check, ok := gameaction.MountCheck(world, player, frame)
 	if !ok {
 		return nil
 	}
 	if !check.Met() {
-		logger.Markup(query.T(world, "Not enough to replace %s: %s", name, missingLabels(world, check))).Log()
+		logger.Markup(query.T(world, "Not enough to remove %s: %s", name, missingLabels(world, check))).Log()
 		return nil
 	}
-	if _, err := gameaction.ReplacePart(world, player, frame); err != nil {
-		if !errors.Is(err, gameaction.ErrNoSparePart) {
+	if err := gameaction.RemovePart(world, player, frame); err != nil {
+		if !errors.Is(err, lifecycle.ErrFrameUnderFacility) {
 			return err
 		}
-		logger.Markup(query.T(world, "You have no spare %s.", name)).Log()
+		logger.Markup(query.T(world, "Remove the facility on %s first.", name)).Log()
 		return nil
 	}
-	logger.Markup(query.T(world, "You replaced %s.", name)).Log()
+	logger.Markup(query.T(world, "You removed %s.", name)).Log()
+	return nil
+}
+
+// installPart はプレイヤーがバックパックの部品 part を車体の coord のマスへ付け、結果をログに出す
+func installPart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	name := gamelog.Tag("item", query.GetEntityName(part, world))
+	logger := gamelog.New(query.GetGameLog(world))
+	check, ok := gameaction.MountCheck(world, player, part)
+	if !ok {
+		return nil
+	}
+	if !check.Met() {
+		logger.Markup(query.T(world, "Not enough to install %s: %s", name, missingLabels(world, check))).Log()
+		return nil
+	}
+	if err := gameaction.InstallPart(world, player, vehicle, part, coord); err != nil {
+		return err
+	}
+	logger.Markup(query.T(world, "You installed %s.", name)).Log()
 	return nil
 }
 
@@ -299,7 +364,7 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 	coord := base.Add(st.cursor)
 	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), coord)
 	if st.moving != gc.InvalidEntity {
-		if kind == hud.FacilityCellEmpty {
+		if kind == hud.FacilityCellEmpty && lifecycle.FacilityCellFree(world, st.vehicle, coord) {
 			if err := lifecycle.MoveFacility(world, st.vehicle, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
@@ -332,7 +397,8 @@ func (st *VehicleFacilityMenuState) cellKindAt(world w.World, v query.BodyView, 
 	if e, ok := v.FacilityAt(coord); ok {
 		return hud.FacilityCellUsed, e
 	}
-	if v.CellFree(world, coord) {
+	// 部品の欠けたマスは、部品を付けるために選べる空きにする
+	if v.CellFree(world, coord) || v.SlotMissing(coord) {
 		return hud.FacilityCellEmpty, ecs.Entity{}
 	}
 	return hud.FacilityCellBlocked, ecs.Entity{}
@@ -360,7 +426,8 @@ func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyVie
 	case hud.FacilityCellEmpty:
 		frame, ok := query.FrameAt(world, st.vehicle, coord)
 		if !ok {
-			return query.T(world, "Empty")
+			slot, _ := query.SlotAt(world, st.vehicle, coord)
+			return query.T(world, "Missing %s", query.T(world, raw.ItemName(world.Resources.RawMaster, slot.Frame)))
 		}
 		charge := world.Components.Charge.Get(frame)
 		return query.T(world, "Empty, %s %d/%d", query.GetEntityName(frame, world), charge.Current, charge.Max)

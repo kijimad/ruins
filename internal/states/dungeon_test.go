@@ -272,6 +272,7 @@ func TestDungeonBindings_WASDは動詞のキー(t *testing.T) {
 	}
 
 	assert.Equal(t, map[string]inputmapper.ActionID{
+		"W": ActionVerbWeld,
 		"S": ActionAttack,
 		"D": ActionVerbPlace,
 	}, got)

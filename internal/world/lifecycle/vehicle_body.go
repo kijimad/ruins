@@ -37,8 +37,8 @@ func SpawnVehicle(world w.World, id rawschema.VehicleId, at plane.Coord[consts.T
 }
 
 // ReplaceWreck は残骸の置物 wreck を、置物のマスから探して車体が within の中に収まり空く所へ、残骸の乗り物として置き換える。
-// within が nil なら区画で絞らない。枠の耐久は rng で0から上限までばらつかせ、少なくとも1つを0にする。
-// 車体が空く所が無ければ残骸を消すだけにし、ok は偽
+// within が nil なら区画で絞らない。部品は rng で少なくとも1つを欠かし、残りの耐久を1から上限までばらつかせる。
+// 耐久の尽きた部品は消えるので、壊れた部品は欠けたマスになる。車体が空く所が無ければ残骸を消すだけにし、ok は偽
 func ReplaceWreck(world w.World, wreck ecs.Entity, within query.TileSet, rng *rand.Rand) (ecs.Entity, bool, error) {
 	id := world.Components.Wreck.Get(wreck).Vehicle
 	row, err := raw.GetVehicle(world.Resources.RawMaster, id)
@@ -59,46 +59,66 @@ func ReplaceWreck(world w.World, wreck ecs.Entity, within query.TileSet, rng *ra
 		return gc.InvalidEntity, false, nil
 	}
 	frames := query.BodyFrames(world, vehicle)
+	missing := rng.IntN(len(frames))
 	// 枠の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
-	for _, f := range frames {
+	for i, f := range frames {
+		if i == missing {
+			continue
+		}
 		c := world.Components.Charge.Get(f)
-		c.Current = rng.IntN(c.Max + 1)
+		c.Current = 1 + rng.IntN(c.Max)
 	}
-	world.Components.Charge.Get(frames[rng.IntN(len(frames))]).Current = 0
+	Destroy(world, []ecs.Entity{frames[missing]})
+	query.InvalidateSpatialIndex(world)
 	return vehicle, true, nil
 }
 
-// SwapFrame は車体の枠 old を、owner のバックパックにある同じ種類の枠 spare と取り替える。外すことと付けることを1回で行うので、
-// 車体は切れない。old は Item に戻してバックパックへ、spare は Prop にして old のあったマスへ置く。耐久はそれぞれの実体が持ったまま移る
-func SwapFrame(world w.World, old, spare, owner ecs.Entity) error {
-	if !world.Components.VehicleFrame.Has(old) || !world.Components.VehicleFrame.Has(spare) {
+// RemoveFrame は車体の部品 frame を外し、owner のバックパックへ耐久を持ったまま入れる。部品の上に設備が載っていれば外さない。
+// 部品を外しても車体のマスは行の形で決まるので、車体は切れない
+func RemoveFrame(world w.World, frame, owner ecs.Entity) error {
+	if !query.IsPlacedFrame(world, frame) {
 		return ErrNotFrame
 	}
-	if !world.Components.Prop.Has(old) || !world.Components.LocationInBackpack.Has(spare) {
+	if _, ok := query.FacilityAt(world, world.Components.GridElement.Get(frame).Coord); ok {
+		return ErrFrameUnderFacility
+	}
+	ensureRemoved(world.Components.Prop, frame)
+	EnsureMarker(world, world.Components.Item, frame, &gc.Item{})
+	query.InvalidateSpatialIndex(world)
+	return MoveToBackpack(world, frame, owner)
+}
+
+// InstallFrame は owner のバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。マスの部品の種類と
+// item の種類が違うか、マスに部品が付いていれば付けない
+func InstallFrame(world w.World, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	if !world.Components.VehicleFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {
 		return ErrNotFrame
 	}
-	if world.Components.ItemSource.Get(old).ID != world.Components.ItemSource.Get(spare).ID {
+	slot, ok := query.SlotAt(world, vehicle, coord)
+	if !ok || slot.Frame != world.Components.ItemSource.Get(item).ID {
 		return ErrFrameKindMismatch
 	}
-	coord := world.Components.GridElement.Get(old).Coord
-	ensureRemoved(world.Components.Prop, old)
-	EnsureMarker(world, world.Components.Item, old, &gc.Item{})
-	if err := MoveToBackpack(world, old, owner); err != nil {
-		return err
+	if _, ok := query.FrameAt(world, vehicle, coord); ok {
+		return ErrSlotFilled
 	}
-	ensureRemoved(world.Components.Item, spare)
-	EnsureMarker(world, world.Components.Prop, spare, &gc.Prop{})
-	MoveMembersToField(world, []ecs.Entity{spare}, coord, owner)
+	owner := world.Components.LocationInBackpack.Get(item).Owner
+	ensureRemoved(world.Components.Item, item)
+	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
+	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
 
-// 枠を取り替えられない理由
+// 部品を付け外しできない理由
 var (
-	// ErrNotFrame は取り替える物が、車体に置いた枠と持ち物の枠でないことを表す
+	// ErrNotFrame は付け外しする物が部品でないことを表す
 	ErrNotFrame = errors.New("not a vehicle frame")
-	// ErrFrameKindMismatch は取り替える2つの枠の種類が違うことを表す
-	ErrFrameKindMismatch = errors.New("frames are of different kinds")
+	// ErrFrameKindMismatch は付ける部品の種類がマスの部品の種類と違うことを表す
+	ErrFrameKindMismatch = errors.New("the part does not fit this slot")
+	// ErrSlotFilled は部品の付いたマスへ付けようとしたことを表す
+	ErrSlotFilled = errors.New("the slot already has a part")
+	// ErrFrameUnderFacility は設備の載った部品を外そうとしたことを表す。プレイヤーに知らせる理由なので公開する
+	ErrFrameUnderFacility = errors.New("a facility is on the part")
 )
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。乗り物と同じく今のステージへ明示束縛する

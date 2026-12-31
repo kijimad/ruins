@@ -829,7 +829,7 @@ func TestNewPropSpec_残骸の置物は置き換わる乗り物を持つ(t *test
 	assert.Equal(t, gc.Wreck{Vehicle: "bicycle"}, *spec.Wreck)
 }
 
-func TestNewItemSpec_枠は耐久と取り替えと溶接に要る物を持つ(t *testing.T) {
+func TestNewItemSpec_枠は耐久と付け外しと溶接に要る物を持つ(t *testing.T) {
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
@@ -839,7 +839,7 @@ func TestNewItemSpec_枠は耐久と取り替えと溶接に要る物を持つ(t
 
 	require.NotNil(t, spec.VehicleFrame)
 	assert.Equal(t, gc.VehicleFrame{
-		Replace: gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
+		Mount: gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
 		Weld: &gc.Requirements{
 			Inputs: []gc.RecipeInput{{ID: "scrap_iron", Amount: 1}},
 			Tools:  []gc.ToolRequirement{{Category: "welding", Grade: 1}},

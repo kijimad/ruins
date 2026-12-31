@@ -69,10 +69,10 @@ func TestBodySpaceFree(t *testing.T) {
 			t.Helper()
 			spawnTestVehicle(t, world, at(13, 10))
 		}, east, false},
-		{"他の乗り物の車体の隣へは走れない", func(t *testing.T, world w.World) {
+		{"他の乗り物の車体の隣へは走れる。車体は行の形で決まり、隣り合ってもつながらない", func(t *testing.T, world w.World) {
 			t.Helper()
 			spawnTestVehicle(t, world, at(14, 10))
-		}, east, false},
+		}, east, true},
 		{"他の乗り物の車体と1マス離れていれば走れる", func(t *testing.T, world w.World) {
 			t.Helper()
 			spawnTestVehicle(t, world, at(15, 10))
@@ -372,7 +372,7 @@ func TestOnAnyVehicleBody_どれかの車体のマスか(t *testing.T) {
 	})
 }
 
-func TestBrokenFrames_FrameAt_耐久の尽きた枠とマスの枠を引く(t *testing.T) {
+func TestMissingSlots_FrameAt_欠けた部品のマスと付いた部品を引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
@@ -381,47 +381,40 @@ func TestBrokenFrames_FrameAt_耐久の尽きた枠とマスの枠を引く(t *t
 	require.NoError(t, err)
 	frames := query.BodyFrames(world, bike)
 	require.Len(t, frames, 2)
-	world.Components.Charge.Get(frames[1]).Current = 0
+	lifecycle.Destroy(world, []ecs.Entity{frames[1]})
 
-	rear, ok := query.FrameAt(world, bike, at(10, 11))
-	_, outside := query.FrameAt(world, bike, at(10, 12))
-	assert.Equal(t, []any{[]ecs.Entity{frames[1]}, frames[1], true, false}, []any{query.BrokenFrames(world, bike), rear, ok, outside})
+	front, ok := query.FrameAt(world, bike, at(10, 10))
+	_, rear := query.FrameAt(world, bike, at(10, 11))
+	assert.Equal(t, []any{[]query.Slot{{Coord: at(10, 11), Frame: "bicycle_rear"}}, frames[0], true, false, false}, []any{
+		query.MissingSlots(world, bike), front, ok, rear, query.Drivable(world, bike),
+	}, "後ろの部品が欠けると、後ろのマスが欠けたマスになり運転できない")
 }
 
-func TestSparePart(t *testing.T) {
+func TestBodySlots_行の形を前の向きへ回して位置へずらす(t *testing.T) {
 	t.Parallel()
-	tests := []struct {
-		name      string
-		installed int
-		wantGood  bool
-		wantOK    bool
-	}{
-		{name: "付いた部品より耐久の多い同じ種類の枠のうち一番多い物を返す", installed: 3, wantGood: true, wantOK: true},
-		{name: "付いた部品より傷んだ枠しか無ければ返さない", installed: 40},
-		{name: "付いた部品と同じ耐久の枠は返さない", installed: 30},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
-			require.NoError(t, err)
-			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
-			require.NoError(t, err)
-			rear := query.BodyFrames(world, bike)[1]
-			world.Components.Charge.Get(rear).Current = tt.installed
-			worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
-			require.NoError(t, err)
-			world.Components.Charge.Get(worn).Current = 5
-			good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
-			require.NoError(t, err)
-			world.Components.Charge.Get(good).Current = 30
-			_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
-			require.NoError(t, err)
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
+	require.NoError(t, err)
+	world.Components.Vehicle.Get(bike).Facing = plane.Coord[consts.Tile]{X: 1}
 
-			spare, ok := query.SparePart(world, player, rear)
+	assert.Equal(t, []query.Slot{{Coord: at(10, 10), Frame: "bicycle_front"}, {Coord: at(9, 10), Frame: "bicycle_rear"}}, query.BodySlots(world, bike),
+		"東を向くと、後ろの半分は位置の西になる")
+}
 
-			assert.Equal(t, []bool{tt.wantGood, tt.wantOK}, []bool{spare == good, ok})
-		})
-	}
+func TestMountableParts_持ち物の同じ種類の部品を耐久の多い順に返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
+	require.NoError(t, err)
+	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	require.NoError(t, err)
+	world.Components.Charge.Get(worn).Current = 5
+	good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+	require.NoError(t, err)
+
+	assert.Equal(t, []ecs.Entity{good, worn}, query.MountableParts(world, player, "bicycle_rear"))
 }

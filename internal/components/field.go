@@ -81,12 +81,12 @@ type VehicleModule struct {
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
-// VehicleFrame は車体の枠に付く。乗り物の位置から上下左右でつながる枠のマスが、その車体になる。
-// 枠の1マスが1つの部品で、耐久は Charge に持つ。Replace は同じ種類の枠と取り替えるのに、Weld は外さずに耐久を満たすのに要る物。
-// Weld が nil なら溶接で直せない
+// VehicleFrame は車体の枠の部品に付く。車体のマスは乗り物の行の形で決まり、部品はそのマスに1つずつ付く。
+// 耐久は Charge に持つ。Mount は車体から外すのにも付けるのにも要る物で、部品ごとに違う。Weld は耐久を満たすのに要る物で、
+// nil なら溶接で直せない
 type VehicleFrame struct {
-	Replace Requirements
-	Weld    *Requirements
+	Mount Requirements
+	Weld  *Requirements
 }
 
 // Deployable は乗り物の車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が

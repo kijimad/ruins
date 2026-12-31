@@ -90,52 +90,61 @@ func TestSpawnVehicle_引けない枠があれば何も置かない(t *testing.T
 	assert.Equal(t, []int{0, 0}, counts, "乗り物も、引ける1枚目の枠も置かない")
 }
 
-func TestSwapFrame_枠を持ち物の同じ種類の枠と取り替える(t *testing.T) {
+func TestRemoveFrame_InstallFrame_部品を外しても車体のマスは残り同じ種類の部品だけを付けられる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	at := plane.Coord[consts.Tile]{X: 7, Y: 8}
+	rear := at.Add(plane.Coord[consts.Tile]{Y: 1})
 	player, err := lifecycle.SpawnPlayer(world, at, "ash")
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 	require.NoError(t, err)
 	old := query.BodyFrames(world, bike)[1]
-	world.Components.Charge.Get(old).Current = 0
-	spare, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	world.Components.Charge.Get(old).Current = 12
+	front, err := lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(spare).Current = 30
 
-	require.NoError(t, lifecycle.SwapFrame(world, old, spare, player))
-
-	rear := at.Add(plane.Coord[consts.Tile]{Y: 1})
-	assert.Equal(t, []any{true, rear, true, player, 0, 2}, []any{
-		world.Components.Prop.Has(spare),
-		world.Components.GridElement.Get(spare).Coord,
-		world.Components.Item.Has(old),
+	require.NoError(t, lifecycle.RemoveFrame(world, old, player))
+	afterRemove := []any{
 		world.Components.LocationInBackpack.Get(old).Owner,
 		world.Components.Charge.Get(old).Current,
 		len(query.BodyTiles(world, bike)),
-	}, "持ち物の枠が後ろのマスに付き、外した枠は傷んだまま持ち物へ入り、車体は2マスのまま")
+		len(query.MissingSlots(world, bike)),
+	}
+	mismatch := lifecycle.InstallFrame(world, bike, front, rear)
+	require.NoError(t, lifecycle.InstallFrame(world, bike, old, rear))
+
+	assert.Equal(t, []any{player, 12, 2, 1}, afterRemove, "外した部品は耐久を持ったまま持ち物へ入り、車体は2マスのまま後ろが欠ける")
+	require.ErrorIs(t, mismatch, lifecycle.ErrFrameKindMismatch, "前の部品は後ろのマスに付かない")
+	assert.Equal(t, []any{rear, true, 0}, []any{
+		world.Components.GridElement.Get(old).Coord,
+		world.Components.Prop.Has(old),
+		len(query.MissingSlots(world, bike)),
+	}, "後ろの部品を付け直すと欠けが無くなる")
 }
 
-func TestSwapFrame_種類の違う枠とは取り替えない(t *testing.T) {
+func TestRemoveFrame_設備の載った部品は外さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	at := plane.Coord[consts.Tile]{X: 7, Y: 8}
-	player, err := lifecycle.SpawnPlayer(world, at, "ash")
+	at := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 2, Y: 2}, "ash")
 	require.NoError(t, err)
-	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
+	cube, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
-	old := query.BodyFrames(world, bike)[1]
-	spare, err := lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, item, at)
+	require.NoError(t, err)
+	frame, ok := query.FrameAt(world, cube, at)
+	require.True(t, ok)
 
-	err = lifecycle.SwapFrame(world, old, spare, player)
+	err = lifecycle.RemoveFrame(world, frame, player)
 
-	require.ErrorIs(t, err, lifecycle.ErrFrameKindMismatch)
-	assert.Equal(t, []bool{true, true}, []bool{world.Components.Prop.Has(old), world.Components.LocationInBackpack.Has(spare)}, "どちらも動かない")
+	require.ErrorIs(t, err, lifecycle.ErrFrameUnderFacility)
+	assert.True(t, world.Components.Prop.Has(frame), "部品は車体に付いたまま")
 }
 
-func TestReplaceWreck_残骸を傷んだ部品の乗り物に置き換える(t *testing.T) {
+func TestReplaceWreck_残骸を部品の欠けた乗り物に置き換える(t *testing.T) {
 	t.Parallel()
 	for seed := range uint64(20) {
 		world := testutil.InitTestWorld(t)
@@ -148,20 +157,17 @@ func TestReplaceWreck_残骸を傷んだ部品の乗り物に置き換える(t *
 		require.NoError(t, err)
 		require.True(t, ok)
 
-		broken := 0
 		for _, f := range query.BodyFrames(world, vehicle) {
 			c := world.Components.Charge.Get(f)
-			require.True(t, c.Current >= 0 && c.Current <= c.Max, "耐久は0から上限まで")
-			if c.Current == 0 {
-				broken++
-			}
+			require.True(t, c.Current >= 1 && c.Current <= c.Max, "残る部品の耐久は1から上限まで")
 		}
-		assert.Equal(t, []any{false, plane.Coord[consts.Tile]{X: 10, Y: 10}, rawschema.VehicleId("bicycle"), true}, []any{
+		assert.Equal(t, []any{false, plane.Coord[consts.Tile]{X: 10, Y: 10}, rawschema.VehicleId("bicycle"), 1, 2}, []any{
 			world.ECS.Alive(wreck),
 			world.Components.GridElement.Get(vehicle).Coord,
 			world.Components.VehicleSource.Get(vehicle).ID,
-			broken >= 1,
-		}, "残骸は消え、残骸のマスを位置にした自転車が、壊れた部品を少なくとも1つ持って停まる")
+			len(query.MissingSlots(world, vehicle)),
+			len(query.BodyTiles(world, vehicle)),
+		}, "残骸は消え、残骸のマスを位置にした2マスの自転車が、部品を1つ欠いて停まる")
 	}
 }
 

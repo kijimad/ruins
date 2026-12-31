@@ -49,6 +49,7 @@ var dungeonBindings = []keybind.Binding{
 	{Key: ebiten.KeyR, Action: ActionVerbRead, Label: "Read"},
 	{Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: ActionVerbUse, Label: "Use"},
 	{Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: ActionVerbThrow, Label: "Throw"},
+	{Key: ebiten.KeyW, Action: ActionVerbWeld, Label: "Weld"},
 	{Key: ebiten.KeyB, Action: ActionSleep, Label: "Sleep"},
 	// 移動。WASD は動詞へ空けるため矢印キーのみを使う
 	{Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth, Label: "Move"},
@@ -108,7 +109,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	// UI系アクションは常に実行可能
 	switch action {
 	case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
-		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
+		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow, ActionVerbWeld:
 		// UI系はターンを消費しないのでターンチェック不要
 	default:
 		// ゲーム内アクション（移動、攻撃など）はターンチェックが必要
@@ -166,7 +167,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return startPickupMenu(world)
 	case ActionSleep:
 		return st.handleSleep(world)
-	case ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
+	case ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow, ActionVerbWeld:
 		verb, ok := verbByAction(action)
 		if !ok {
 			return es.Transition[w.World]{Type: es.TransNone}, nil

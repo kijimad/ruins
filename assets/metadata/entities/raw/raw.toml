@@ -20427,9 +20427,9 @@
     max = 40
   [items.deployable]
     [items.deployable.frame]
-      [items.deployable.frame.replace]
+      [items.deployable.frame.mount]
 
-        [[items.deployable.frame.replace.tools]]
+        [[items.deployable.frame.mount.tools]]
           category = "prying"
           grade = 1
       [items.deployable.frame.weld]
@@ -20459,9 +20459,9 @@
     max = 40
   [items.deployable]
     [items.deployable.frame]
-      [items.deployable.frame.replace]
+      [items.deployable.frame.mount]
 
-        [[items.deployable.frame.replace.tools]]
+        [[items.deployable.frame.mount.tools]]
           category = "prying"
           grade = 1
       [items.deployable.frame.weld]
@@ -20491,14 +20491,14 @@
     max = 100
   [items.deployable]
     [items.deployable.frame]
-      [items.deployable.frame.replace]
+      [items.deployable.frame.mount]
 
-        [[items.deployable.frame.replace.skills]]
+        [[items.deployable.frame.mount.skills]]
           id = "mechanic"
           level = 2
 
-        [[items.deployable.frame.replace.tools]]
-          category = "prying"
+        [[items.deployable.frame.mount.tools]]
+          category = "welding"
           grade = 1
       [items.deployable.frame.weld]
 

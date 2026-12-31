@@ -433,7 +433,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.Searched = &gc.Searched{}
 	}
 	if dep.Frame != nil {
-		entitySpec.VehicleFrame = &gc.VehicleFrame{Replace: toGCRequirements(dep.Frame.Replace)}
+		entitySpec.VehicleFrame = &gc.VehicleFrame{Mount: toGCRequirements(dep.Frame.Mount)}
 		if dep.Frame.Weld != nil {
 			weld := toGCRequirements(*dep.Frame.Weld)
 			entitySpec.VehicleFrame.Weld = &weld

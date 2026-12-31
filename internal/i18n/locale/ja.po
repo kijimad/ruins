@@ -7415,38 +7415,53 @@ msgstr "ケーブルとトーチの付いた持ち運べるアーク溶接機。
 msgid "Welding"
 msgstr "溶接"
 
-msgid "%s is broken."
-msgstr "%sが壊れている。"
+msgid "%s is missing."
+msgstr "%sが欠けている。"
 
 msgid "Empty, %s %d/%d"
 msgstr "空き、%s %d/%d"
 
-msgid "Replace part"
-msgstr "部品を取り替える"
+msgid "Remove part"
+msgstr "部品を外す"
+
+msgid "Install part"
+msgstr "部品を付ける"
 
 msgid "Weld part"
 msgstr "部品を溶接する"
 
-msgid "Replace:"
-msgstr "取り替え:"
+msgid "Weld"
+msgstr "溶接する"
+
+msgid "Mount:"
+msgstr "付け外し:"
 
 msgid "Weld:"
 msgstr "溶接:"
 
-msgid "Spare %s"
-msgstr "予備の%s"
+msgid "Missing %s"
+msgstr "%sが欠けている"
 
-msgid "Not enough to replace %s: %s"
-msgstr "%sを取り替えるのに足りない: %s"
+msgid "Not enough to remove %s: %s"
+msgstr "%sを外すのに足りない: %s"
+
+msgid "Not enough to install %s: %s"
+msgstr "%sを付けるのに足りない: %s"
 
 msgid "Not enough to weld %s: %s"
 msgstr "%sを溶接するのに足りない: %s"
 
-msgid "You have no spare %s."
-msgstr "予備の%sを持っていない。"
+msgid "You have no %s."
+msgstr "%sを持っていない。"
 
-msgid "You replaced %s."
-msgstr "%sを取り替えた。"
+msgid "Remove the facility on %s first."
+msgstr "先に%sの上の設備を外す。"
+
+msgid "You removed %s."
+msgstr "%sを外した。"
+
+msgid "You installed %s."
+msgstr "%sを付けた。"
 
 msgid "You welded %s."
 msgstr "%sを溶接した。"

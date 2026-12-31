@@ -229,13 +229,12 @@ func TestPartLines(t *testing.T) {
 
 	assert.Equal(t, []string{
 		"Durability: 12/40",
-		"Replace:",
-		"  " + consts.IconClose + " Spare Bicycle Rear",
+		"Mount:",
 		"  " + consts.IconClose + " Prying 0/1",
 		"Weld:",
 		"  " + consts.IconCheck + " Scrap Iron 1/1",
 		"  " + consts.IconClose + " Welding 0/1",
 		"  " + consts.IconClose + " Mechanic 0/1",
-	}, partLines(world, rear), "耐久と、取り替えと溶接に要る物ごとに満たしたかの印を出す")
+	}, partLines(world, rear), "耐久と、付け外しと溶接に要る物ごとに満たしたかの印を出す")
 	assert.Nil(t, partLines(world, crate), "部品でない物は出さない")
 }
