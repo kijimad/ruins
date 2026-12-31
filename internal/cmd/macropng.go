@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/overworld/macroplan"
@@ -43,7 +44,7 @@ var CmdMacroPNG = &cli.Command{
 		&cli.Uint64Flag{Name: seedFlag, Usage: "overworld run seed. random when omitted"},
 		&cli.IntFlag{Name: bandsFlag, Usage: "plan bands to render north from the crash site band, 1 to 20", Value: 4},
 		&cli.IntFlag{Name: cellPxFlag, Usage: "pixels per cell, 1 to 16", Value: 4},
-		&cli.StringFlag{Name: layerFlag, Usage: "what to color land by, biome or bait", Value: string(macroplan.LayerBiome)},
+		&cli.StringFlag{Name: layerFlag, Usage: fmt.Sprintf("what to color land by, one of %v", macroplan.Layers()), Value: string(macroplan.LayerBiome)},
 	},
 	Action: runMacroPNG,
 }
@@ -58,8 +59,8 @@ func runMacroPNG(_ context.Context, cmd *cli.Command) error {
 		return fmt.Errorf("%w: bands must be 1 to %d, cell-px must be 1 to %d: bands=%d cell-px=%d", errMacroRange, maxMacroBands, maxCellPx, bands, cellPx)
 	}
 	layer := macroplan.Layer(cmd.String(layerFlag))
-	if layer != macroplan.LayerBiome && layer != macroplan.LayerBait {
-		return fmt.Errorf("%w: layer must be %s or %s: layer=%s", errMacroLayer, macroplan.LayerBiome, macroplan.LayerBait, layer)
+	if !slices.Contains(macroplan.Layers(), layer) {
+		return fmt.Errorf("%w: layer must be one of %v: layer=%s", errMacroLayer, macroplan.Layers(), layer)
 	}
 	raws, err := loader.LoadRaws()
 	if err != nil {

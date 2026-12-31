@@ -107,7 +107,7 @@ func (c macroCell) isSea() bool {
 	return c.elevation < 0
 }
 
-// harvest は実りの濃さを、生物群系の大分類の行から返す。海のマスは0
+// harvest は実りの濃さを、生物群系の大分類の行から返す。生物群系を持たないマスは0
 func (c macroCell) harvest() float64 {
 	if c.biome == nil {
 		return 0

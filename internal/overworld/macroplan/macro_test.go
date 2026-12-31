@@ -156,7 +156,7 @@ func TestMacroCell_bait(t *testing.T) {
 		cell macroCell
 		want float64
 	}{
-		{name: "海は実りも鉱脈も持たない", cell: macroCell{elevation: -1}, want: 0},
+		{name: "生物群系を持たないマスは実りを0とし鉱脈だけを数える", cell: macroCell{ore: 0.4}, want: 0.2},
 		{name: "実りと鉱脈の和を2で割る", cell: macroCell{ore: 0.2, biome: forest}, want: 0.4},
 		{name: "実りも鉱脈も最も濃ければ1", cell: macroCell{ore: 1, biome: &rawschema.Biome{Id: "rich", Harvest: 1}}, want: 1},
 	}
