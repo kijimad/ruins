@@ -160,7 +160,7 @@ func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
 	}
 	// Rows がゼロ値なら1へ正規化して1行の帯として復元する
 	rows := max(sb.Rows, 1)
-	dr.band = worldstream.NewBandAt(sb.ChunkW, sb.ChunkH, sb.Cols, rows, sb.NorthIndex)
+	dr.band = worldstream.NewBand(sb.ChunkW, sb.ChunkH, sb.Cols, rows, sb.NorthIndex)
 	dr.gen = NewChunkGen(world, sb.RunSeed, sb.ChunkW, sb.ChunkH, max(sb.Cols, 1), dr.planner, sb.GenParams)
 	query.InvalidateSpatialIndex(world)
 	return nil
@@ -185,7 +185,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	// 北の深さの起点は墜落現場の行で、最初の帯はその行が真ん中の行に来るように置く
 	chunkW, chunkH, cols, rows := dr.definition.BandShape()
 	origin := macroplan.CrashSite(p.RunSeed).Y
-	dr.band = worldstream.NewBandAt(chunkW, chunkH, cols, rows, rows/2-origin)
+	dr.band = worldstream.NewBand(chunkW, chunkH, cols, rows, rows/2-origin)
 	// 帯データを現ステージ、すなわちオーバーワールドの StageField エンティティへ確保する。
 	// 以後この帯データの有無がオーバーワールド判定を兼ねる。値を書き込んでセーブに対応する
 	sb := query.EnsureSeamlessBand(world)
@@ -238,7 +238,7 @@ func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) 
 	field.BaseTemp = dungeon.BaseTemperatureFor(world.Resources.RawMaster, overworldKey.Name)
 	for cy := range dr.band.Rows() {
 		for i := range dr.band.Cols() {
-			// X は有界なので絶対チャンク列はそのまま i。Y は北進ぶん負へずらした絶対チャンク行
+			// X は有界なので絶対チャンク列はそのまま i。Y は NorthIndex ぶん負へずらした絶対チャンク行
 			c := plane.Coord[consts.Chunk]{X: i, Y: cy - dr.band.NorthIndex()}
 			if err := dr.gen(c, i.Tiles(chunkW), cy.Tiles(chunkH)); err != nil {
 				return fmt.Errorf("failed to generate chunk (x=%d, y=%d): %w", c.X, c.Y, err)

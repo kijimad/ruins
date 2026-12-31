@@ -177,7 +177,7 @@ const (
 	latitudeColdMax = 55
 )
 
-// NorthDepthChunks は帯ローカル座標 y が湧き位置から北へ何チャンク進んだかを返す。
+// NorthDepthChunks は帯ローカル座標 y が起点の行から北へ何チャンクにあるかを返す。
 // 起点は墜落現場の行 OriginY で、開始地点を穏やかに保つ。手前や帯を持たないステージでは0。
 // 緯度勾配と HUD の奥地表示がこの1関数を共有する。絶対軸 Y で測るので帯シフトをまたいでも連続。
 func NorthDepthChunks(world w.World, y consts.Tile) int {
@@ -205,7 +205,7 @@ func latitudeCold(world w.World, y consts.Tile) int {
 	return cold
 }
 
-// latitudeColdForDepth は湧き位置から奥へ進んだチャンク距離から差し引く℃を返す純粋計算。
+// latitudeColdForDepth は起点の行から奥へのチャンク距離から差し引く℃を返す純粋計算。
 // 距離に比例して単調増加し、latitudeColdMax で頭打ちになる。起点手前や負の距離では0。
 func latitudeColdForDepth(chunksDeep int) int {
 	if chunksDeep <= 0 {

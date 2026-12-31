@@ -58,7 +58,7 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	want := testutil.InitTestWorld(t)
 	query.GetDungeon(want).CurrentStage = gc.NewOverworldStage()
 	*query.EnsureSeamlessBand(want) = sb
-	fresh := &Driver{planner: mapplanner.PlannerTypeOverworldField, band: worldstream.NewBandAt(sb.ChunkW, sb.ChunkH, sb.Cols, sb.Rows, sb.NorthIndex)}
+	fresh := &Driver{planner: mapplanner.PlannerTypeOverworldField, band: worldstream.NewBand(sb.ChunkW, sb.ChunkH, sb.Cols, sb.Rows, sb.NorthIndex)}
 	fresh.gen = NewChunkGen(want, sb.RunSeed, sb.ChunkW, sb.ChunkH, sb.Cols, fresh.planner, p)
 	require.NoError(t, fresh.generateBandChunks(want, sb.ChunkW, sb.ChunkH))
 

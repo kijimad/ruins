@@ -28,9 +28,9 @@ type Band struct {
 // worldstream を mapplanner/mapspawner に依存させないための注入点。
 type ChunkGen func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error
 
-// NewBandAt は幅 chunkW・高さ chunkH のチャンクを横 cols 列・縦 rows 行並べ、帯ローカルの0行目を絶対チャンク行 -northIndex に
+// NewBand は幅 chunkW・高さ chunkH のチャンクを横 cols 列・縦 rows 行並べ、帯ローカルの0行目を絶対チャンク行 -northIndex に
 // 置いた帯を作る。rows は奇数を推奨する。cols=1 なら1列の帯になる。
-func NewBandAt(chunkW, chunkH consts.Tile, cols, rows, northIndex consts.Chunk) *Band {
+func NewBand(chunkW, chunkH consts.Tile, cols, rows, northIndex consts.Chunk) *Band {
 	return &Band{chunkW: chunkW, chunkH: chunkH, cols: cols, rows: rows, northIndex: northIndex}
 }
 
