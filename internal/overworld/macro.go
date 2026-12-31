@@ -24,8 +24,9 @@ const (
 	macroBandRows consts.Chunk = 30
 
 	// macroCoastMin と macroCoastMax は、果ての縁から海岸の線までのマスの数の範囲。海岸の線は縁に沿って滑らかに揺れる
-	macroCoastMin  = 2.0
-	macroCoastMax  = 12.0
+	macroCoastMin = 2.0
+	macroCoastMax = 12.0
+	// macroCoastCell は海岸の線の揺れのノイズの格子の間隔のマスの数
 	macroCoastCell = 9.0
 	// macroCrashMargin は、東西の海岸の線が届きうる所からさらに内陸へ、墜落現場の候補にしない列の数
 	macroCrashMargin consts.Chunk = 10
@@ -162,7 +163,7 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 	return macroBand{cells: cells}
 }
 
-// macroCrashSite は墜落現場のマスを、帯0の海岸の陸のマスのうち真北が陸のものから seed で選ぶ。東西の海岸の線が届きうる所から
+// macroCrashSite は墜落現場のマスを、帯0の陸のマスのうち、南か西か東の隣が海で真北が陸のものから seed で選ぶ。東西の海岸の線が届きうる所から
 // macroCrashMargin 列までは選ばない。この範囲の列は帯0の南の端の行が海で北の端の2行が陸なので、どの列にも候補がある
 func macroCrashSite(runSeed uint64) plane.Coord[consts.Chunk] {
 	land := func(c plane.Coord[consts.Chunk]) bool { return elevationAt(runSeed, c) >= 0 }
