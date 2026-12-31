@@ -264,6 +264,18 @@ func TestDisassembleBehavior_Finish_分解できない物は消さず素材も�
 	assert.Equal(t, before, itemCount(t, world, player, "scrap_iron"))
 }
 
+func TestDisassembleBehavior_Canceled_Paramsの型が違っても既定の文言で中断を伝える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	comp := &gc.Activity{BehaviorName: gc.BehaviorDisassemble}
+
+	require.NoError(t, (&DisassembleBehavior{}).Canceled(comp, player, world))
+
+	assert.Equal(t, []string{query.T(world, "interrupted disassembling")}, query.GetGameLog(world).GetRecent(1))
+}
+
 func TestDisassembleBehavior_Canceled_プレイヤー以外の中断はログに出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

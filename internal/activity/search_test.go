@@ -245,6 +245,18 @@ func TestSearchBehavior_Finish_収納が消えていれば画面を開く要求�
 	assert.Nil(t, lifecycle.ConsumeStateChange(world))
 }
 
+func TestSearchBehavior_Canceled_Paramsの型が違っても既定の文言で中断を伝える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	comp := &gc.Activity{BehaviorName: gc.BehaviorSearch}
+
+	require.NoError(t, (&SearchBehavior{}).Canceled(comp, player, world))
+
+	assert.Equal(t, []string{query.T(world, "interrupted searching")}, query.GetGameLog(world).GetRecent(1))
+}
+
 func TestSearchBehavior_Canceled_プレイヤー以外の中断はログに出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
