@@ -12,7 +12,7 @@ concurrency:
 # review: のラベルは CLAUDE.md の PR 作成時の節の定義で、次の順に決める。
 # 1. label-by-path が、変えたファイルのパスで下限を付ける
 # 2. claude-review の Claude が、差分を読んでレビューを書き、重さを答える
-# 3. claude-review の最後の段が、答えが下限より重いときだけ付け替える。下げはしない
+# 3. claude-review の最後の段が、下限と答えの大きいほうを1つ付け、ほかの review: を外す。下げはしない
 jobs:
   label-by-path:
     # fork からの PR では GITHUB_TOKEN が読み取り専用になり書けないので飛ばす
@@ -72,13 +72,13 @@ jobs:
 
             Be constructive and helpful in your feedback.
 
-            Also classify how much a human needs to read this pull request into exactly one review: label,
+            Also classify how much human review this pull request needs into exactly one review: label,
             following the definitions of the review: labels in the "PR 作成時" section of CLAUDE.md.
             Return it only as the structured output. Do not mention the label in the review comment and do not post any other comment.
 
           claude_args: |
             --model claude-opus-5-5
-            --json-schema '{"type":"object","properties":{"level":{"type":"string","enum":["review:none","review:optional","review:required"]},"reason":{"type":"string"}},"required":["level","reason"]}'
+            --json-schema '{"type":"object","properties":{"level":{"type":"string","enum":["review:1","review:2","review:3","review:4","review:5"]},"reason":{"type":"string"}},"required":["level","reason"]}'
 
       - name: Raise the label by claude-review
         if: steps.claude-review.outputs.structured_output != ''
@@ -88,18 +88,16 @@ jobs:
           RESULT: ${{ steps.claude-review.outputs.structured_output }}
         with:
           script: |
-            const order = ['review:none', 'review:optional', 'review:required'];
+            const order = ['review:1', 'review:2', 'review:3', 'review:4', 'review:5'];
             const byPath = process.env.LABELS.split(',').find(l => order.includes(l));
             const {level, reason} = JSON.parse(process.env.RESULT);
+            const final = order[Math.max(order.indexOf(byPath), order.indexOf(level))];
             await core.summary
-              .addRaw(`label-by-path: ${byPath}\n\nclaude-review: ${level}\n\n${reason}\n`)
+              .addRaw(`label-by-path: ${byPath}\n\nclaude-review: ${level}\n\nfinal: ${final}\n\n${reason}\n`)
               .write();
-            if (order.indexOf(level) <= order.indexOf(byPath)) {
-              return;
-            }
             const issue = {...context.repo, issue_number: context.issue.number};
-            await github.rest.issues.addLabels({...issue, labels: [level]});
-            for (const name of order.filter(l => l !== level)) {
+            await github.rest.issues.addLabels({...issue, labels: [final]});
+            for (const name of order.filter(l => l !== final)) {
               try {
                 await github.rest.issues.removeLabel({...issue, name});
               } catch (error) {
