@@ -234,13 +234,15 @@ func TestDisassembleBehavior_Finish_所持品から無くなった物は素材�
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
-	before := itemCount(t, world, player, "scrap_iron")
+	id, _, ok := query.ItemDisassemblyYield(world, hammer)
+	require.True(t, ok)
+	before := itemCount(t, world, player, string(id))
 	comp := NewDisassembleActivity(hammer, world)
 	require.NoError(t, lifecycle.ChangeItemCount(world, hammer, -1))
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(comp, player, world))
 
-	assert.Equal(t, before, itemCount(t, world, player, "scrap_iron"))
+	assert.Equal(t, before, itemCount(t, world, player, string(id)))
 }
 
 func TestDisassembleBehavior_Finish_分解できない物は消さず素材も出さない(t *testing.T) {
@@ -250,6 +252,8 @@ func TestDisassembleBehavior_Finish_分解できない物は消さず素材も�
 	require.NoError(t, err)
 	scrap, err := lifecycle.SpawnBackpackItem(world, "scrap_iron", 1)
 	require.NoError(t, err)
+	_, _, ok := query.ItemDisassemblyYield(world, scrap)
+	require.False(t, ok)
 	before := itemCount(t, world, player, "scrap_iron")
 
 	require.NoError(t, (&DisassembleBehavior{}).Finish(NewDisassembleActivity(scrap, world), player, world))
@@ -261,11 +265,9 @@ func TestDisassembleBehavior_Finish_分解できない物は消さず素材も�
 func TestDisassembleBehavior_Canceled_プレイヤー以外の中断はログに出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "fireball")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "fireball")
-	require.NoError(t, err)
-	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
+	hammer, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, enemy)
 	require.NoError(t, err)
 	before := query.GetGameLog(world).Version()
 
