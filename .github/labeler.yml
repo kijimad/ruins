@@ -1,0 +1,17 @@
+# 人が読む必要の下限を、変えたファイルのパスで決める。どの PR にも1つだけが当たる。
+# 1つ目のブレースは none のパス、2つ目は none と optional を合わせたパスで、どちらにも当たらないものは required になる。
+# any-glob-to-all-files は1つのグロブが全ファイルに当たるかを見るので、パスの集まりは1つのブレースにまとめる
+
+review:required:
+  - changed-files:
+      - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
+
+review:optional:
+  - all:
+      - changed-files:
+          - any-glob-to-all-files: ['{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
+          - all-globs-to-any-file: ['**', '!{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
+
+review:none:
+  - changed-files:
+      - any-glob-to-all-files: ['{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']

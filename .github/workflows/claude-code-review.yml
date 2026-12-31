@@ -18,23 +18,13 @@ jobs:
       contents: read
       pull-requests: write
     outputs:
-      label: ${{ steps.floor.outputs.label }}
+      labels: ${{ steps.labeler.outputs.all-labels }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-
       - name: Label the floor from changed paths
-        id: floor
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          label=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | scripts/review-floor.sh)
-          echo "label=$label" >> "$GITHUB_OUTPUT"
-          scripts/apply-review-label.sh "$PR" "$label"
+        id: labeler
+        uses: actions/labeler@v7
+        with:
+          sync-labels: true
 
   claude-review:
     # dependabot が起こした実行にはトークンのシークレットが渡らず、Action も bot を拒むので飛ばす
@@ -92,32 +82,33 @@ jobs:
     if: needs.claude-review.outputs.result != ''
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pull-requests: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-
       - name: Raise the label above the floor
+        uses: actions/github-script@v9
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          FLOOR: ${{ needs.review-floor.outputs.label }}
+          LABELS: ${{ needs.review-floor.outputs.labels }}
           RESULT: ${{ needs.claude-review.outputs.result }}
-        run: |
-          level=$(jq -r '.level' <<<"$RESULT")
-          reason=$(jq -r '.reason' <<<"$RESULT")
-          {
-            echo "floor: $FLOOR"
-            echo "claude-review: $level"
-            echo
-            echo "$reason"
-          } >> "$GITHUB_STEP_SUMMARY"
-          case "$FLOOR/$level" in
-          review:none/review:optional | review:none/review:required | review:optional/review:required)
-            scripts/apply-review-label.sh "$PR" "$level"
-            ;;
-          esac
+        with:
+          script: |
+            const order = ['review:none', 'review:optional', 'review:required'];
+            const floor = process.env.LABELS.split(',').find(l => order.includes(l));
+            const {level, reason} = JSON.parse(process.env.RESULT);
+            await core.summary
+              .addRaw(`floor: ${floor}\n\nclaude-review: ${level}\n\n${reason}\n`)
+              .write();
+            if (order.indexOf(level) <= order.indexOf(floor)) {
+              return;
+            }
+            const issue = {...context.repo, issue_number: context.issue.number};
+            await github.rest.issues.addLabels({...issue, labels: [level]});
+            for (const name of order.filter(l => l !== level)) {
+              try {
+                await github.rest.issues.removeLabel({...issue, name});
+              } catch (error) {
+                // 付いていないラベルを外そうとすると 404 になる
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+            }
