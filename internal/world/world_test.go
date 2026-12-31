@@ -82,3 +82,16 @@ func TestWorld_ResetForNewGame(t *testing.T) {
 	require.True(t, w.ECS.Alive(singleton), "シングルトンは作り直される")
 	assert.True(t, w.Components.GameLog.Has(singleton), "シングルトンの構成が揃っている")
 }
+
+func TestInitWorld_設定をリソースに置き言語をシングルトンの種にする(t *testing.T) {
+	t.Parallel()
+	cfg := newTestConfig()
+	cfg.User.Language = "ja"
+	w, err := InitWorld(&gc.Components{}, cfg)
+	require.NoError(t, err)
+
+	assert.Same(t, cfg, w.Resources.Config)
+	settings := w.Components.UserSettings.Get(w.Resources.SingletonEntity)
+	require.NotNil(t, settings)
+	assert.Equal(t, "ja", settings.Language)
+}
