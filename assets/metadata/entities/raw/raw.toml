@@ -10851,7 +10851,7 @@
         grade = 1
 
     [[items.deployable.stats]]
-      amount = 20
+      amount = 8
       stat = "rotation"
 
 [[items]]
