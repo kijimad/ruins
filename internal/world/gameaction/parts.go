@@ -22,66 +22,60 @@ var (
 )
 
 // MountCheck は actor が部品 part を車体から外すか車体へ付けるのに要る物を確かめる。要る物は部品ごとの行の mount で、
-// 外すのにも付けるのにも同じ物を使う。part が部品でなければ ok は偽
+// 外すのにも付けるのにも同じ物を使う。mount を持たない部品は何も要らない。part が部品でなければ ok は偽
 func MountCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
-	if !world.Components.VehicleFrame.Has(part) {
+	if !world.Components.Deployable.Has(part) {
 		return RequirementCheck{}, false
 	}
-	req := world.Components.VehicleFrame.Get(part).Mount
+	req := world.Components.Deployable.Get(part).Mount
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
-// RemovePart は actor が車体の部品 frame を外し、耐久を持ったまま actor のバックパックへ入れる。
-// 車体に付いた部品でないか、要る物が揃っていないか、部品の上に設備が載っていれば何も変えずに error を返す
-func RemovePart(world w.World, actor, frame ecs.Entity) error {
-	check, ok := MountCheck(world, actor, frame)
-	if !ok || !query.IsPlacedFrame(world, frame) {
+// RemovePart は actor が車体の部品 part を外し、耐久を持ったまま actor のバックパックへ入れる。
+// 車体に付いた部品でないか、要る物が揃っていないか、収納に中身が残っていれば何も変えずに error を返す
+func RemovePart(world w.World, actor, part ecs.Entity) error {
+	check, ok := MountCheck(world, actor, part)
+	if !ok || !query.IsPlacedPart(world, part) {
 		return errNotPart
 	}
 	if !check.Met() {
 		return errCannotMount
 	}
-	if _, onTop := query.FacilityAt(world, world.Components.GridElement.Get(frame).Coord); onTop {
-		return lifecycle.ErrFrameUnderFacility
+	if len(query.GetStorageItems(world, part)) > 0 {
+		return lifecycle.ErrFacilityNotEmpty
 	}
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return err
 	}
-	return lifecycle.RemoveFrame(world, frame, actor)
+	return lifecycle.RemoveFacility(world, part, actor)
 }
 
-// InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord の空いたマスへ付ける。
-// 要る物が揃っていないか、actor の持ち物でないか、マスに合わない部品か、マスに部品か物があれば何も変えずに error を返す
+// InstallPart は actor がバックパックの部品 item を、vehicle の車体の coord のマスへ付ける。
+// 要る物が揃っていないか、actor の持ち物でないか、そのマスで item の付く場所が空いていなければ何も変えずに error を返す
 func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	check, ok := MountCheck(world, actor, item)
-	if !ok {
+	if !ok || !world.Components.LocationInBackpack.Has(item) || world.Components.LocationInBackpack.Get(item).Owner != actor {
 		return errNotPart
 	}
 	if !check.Met() {
 		return errCannotMount
 	}
-	if !world.Components.LocationInBackpack.Has(item) || world.Components.LocationInBackpack.Get(item).Owner != actor {
-		return lifecycle.ErrNotFrame
-	}
-	slot, inBody := query.SlotAt(world, vehicle, coord)
-	if !inBody || slot.Frame != world.Components.ItemSource.Get(item).ID {
-		return lifecycle.ErrFrameKindMismatch
-	}
-	if !query.NewBodyView(world, vehicle).SlotMissing(coord) {
-		return lifecycle.ErrSlotFilled
+	if !lifecycle.PartLocationFree(world, vehicle, item, coord) {
+		return lifecycle.ErrLocationTaken
 	}
 	if err := consumeRequirements(world, actor, check); err != nil {
 		return err
 	}
-	return lifecycle.InstallFrame(world, vehicle, item, actor, coord)
+	_, err := lifecycle.PlaceFacility(world, vehicle, item, coord)
+	return err
 }
 
 // WeldCheck は actor が部品 part を溶接するのに要る物を確かめる。part が溶接で直せる部品でなければ ok は偽
 func WeldCheck(world w.World, actor, part ecs.Entity) (RequirementCheck, bool) {
-	if !world.Components.VehicleFrame.Has(part) || world.Components.VehicleFrame.Get(part).Weld == nil {
+	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Weld == nil {
 		return RequirementCheck{}, false
 	}
-	req := *world.Components.VehicleFrame.Get(part).Weld
+	req := *world.Components.Deployable.Get(part).Weld
 	return CheckRequirements(world, actor, req, query.ToolGradesInReach(world, actor)), true
 }
 
@@ -96,7 +90,10 @@ func WeldPart(world w.World, actor, part ecs.Entity) error {
 	if !withinWork(world, actor, part) {
 		return errNotPart
 	}
-	// 部品の行は耐久を必ず持つ。CUE の deployable.frame の条件で守る
+	// 溶接で直せる部品は耐久を持つ。耐久を持たない部品は直す耐久が無い
+	if !world.Components.Charge.Has(part) {
+		return errNotWeldable
+	}
 	charge := world.Components.Charge.Get(part)
 	if charge.Current >= charge.Max {
 		return ErrPartIntact
@@ -117,7 +114,7 @@ func withinWork(world w.World, actor, part ecs.Entity) bool {
 		return world.Components.LocationInBackpack.Get(part).Owner == actor
 	}
 	vehicle, ok := query.FacilityVehicle(world, part)
-	if !ok || !query.IsPlacedFrame(world, part) || !world.Components.GridElement.Has(actor) {
+	if !ok || !query.IsPlacedPart(world, part) || !world.Components.GridElement.Has(actor) {
 		return false
 	}
 	return query.InVehicleBody(world, vehicle, world.Components.GridElement.Get(actor).Coord)

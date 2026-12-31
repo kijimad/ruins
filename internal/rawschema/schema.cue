@@ -231,21 +231,42 @@ import (
 
 // 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 #Deployable: {
+	// 車体のマスのどこに付くか。同じマスでは場所ごとに1つまで付く
+	location!: #PartLocation
+	// 付いていると乗り物が持つ働き。乗り物の行の drive がこの数を求める
+	provides?: [...#PartRoleId]
+	if provides != _|_ {
+		provides_ref: [for x in provides {_partRoleIDs[x]}] @rawgen(-)
+	}
+
+	// 車体から外すのにも付けるのにも要る物。省くと何も要らない
+	mount?: #Requirements
+	// 耐久を満たすのに要る物。省くと溶接で直せない
+	weld?:    #Requirements
 	storage?: #StorageRaw
-	// 車体の枠。置いたマスが車体になる
-	frame?: #VehicleFrame
 	// 点けている間に照らす
 	lightSource?: #LightSource
 	// 点けている間に暖める
 	heatSource?: #HeatSource
 }
 
-// 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が尽きた部品は消え、部品の欠けた乗り物は運転できない
-#VehicleFrame: {
-	// 車体から外すのにも、車体の空いたマスへ付けるのにも要る物
-	mount!: #Requirements
-	// 外さずにその場で耐久を満たすのに要る物。省くと溶接で直せない
-	weld?: #Requirements
+// 部品の付く場所。下は車輪、真ん中は座席や収納や灯り、動力はペダルのような動かす仕組み
+#PartLocation: "under" | "center" | "engine" @rawgen(prefix)
+
+// 部品の働き。raw の partRoles の行で、乗り物の行の drive が数を求める
+#PartRole: {
+	id!:   #PartRoleId
+	name!: #EntityName
+}
+
+// 部品の働きの行の id
+#PartRoleId: #TableId @rawgen(defined)
+
+// 運転に要る働き1つと、その数
+#DriveRequirement: {
+	role!:    #PartRoleId
+	role_ref: _partRoleIDs[role] @rawgen(-)
+	count!:   int & >=1
 }
 
 // 器用さ。クリティカル率に影響する
@@ -1096,20 +1117,26 @@ import (
 	id!:          #VehicleId
 	name!:        #EntityName
 	description!: #EntityDescription
-	// 車体のマス。形はこの行で決まり、遊びの中で変えない。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。
-	// 帯の形の条件を守るため30マスを超えない
+	// 車体のマス。形はこの行で決まり、遊びの中で変えない。マスにはいつもフレームがあり、部品はその上に付ける。
+	// 先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
 	body!:     [...#VehicleBodyTile] & [_, ...]
 	body_fits: true & len(body) <= 30 @rawgen(-)
+	// 車体のどのマスにも敷くフレームの絵。シートは field
+	frameSpriteKey!: #SpriteKey
+	// 運転に要る働きと数。付いた部品の provides を数えて足りれば走れる。省くといつでも走れる
+	drive?: [...#DriveRequirement]
 	// 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
 	energyStore?: #EnergyStore & {max!: _}
 }
 
-// 車体の1マス。frame を持つ装着アイテムを置く
+// 車体の1マス。parts は生まれたときに付いている部品で、車体に付ける物の行を並べる
 #VehicleBodyTile: {
-	dx!:       int
-	dy!:       int
-	frame!:    #ItemId
-	frame_ref: _itemIDs[frame] @rawgen(-)
+	dx!:    int
+	dy!:    int
+	parts?: [...#ItemId]
+	if parts != _|_ {
+		parts_ref: [for x in parts {_itemIDs[x]}] @rawgen(-)
+	}
 }
 
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
@@ -1268,8 +1295,8 @@ import (
 		charge!: _ @rawgen(-)
 	}
 
-	// 車体の枠は耐久を部品の傷みに使う
-	if deployable != _|_ if deployable.frame != _|_ {
+	// 車体に付ける物は耐久を持つ。ためる物は耐久と同じ残りの表示を使うので持たない
+	if deployable != _|_ if energyStore == _|_ {
 		charge!: _ @rawgen(-)
 	}
 
@@ -1853,6 +1880,7 @@ import (
 	freshnessStages?:  [...#FreshnessStage]
 	materials?:        [...#Material]
 	toolCategories?:   [...#ToolCategory]
+	partRoles?:        [...#PartRole]
 	ammoKinds?:        [...#AmmoKind]
 	zones?:            [...#Zone]
 	timesOfDay?:       [...#TimeOfDay]
@@ -1890,6 +1918,7 @@ import (
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
 	facilityIds_unique:       {for i, x in facilities {(x.id): i}}         @rawgen(-)
 	toolCategoryIds_unique:   {for i, x in toolCategories {(x.id): i}}     @rawgen(-)
+	partRoleIds_unique:       {for i, x in partRoles {(x.id): i}}          @rawgen(-)
 	ammoKindIds_unique:       {for i, x in ammoKinds {(x.id): i}}          @rawgen(-)
 	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)
 	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
@@ -2018,7 +2047,7 @@ import (
 	level!: #SkillLevel & >=1
 }
 
-// 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、傷んだ枠を持つ vehicle の乗り物として置き換わる
+// 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、部品の欠けた vehicle の乗り物として置き換わる
 #Wreck: {
 	vehicle!:    #VehicleId
 	vehicle_ref: _vehicleIDs[vehicle] @rawgen(-)

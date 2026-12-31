@@ -209,25 +209,25 @@ func TestCollectObjects_柵は描けるマスの隣とだけつなぐ(t *testing
 	}
 }
 
-func TestCollectObjects_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
+func TestCollectObjects_床に落とした部品のアイテムは描き付けた部品は描かない(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
-		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"bicycle_wheel": {Width: 32, Height: 32}}},
 	})
-	_, err := lifecycle.SpawnVehicle(world, "cube", center)
+	_, err := lifecycle.SpawnVehicle(world, "bicycle", center)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
+	_, err = lifecycle.SpawnFieldItem(world, "bicycle_wheel", center.X+3, center.Y, 1)
 	require.NoError(t, err)
 
 	sys := &RenderSpriteSystem{}
 	sys.vehicle.update(world)
 	draws := sys.collectObjects(world, nil, view, visible, nil, nil)
 
-	require.Len(t, draws, 1, "絵があるのは枠だけ。車体の12枚の枠は甲板で描き、落とした1枚だけ積む")
+	require.Len(t, draws, 1, "自転車に付いた2つの車輪は甲板で描き、落とした1つだけ積む")
 	assert.Equal(t, []any{fitRect(32, 32, 28, 25, 1, 1), drawLayerStanding}, []any{draws[0].geo, draws[0].layer})
 }
 
@@ -256,25 +256,29 @@ func TestCollectVehicleDecks(t *testing.T) {
 		}
 	})
 
-	t.Run("欠けた部品のマスには、付く部品の絵を薄く敷く", func(t *testing.T) {
+	t.Run("マスごとにフレームを敷き、その上に部品を付く場所の下から重ね、欠けたマスはフレームだけになる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
-			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"bicycle_front": {Width: 32, Height: 32}, "bicycle_rear": {Width: 32, Height: 32}}},
-		})
+		keys := []string{"bicycle_frame", "bicycle_wheel", "bicycle_saddle", "bicycle_pedals"}
+		sprites := map[string]gc.Sprite{}
+		for i, k := range keys {
+			sprites[k] = gc.Sprite{X: i * 32, Width: 32, Height: 32}
+		}
+		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{"field": {Texture: gc.Texture{Image: ebiten.NewImage(32*len(keys), 32)}, Sprites: sprites}})
 		bike, err := lifecycle.SpawnVehicle(world, "bicycle", center)
 		require.NoError(t, err)
-		lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, bike)[1]})
+		lifecycle.Destroy(world, query.PartsAt(world, bike, center))
 
 		sys := &RenderSpriteSystem{}
 		sys.vehicle.update(world)
 		draws := sys.collectVehicleDecks(world, nil, view, visible)
 
-		alphas := make([]float64, 0, len(draws))
+		got := make([]string, 0, len(draws))
 		for _, d := range draws {
-			alphas = append(alphas, d.alpha)
+			got = append(got, keys[d.src.Min.X/32])
 		}
-		assert.Equal(t, []float64{1, missingPartAlpha}, alphas, "付いた前の部品は濃く、欠けた後ろの部品は薄く敷く")
+		assert.Equal(t, []string{"bicycle_frame", "bicycle_frame", "bicycle_wheel", "bicycle_pedals", "bicycle_saddle"}, got,
+			"前のマスは車輪を外したのでフレームだけ、後ろのマスはフレームの上に車輪、ペダル、座席")
 	})
 
 	t.Run("描く矩形の外の車体は積まない", func(t *testing.T) {
@@ -331,7 +335,7 @@ func TestIsWall(t *testing.T) {
 	}
 }
 
-func TestCollectShadows_車体の枠は影を落とさず設備だけが影を落とす(t *testing.T) {
+func TestCollectShadows_車体に付いた部品は甲板なので影を落とさない(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
@@ -353,8 +357,7 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 
 	assert.Equal(t, []spriteDraw{
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 3.125, 3.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
-		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
-	}, draws, "プレイヤーと、車体では設備を置いたマスだけに影を落とす")
+	}, draws, "プレイヤーだけが影を落とし、車体に付けた収納は甲板に描くので影を落とさない")
 }
 
 func TestCollectShadows_壁の影は見えている南の床にだけ落とし甲板には落とさない(t *testing.T) {

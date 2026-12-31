@@ -36,7 +36,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Book:       &rawschema.Book{TotalEffort: 1, Skill: &rawschema.SkillBook{TargetSkill: "sword", MaxLevel: 1}},
 		}},
 		Vehicles: &[]rawschema.Vehicle{{
-			Id: "cube", Name: "Cube", Description: "Cube", Body: []rawschema.VehicleBodyTile{{Frame: "iron"}},
+			Id: "cube", Name: "Cube", Description: "Cube", FrameSpriteKey: "iron", Body: []rawschema.VehicleBodyTile{{Parts: &[]rawschema.ItemId{"iron"}}},
 		}},
 		Members: &[]rawschema.Member{{
 			Id: "slime", Name: "Slime", SpriteSheetName: "field", SpriteKey: "slime",
@@ -212,13 +212,19 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.RoadId("none")) }, "settlements.0.road_ref"},
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
-		{"乗り物の枠", func(r *rawschema.Raws) { (*r.Vehicles)[0].Body[0].Frame = "none" }, "vehicles.0.body.0.frame_ref"},
+		{"乗り物の部品", func(r *rawschema.Raws) { (*r.Vehicles)[0].Body[0].Parts = &[]rawschema.ItemId{"none"} }, "vehicles.0.body.0.parts_ref.0"},
 		{"残骸が置き換わる乗り物", func(r *rawschema.Raws) { (*r.Props)[0].Wreck = &rawschema.Wreck{Vehicle: "none"} }, "props.0.wreck.vehicle_ref"},
 		{"部品を付け外しするのに要る知識", func(r *rawschema.Raws) {
-			(*r.Items)[0].Deployable = &rawschema.Deployable{Frame: &rawschema.VehicleFrame{
-				Mount: rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}},
-			}}
-		}, "items.0.deployable.frame.mount.skills.0.id_ref"},
+			(*r.Items)[0].Deployable = &rawschema.Deployable{Location: rawschema.PartLocationCenter,
+				Mount: &rawschema.Requirements{Skills: &[]rawschema.SkillRequirement{{Id: "none", Level: 1}}},
+			}
+		}, "items.0.deployable.mount.skills.0.id_ref"},
+		{"部品の働き", func(r *rawschema.Raws) {
+			(*r.Items)[0].Deployable = &rawschema.Deployable{Location: rawschema.PartLocationUnder, Provides: &[]rawschema.PartRoleId{"none"}}
+		}, "items.0.deployable.provides_ref.0"},
+		{"運転に要る働き", func(r *rawschema.Raws) {
+			(*r.Vehicles)[0].Drive = &[]rawschema.DriveRequirement{{Role: "none", Count: 1}}
+		}, "vehicles.0.drive.0.role_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},

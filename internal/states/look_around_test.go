@@ -222,7 +222,7 @@ func TestPartLines(t *testing.T) {
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
-	rear := query.BodyFrames(world, bike)[1]
+	rear := query.PartsAt(world, bike, plane.Coord[consts.Tile]{X: 5, Y: 6})[0]
 	world.Components.Charge.Get(rear).Current = 12
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 3, 3)
 	require.NoError(t, err)

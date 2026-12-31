@@ -14,7 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
@@ -145,18 +144,33 @@ func (st *VehicleFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy
 	st.cursor = next.Sub(base)
 }
 
-// newVehicleTileMenuState は車体の設備の無いマスで、設備を置くか、部品を付け外しするかを選ぶメニューを開くファクトリを返す。
-// 設備は部品の付いた空きマスにだけ置ける
-func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile]) es.StateFactory[w.World] {
+// newVehicleTileMenuState は車体の coord のマスで、部品を付けるか、付いた部品ごとに外すか移すか溶接するかを選ぶメニューを開く
+// ファクトリを返す。move は部品を移し始める。点け消しは隣に立って行う
+func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile], move func(part ecs.Entity)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
-			var choices []Choice
-			if player, err := query.GetPlayerEntity(world); err == nil && len(query.BackpackDeployables(world, player)) > 0 && lifecycle.FacilityCellFree(world, vehicle, coord) {
-				choices = append(choices, Choice{Label: query.T(world, "Place facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
+			parts := query.PartsAt(world, vehicle, coord)
+			choices := make([]Choice, 0, 2+3*len(parts))
+			if player, err := query.GetPlayerEntity(world); err == nil && len(query.InstallableParts(world, player, vehicle, coord)) > 0 {
+				choices = append(choices, Choice{Label: query.T(world, "Install part"), Run: func(_ w.World) (es.Transition[w.World], error) {
 					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilitySelectState(vehicle, coord)}}, nil
 				}})
 			}
-			choices = append(choices, partChoices(world, vehicle, coord)...)
+			for _, part := range parts {
+				name := query.GetEntityName(part, world)
+				choices = append(choices, Choice{Label: query.T(world, "Remove %s", name), Run: func(world w.World) (es.Transition[w.World], error) {
+					return es.Transition[w.World]{Type: es.TransPop}, removePart(world, part)
+				}})
+				choices = append(choices, Choice{Label: query.T(world, "Move %s", name), Run: func(_ w.World) (es.Transition[w.World], error) {
+					move(part)
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}})
+				if weldable(world, part) {
+					choices = append(choices, Choice{Label: query.T(world, "Weld %s", name), Run: func(world w.World) (es.Transition[w.World], error) {
+						return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, part)
+					}})
+				}
+			}
 			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
 				return es.Transition[w.World]{Type: es.TransPop}, nil
 			}})
@@ -165,105 +179,24 @@ func newVehicleTileMenuState(vehicle ecs.Entity, coord plane.Coord[consts.Tile])
 	}
 }
 
-// newVehicleFacilityCellMenuState は車体の設備のマスで、移すか外すか、下の部品を直すかを選ぶメニューを開くファクトリを返す。
-// move は移し始める。点け消しは隣に立って行う
-func newVehicleFacilityCellMenuState(vehicle, facility ecs.Entity, move func()) es.StateFactory[w.World] {
-	return func() (es.State[w.World], error) {
-		return NewChoiceMenu(func(world w.World) (string, []Choice) {
-			parts := partChoices(world, vehicle, world.Components.GridElement.Get(facility).Coord)
-			choices := make([]Choice, 0, 3+len(parts))
-			choices = append(choices,
-				Choice{Label: query.T(world, "Move facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
-					move()
-					return es.Transition[w.World]{Type: es.TransPop}, nil
-				}},
-				Choice{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
-					if err := removeFacility(world, facility); err != nil {
-						return es.Transition[w.World]{}, err
-					}
-					return es.Transition[w.World]{Type: es.TransPop}, nil
-				}},
-			)
-			choices = append(choices, parts...)
-			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
-				return es.Transition[w.World]{Type: es.TransPop}, nil
-			}})
-			return query.GetEntityName(facility, world), choices
-		}), nil
+// weldable は部品 part が溶接で直せて、耐久が減っているかを返す
+func weldable(world w.World, part ecs.Entity) bool {
+	if !world.Components.Deployable.Has(part) || world.Components.Deployable.Get(part).Weld == nil || !world.Components.Charge.Has(part) {
+		return false
 	}
+	charge := world.Components.Charge.Get(part)
+	return charge.Current < charge.Max
 }
 
-// partChoices は車体の coord のマスの部品の選択肢を返す。部品が付いていて設備が載っていなければ外す、傷んでいて溶接で直せるなら溶接する。
-// 部品が欠けていれば付ける。要る物が揃わなければ、選んだときに足りない物をログで知らせて閉じる
-func partChoices(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []Choice {
-	frame, ok := query.FrameAt(world, vehicle, coord)
-	if !ok {
-		slot, inBody := query.SlotAt(world, vehicle, coord)
-		if !inBody {
-			return nil
-		}
-		return []Choice{{Label: query.T(world, "Install part"), Run: func(world w.World) (es.Transition[w.World], error) {
-			return chooseInstallPart(world, vehicle, slot)
-		}}}
-	}
-	var choices []Choice
-	// 設備の載った部品は外せないので、外す選択肢は設備の無いマスにだけ出す
-	if _, onTop := query.FacilityAt(world, coord); !onTop {
-		choices = append(choices, Choice{Label: query.T(world, "Remove part"), Run: func(world w.World) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransPop}, removePart(world, frame)
-		}})
-	}
-	charge := world.Components.Charge.Get(frame)
-	if world.Components.VehicleFrame.Get(frame).Weld != nil && charge.Current < charge.Max {
-		choices = append(choices, Choice{Label: query.T(world, "Weld part"), Run: func(world w.World) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransPop}, weldPart(world, frame)
-		}})
-	}
-	return choices
-}
-
-// chooseInstallPart はバックパックにあるマス slot に合う部品を、耐久の多い順に並べて選ばせる。1つも無ければログで知らせて閉じる
-func chooseInstallPart(world w.World, vehicle ecs.Entity, slot query.Slot) (es.Transition[w.World], error) {
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return es.Transition[w.World]{}, err
-	}
-	parts := query.MountableParts(world, player, slot.Frame)
-	if len(parts) == 0 {
-		name := gamelog.Tag("item", query.T(world, raw.ItemName(world.Resources.RawMaster, slot.Frame)))
-		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You have no %s.", name)).Log()
-		return es.Transition[w.World]{Type: es.TransPop}, nil
-	}
-	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) {
-		return NewChoiceMenu(func(world w.World) (string, []Choice) {
-			choices := make([]Choice, 0, len(parts)+1)
-			for _, part := range parts {
-				charge := world.Components.Charge.Get(part)
-				choices = append(choices, Choice{
-					Label: query.GetEntityName(part, world),
-					Value: fmt.Sprintf("%d/%d", charge.Current, charge.Max),
-					Run: func(world w.World) (es.Transition[w.World], error) {
-						return es.Transition[w.World]{Type: es.TransPop}, installPart(world, vehicle, part, slot.Coord)
-					},
-				})
-			}
-			choices = append(choices, Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
-				return es.Transition[w.World]{Type: es.TransPop}, nil
-			}})
-			return query.T(world, "Install part"), choices
-		}), nil
-	}}}, nil
-}
-
-// removePart はプレイヤーが部品 frame を外し、結果をログに出す
-func removePart(world w.World, frame ecs.Entity) error {
+// removePart はプレイヤーが部品 part を外し、結果をログに出す
+func removePart(world w.World, part ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return err
 	}
-	name := gamelog.Tag("item", query.GetEntityName(frame, world))
+	name := gamelog.Tag("item", query.GetEntityName(part, world))
 	logger := gamelog.New(query.GetGameLog(world))
-	check, ok := gameaction.MountCheck(world, player, frame)
+	check, ok := gameaction.MountCheck(world, player, part)
 	if !ok {
 		return nil
 	}
@@ -271,11 +204,11 @@ func removePart(world w.World, frame ecs.Entity) error {
 		logger.Markup(query.T(world, "Not enough to remove %s: %s", name, missingLabels(world, check))).Log()
 		return nil
 	}
-	if err := gameaction.RemovePart(world, player, frame); err != nil {
-		if !errors.Is(err, lifecycle.ErrFrameUnderFacility) {
+	if err := gameaction.RemovePart(world, player, part); err != nil {
+		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
 			return err
 		}
-		logger.Markup(query.T(world, "Remove the facility on %s first.", name)).Log()
+		logger.Markup(query.T(world, "Cannot remove: empty its contents first.")).Log()
 		return nil
 	}
 	logger.Markup(query.T(world, "You removed %s.", name)).Log()
@@ -299,7 +232,7 @@ func installPart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[cons
 		return nil
 	}
 	if err := gameaction.InstallPart(world, player, vehicle, part, coord); err != nil {
-		if !errors.Is(err, lifecycle.ErrSlotFilled) {
+		if !errors.Is(err, lifecycle.ErrLocationTaken) {
 			return err
 		}
 		logger.Markup(query.T(world, "Clear the way before installing %s.", name)).Log()
@@ -309,7 +242,7 @@ func installPart(world w.World, vehicle, part ecs.Entity, coord plane.Coord[cons
 	return nil
 }
 
-// weldPart はプレイヤーが部品 frame を溶接し、結果をログに出す
+// weldPart はプレイヤーが部品 frame を溶接し、結果をログに出す。設備の画面と持ち物の溶接するの動詞が使う
 func weldPart(world w.World, frame ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
@@ -343,32 +276,14 @@ func missingLabels(world w.World, check gameaction.RequirementCheck) string {
 	return strings.Join(missing, ", ")
 }
 
-// removeFacility は設備 prop を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
-func removeFacility(world w.World, prop ecs.Entity) error {
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return err
-	}
-	// 枠はマスの判定が設備として返さないので、ここへ来る設備で戻せないのは中身の残る収納だけ
-	if err := lifecycle.RemoveFacility(world, prop, player); err != nil {
-		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
-			return err
-		}
-		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "Cannot remove: empty its contents first.")).
-			Log()
-	}
-	return nil
-}
-
-// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くかを選び、
-// 設備なら移すか外すかを選ぶ
+// selectCell はカーソルのマスを決定する。部品を移しているなら、そのマスで部品の付く場所が空いていれば移す。そうでなければ、
+// 車体のマスなら部品を付けるか、付いた部品をどうするかを選ぶ
 func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.vehicle).Coord
 	coord := base.Add(st.cursor)
-	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), coord)
+	kind, _ := st.cellKindAt(world, query.NewBodyView(world, st.vehicle), coord)
 	if st.moving != gc.InvalidEntity {
-		if kind == hud.FacilityCellEmpty && lifecycle.FacilityCellFree(world, st.vehicle, coord) {
+		if lifecycle.PartLocationFree(world, st.vehicle, st.moving, coord) {
 			if err := lifecycle.MoveFacility(world, st.vehicle, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
@@ -378,63 +293,56 @@ func (st *VehicleFacilityMenuState) selectCell(world w.World) (es.Transition[w.W
 		return st.ConsumeTransition(), nil
 	}
 	switch kind {
-	case hud.FacilityCellEmpty:
+	case hud.FacilityCellEmpty, hud.FacilityCellUsed:
 		return es.Transition[w.World]{
 			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newVehicleTileMenuState(st.vehicle, coord)},
-		}, nil
-	case hud.FacilityCellUsed:
-		return es.Transition[w.World]{
-			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newVehicleFacilityCellMenuState(st.vehicle, facility, func() { st.moving = facility })},
+			NewStateFuncs: []es.StateFactory[w.World]{newVehicleTileMenuState(st.vehicle, coord, func(part ecs.Entity) { st.moving = part })},
 		}, nil
 	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
 	return st.ConsumeTransition(), nil
 }
 
-// cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
+// cellKindAt は coord のマスの見た目種別と、Used のとき一番上に重なる部品を返す。部品でない置物や落ちた物のあるマスは障害物
 func (st *VehicleFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
 	if !v.InBody(coord) {
 		return hud.FacilityCellOutside, ecs.Entity{}
 	}
-	if e, ok := v.FacilityAt(coord); ok {
+	if v.Obstructed(world, coord) {
+		return hud.FacilityCellBlocked, ecs.Entity{}
+	}
+	if e, ok := v.TopPart(coord); ok {
 		return hud.FacilityCellUsed, e
 	}
-	// 部品の欠けたマスは、部品を付けるために選べる空きにする
-	if v.CellFree(world, coord) || v.SlotMissing(coord) {
-		return hud.FacilityCellEmpty, ecs.Entity{}
-	}
-	return hud.FacilityCellBlocked, ecs.Entity{}
+	return hud.FacilityCellEmpty, ecs.Entity{}
 }
 
-// iconFor はマスに重ねるスプライトを返す。装着された設備だけ絵を持つ。
-func (st *VehicleFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKind, facility ecs.Entity) *ebiten.Image {
+// iconFor はマスに重ねるスプライトを返す。部品の付いたマスは一番上の部品の絵を持つ
+func (st *VehicleFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKind, part ecs.Entity) *ebiten.Image {
 	switch kind {
 	case hud.FacilityCellUsed:
-		return menuIcon(world, facility)
+		return menuIcon(world, part)
 	case hud.FacilityCellEmpty, hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
 	return nil
 }
 
-// cursorContent はカーソルのマスの内容名を返す
+// cursorContent はカーソルのマスに付いた部品の名前と耐久を、付く場所の下から並べて返す
 func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) string {
 	if st.moving != gc.InvalidEntity {
 		return query.T(world, "Choose where to move it")
 	}
-	kind, facility := st.cellKindAt(world, v, coord)
+	kind, _ := st.cellKindAt(world, v, coord)
 	switch kind {
 	case hud.FacilityCellUsed:
-		return query.GetEntityName(facility, world)
-	case hud.FacilityCellEmpty:
-		frame, ok := query.FrameAt(world, st.vehicle, coord)
-		if !ok {
-			slot, _ := query.SlotAt(world, st.vehicle, coord)
-			return query.T(world, "Missing %s", query.T(world, raw.ItemName(world.Resources.RawMaster, slot.Frame)))
+		parts := query.PartsAt(world, st.vehicle, coord)
+		names := make([]string, len(parts))
+		for i, part := range parts {
+			names[i] = partLabel(world, part)
 		}
-		charge := world.Components.Charge.Get(frame)
-		return query.T(world, "Empty, %s %d/%d", query.GetEntityName(frame, world), charge.Current, charge.Max)
+		return strings.Join(names, ", ")
+	case hud.FacilityCellEmpty:
+		return query.T(world, "Empty")
 	case hud.FacilityCellOutside:
 		return ""
 	default:
@@ -442,8 +350,25 @@ func (st *VehicleFacilityMenuState) cursorContent(world w.World, v query.BodyVie
 	}
 }
 
-// VehicleFacilitySelectState は空きマスへ装着する装着アイテムを選ぶメニュー。モジュール選択と同型で、
-// バックパックの装着アイテムを並べ、選ぶと coord へ装着して閉じる。
+// partLabel は部品の名前に、耐久を持てばその残りを添えて返す
+func partLabel(world w.World, part ecs.Entity) string {
+	if text := chargeText(world, part); text != "" {
+		return query.GetEntityName(part, world) + " " + text
+	}
+	return query.GetEntityName(part, world)
+}
+
+// chargeText は耐久の残りと上限を返す。耐久を持たなければ空
+func chargeText(world w.World, e ecs.Entity) string {
+	if !world.Components.Charge.Has(e) {
+		return ""
+	}
+	charge := world.Components.Charge.Get(e)
+	return fmt.Sprintf("%d/%d", charge.Current, charge.Max)
+}
+
+// VehicleFacilitySelectState は車体のマスへ付ける部品を選ぶメニュー。モジュール選択と同型で、
+// バックパックの部品のうちそのマスで付く場所が空いている物を並べ、選ぶと coord へ付けて閉じる。
 type VehicleFacilitySelectState struct {
 	es.BaseState[w.World]
 
@@ -456,7 +381,7 @@ var _ es.State[w.World] = &VehicleFacilitySelectState{}
 
 // VehicleFacilitySelectProps は装着アイテム選択の表示 props
 type VehicleFacilitySelectProps struct {
-	Candidates []ecs.Entity // 装着できる装着アイテム。プレイヤーのバックパックから集める
+	Candidates []ecs.Entity // 付けられる部品。プレイヤーのバックパックから集める
 }
 
 // newVehicleFacilitySelectState は coord への装着アイテム選択を開くファクトリを返す
@@ -490,7 +415,7 @@ func (st *VehicleFacilitySelectState) Fetch(world w.World) (VehicleFacilitySelec
 	if err != nil {
 		return VehicleFacilitySelectProps{}, fmt.Errorf("vehicle facility select: %w", err)
 	}
-	return VehicleFacilitySelectProps{Candidates: query.BackpackDeployables(world, player)}, nil
+	return VehicleFacilitySelectProps{Candidates: query.InstallableParts(world, player, st.vehicle, st.coord)}, nil
 }
 
 // Menu は単一リストの構成を返す
@@ -503,11 +428,11 @@ func (st *VehicleFacilitySelectState) ViewUI(world w.World, env menuloop.Env, pr
 	res := env.Frame.UI
 	rows := make([]menuframe.Row, 0, len(props.Candidates))
 	for _, entity := range props.Candidates {
-		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
+		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world)), styled.TextCell(chargeText(world, entity))}})
 	}
-	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
+	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name(), styled.Num()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy"), ItemsPerPage: cursor.PageSize}, res)
-	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose facility"), list, keybind.HelpHint(env.Translate), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Install part"), list, keybind.HelpHint(env.Translate), pager)
 }
 
 // DoAction はActionを実行する。選択で装着して閉じる
@@ -525,12 +450,11 @@ func (st *VehicleFacilitySelectState) DoAction(world w.World, action inputmapper
 	}
 }
 
-// placeFacilityChoice は候補一覧の idx を coord へ装着する。範囲外の idx は装着せず nil を返す。
-// 画面の選択状態から装着を切り出し、UI ループを介さずに装着ロジックを試験できるようにする。
+// placeFacilityChoice は候補一覧の idx の部品を coord へ付ける。範囲外の idx は付けず nil を返す。
+// 画面の選択状態から付けることを切り出し、UI ループを介さずに試験できるようにする。
 func placeFacilityChoice(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile], candidates []ecs.Entity, idx int) error {
 	if idx < 0 || idx >= len(candidates) {
 		return nil
 	}
-	_, err := lifecycle.PlaceFacility(world, vehicle, candidates[idx], coord)
-	return err
+	return installPart(world, vehicle, candidates[idx], coord)
 }

@@ -36,16 +36,16 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.True(t, ok)
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", at)
 	require.NoError(t, err)
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
 	var placedAt plane.Coord[consts.Tile]
 	found := false
 	for _, c := range query.BodyTiles(world, vehicle) {
-		if !found && lifecycle.FacilityCellFree(world, vehicle, c) {
+		if !found && lifecycle.PartLocationFree(world, vehicle, item, c) {
 			placedAt, found = c, true
 		}
 	}
 	require.True(t, found, "前提: 車体に空いたマスがある")
-	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
-	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, vehicle, item, placedAt)
 	require.NoError(t, err)
 	before := fieldProps(world)
@@ -62,7 +62,7 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	assert.Equal(t, before, fieldProps(fresh), "地上へ戻っても作り直さず、置き物が増えも減りもしない")
 	var deployable []bool
 	for _, e := range query.GetEntitiesAt(fresh, placedAt.X, placedAt.Y) {
-		if fresh.Components.Prop.Has(e) && !fresh.Components.VehicleFrame.Has(e) {
+		if fresh.Components.Prop.Has(e) {
 			deployable = append(deployable, fresh.Components.Deployable.Has(e))
 		}
 	}

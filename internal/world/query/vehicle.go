@@ -9,7 +9,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -88,27 +87,39 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// MountableParts は owner のバックパックにある種類 frame の部品を、耐久の多い順に返す。耐久が同じなら実体の id の順
-func MountableParts(world w.World, owner ecs.Entity, frame rawschema.ItemId) []ecs.Entity {
+// InstallableParts は owner のバックパックにある部品のうち、vehicle の車体の coord のマスへ付けられる物を、名前と耐久の
+// 多い順に返す。付けられるのは、そのマスで付く場所が空いている部品
+func InstallableParts(world w.World, owner, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []ecs.Entity {
+	view := NewBodyView(world, vehicle)
 	var out []ecs.Entity
-	q := ecs.NewFilter3[gc.LocationInBackpack, gc.VehicleFrame, gc.ItemSource](world.ECS).Query()
-	for q.Next() {
-		loc, _, src := q.Get()
-		if loc.Owner == owner && src.ID == frame {
-			out = append(out, q.Entity())
+	for _, e := range BackpackDeployables(world, owner) {
+		if view.LocationFree(world, coord, world.Components.Deployable.Get(e).Location) {
+			out = append(out, e)
 		}
 	}
 	slices.SortFunc(out, func(a, b ecs.Entity) int {
-		return cmp.Or(cmp.Compare(world.Components.Charge.Get(b).Current, world.Components.Charge.Get(a).Current), cmp.Compare(a.ID(), b.ID()))
+		return cmp.Or(
+			cmp.Compare(world.Components.ItemSource.Get(a).ID, world.Components.ItemSource.Get(b).ID),
+			cmp.Compare(remainingCharge(world, b), remainingCharge(world, a)),
+			cmp.Compare(a.ID(), b.ID()),
+		)
 	})
 	return out
 }
 
-// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
+// remainingCharge は e の耐久の残りを返す。耐久を持たなければ0
+func remainingCharge(world w.World, e ecs.Entity) int {
+	if !world.Components.Charge.Has(e) {
+		return 0
+	}
+	return world.Components.Charge.Get(e).Current
+}
+
+// BackpackDeployables はプレイヤーのバックパックにある、車体に付ける部品を返す。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
 func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	var items []ecs.Entity
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Without(ecs.C[gc.VehicleFrame]()).Query()
+	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.LocationInBackpack.Get(e).Owner == player {
@@ -118,14 +129,11 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。
-// フィールドに装着されている Deployable だけを対象にするので、grass など装着でない prop は撤去できない。
+// FacilityAt は指定タイルのフィールドに付いた部品を1つ返す。
+// フィールドに付いている Deployable だけを対象にするので、grass など部品でない prop は撤去できない。
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
 func FacilityAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.VehicleFrame.Has(e) {
-			continue
-		}
 		if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e) {
 			return e, true
 		}
@@ -277,7 +285,7 @@ var (
 )
 
 // CanOpenVehicleMenu は coord に立つ者が vehicle のメニューを開けるかを返す。開けなければ理由を返す。
-// 開けるのは停めた乗り物の車体のマスに立つときだけ。この乗り物を運転している間に枠を動かすと、運転する者が車体から外れうる。
+// 開けるのは停めた乗り物の車体のマスに立つときだけ。この乗り物を運転している間に部品を動かさない。
 // ほかの乗り物を運転している間も開ける。車体どうしは重ならないので、運転する者が停めた車体のマスに立つことは無い
 func CanOpenVehicleMenu(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.Deployed.Has(vehicle) {

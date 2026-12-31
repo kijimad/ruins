@@ -37,14 +37,14 @@ func TestVehicleViewUpdate_設備のマスに印を付け枠の絵を床にす�
 	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
 
-func TestVehicleViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
+func TestVehicleViewUpdate_車体のマスに落とした部品があっても床はフレームの絵で部品にしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	vehicle, err := lifecycle.SpawnVehicle(world, "cube", center)
 	require.NoError(t, err)
 	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
-	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
+	dropped, err := lifecycle.SpawnFieldItem(world, "bicycle_wheel", at.X, at.Y, 1)
 	require.NoError(t, err)
 	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
 	require.True(t, query.InVehicleBody(world, vehicle, at))
@@ -52,7 +52,7 @@ func TestVehicleViewUpdate_置いた枠の上に落とした枠があっても�
 	var v vehicleView
 	v.update(world)
 
-	assert.Equal(t, "cube_frame", v.tiles[at].floor.SpriteKey)
+	assert.Equal(t, []any{"cube_frame", 0}, []any{v.tiles[at].floor.SpriteKey, len(v.tiles[at].parts)})
 }
 
 func TestVehicleView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {

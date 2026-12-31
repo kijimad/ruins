@@ -3,6 +3,7 @@ package components
 import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -64,7 +65,7 @@ type Visibility struct {
 // Renderable はフィールド上で描画できる
 type Renderable struct{}
 
-// Vehicle は乗り物であることを示す。位置は車体の1マスで、そこから上下左右につながる枠が車体になる。
+// Vehicle は乗り物であることを示す。位置は車体の1マスで、車体のマスは乗り物の行の形を Facing へ回して位置へずらしたもの。
 // 燃料タンクは EnergyStore で持ち、持たない乗り物は燃料を使わない。
 // 乗り物は、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
 type Vehicle struct {
@@ -81,18 +82,17 @@ type VehicleModule struct {
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
-// VehicleFrame は車体の枠の部品に付く。車体のマスは乗り物の行の形で決まり、部品はそのマスに1つずつ付く。
-// 耐久は Charge に持つ。Mount は車体から外すのにも付けるのにも要る物で、部品ごとに違う。Weld は耐久を満たすのに要る物で、
-// nil なら溶接で直せない
-type VehicleFrame struct {
-	Mount Requirements
-	Weld  *Requirements
+// Deployable は乗り物の車体のマスに付ける部品であることを表す。車輪も座席も収納も灯りも同じ部品で、設備の効果は付けた実体が
+// 持つコンポーネントに内在する。付けても実体を削除せずロケーションを移すだけ。付け外しは設備画面からのみ行い、
+// フィールドで歩いて拾えないよう拾得から除外する。同じマスでは Location ごとに1つまで付く。Provides は付いていると乗り物が
+// 持つ働きで、乗り物の行の drive が数を求める。Mount は外すのにも付けるのにも要る物。Weld は耐久を満たすのに要る物で、
+// nil なら溶接で直せない。耐久は Charge に持つ
+type Deployable struct {
+	Location rawschema.PartLocation
+	Provides []rawschema.PartRoleId
+	Mount    Requirements
+	Weld     *Requirements
 }
-
-// Deployable は乗り物の車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
-// 持つコンポーネントに内在する。装備品の実効 stat が装備品自身に内在するのと同じで、装着は実体を削除せず
-// ロケーションを移すだけ。装着・撤去は設備画面からのみ行い、フィールドで歩いて拾えないよう拾得から除外する。
-type Deployable struct{}
 
 // LocationInstalled は乗り物に装着したモジュールであることを示すロケーション。Backpack・Storage・
 // Equipped・Field・Stowed と排他。Owner は装着先の乗り物。装着関係を保存し、実効 stat は導出する。

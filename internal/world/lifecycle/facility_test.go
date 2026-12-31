@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -96,7 +97,7 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
 
-func TestFacilityCellFree_車体の外と設備のあるマスは空きとみなさない(t *testing.T) {
+func TestLocationFree_車体の外と設備のあるマスは空きとみなさない(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
@@ -105,27 +106,27 @@ func TestFacilityCellFree_車体の外と設備のあるマスは空きとみな
 	require.NoError(t, err)
 
 	got := []bool{
-		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 8, Y: 13}),
-		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 11, Y: 10}),
-		FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 10, Y: 10}),
+		query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 8, Y: 13}, rawschema.PartLocationCenter),
+		query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, rawschema.PartLocationCenter),
+		query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, rawschema.PartLocationCenter),
 	}
 	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、位置は設備があるので空きでない")
 }
 
-func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
+func TestLocationFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
-	require.True(t, FacilityCellFree(world, vehicle, coord), "敵を出す前は空いているはず")
+	require.True(t, query.NewBodyView(world, vehicle).LocationFree(world, coord, rawschema.PartLocationCenter), "敵を出す前は空いているはず")
 
 	_, err := SpawnEnemy(world, coord, "fireball")
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	assert.False(t, FacilityCellFree(world, vehicle, coord), "プレイヤー以外のキャラがいるマスは障害物")
+	assert.False(t, query.NewBodyView(world, vehicle).LocationFree(world, coord, rawschema.PartLocationCenter), "プレイヤー以外のキャラがいるマスは障害物")
 }
 
-func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t *testing.T) {
+func TestLocationFree_退避中ステージのpropは障害物にしない(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
 	prop, err := SpawnProp(world, "carpet", 9, 11)
@@ -133,33 +134,33 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 	world.Components.Suspended.Add(prop, &gc.Suspended{})
 	query.InvalidateSpatialIndex(world)
 
-	assert.True(t, FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 9, Y: 11}))
+	assert.True(t, query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 9, Y: 11}, rawschema.PartLocationCenter))
 }
 
-func TestFacilityCellFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
+func TestLocationFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
 	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.Nil(t, query.GetSpatialIndex(world))
 
-	assert.False(t, FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 9, Y: 11}), "マップの大きさが0のときは安全側に倒して空きなしにする")
+	assert.False(t, query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 9, Y: 11}, rawschema.PartLocationCenter), "マップの大きさが0のときは安全側に倒して空きなしにする")
 }
 
-func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {
+func TestLocationFree_壁のマスには装着できない(t *testing.T) {
 	t.Parallel()
 	world, vehicle := parkedVehicleWithPlayer(t)
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
-	require.True(t, FacilityCellFree(world, vehicle, coord), "壁を置く前は空いているはず")
+	require.True(t, query.NewBodyView(world, vehicle).LocationFree(world, coord, rawschema.PartLocationCenter), "壁を置く前は空いているはず")
 
 	_, err := SpawnTile(world, consts.TileNameWall, coord.X, coord.Y, nil)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	assert.False(t, FacilityCellFree(world, vehicle, coord), "壁のマスは空間索引で塞がっている")
+	assert.False(t, query.NewBodyView(world, vehicle).LocationFree(world, coord, rawschema.PartLocationCenter), "壁のマスは空間索引で塞がっている")
 }
 
-func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *testing.T) {
+func TestLocationFree_propは対象マスにあるときだけ塞ぐ(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name string
@@ -177,7 +178,7 @@ func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *test
 			require.NoError(t, err)
 			query.InvalidateSpatialIndex(world)
 
-			assert.Equal(t, tt.want, FacilityCellFree(world, vehicle, plane.Coord[consts.Tile]{X: 9, Y: 11}))
+			assert.Equal(t, tt.want, query.NewBodyView(world, vehicle).LocationFree(world, plane.Coord[consts.Tile]{X: 9, Y: 11}, rawschema.PartLocationCenter))
 		})
 	}
 }
@@ -272,33 +273,6 @@ func TestMoveFacility(t *testing.T) {
 	require.Error(t, MoveFacility(world, vehicle, storage, plane.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
 
 	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 10, Y: 10}}, []plane.Coord[consts.Tile]{world.Components.GridElement.Get(storage).Coord, world.Components.GridElement.Get(vehicle).Coord}, "設備だけが動き、乗り物の位置は動かない")
-}
-
-func TestFacility_枠は設備として置くことも移すことも戻すこともできない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	vehicle, err := SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	item, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
-	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
-	var placed ecs.Entity
-	for _, f := range query.BodyFacilities(world, vehicle) {
-		if query.IsPlacedFrame(world, f) && world.Components.GridElement.Get(f).Coord == (plane.Coord[consts.Tile]{X: 8, Y: 10}) {
-			placed = f
-		}
-	}
-	require.True(t, world.ECS.Alive(placed))
-
-	_, placeErr := PlaceFacility(world, vehicle, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
-	moveErr := MoveFacility(world, vehicle, placed, plane.Coord[consts.Tile]{X: 9, Y: 11})
-	removeErr := RemoveFacility(world, placed, player)
-
-	require.ErrorIs(t, placeErr, ErrFrameNotFacility)
-	require.ErrorIs(t, moveErr, ErrFrameNotFacility)
-	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
 func TestPlaceFacility_燃料を使う設備は持ち物の間もスイッチを持ち装着しても消えたまま(t *testing.T) {

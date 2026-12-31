@@ -347,22 +347,24 @@ func TestValidateDungeonPortals(t *testing.T) {
 func TestValidateVehicles(t *testing.T) {
 	t.Parallel()
 	items := &[]rawschema.Item{
-		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.VehicleFrame{}}},
+		{Id: "wheel", Deployable: &rawschema.Deployable{Location: rawschema.PartLocationUnder}},
+		{Id: "seat", Deployable: &rawschema.Deployable{Location: rawschema.PartLocationCenter}},
 		{Id: "stick"},
 	}
-	tile := func(dx, dy int, frame rawschema.ItemId) rawschema.VehicleBodyTile {
-		return rawschema.VehicleBodyTile{Dx: dx, Dy: dy, Frame: frame}
+	tile := func(dx, dy int, parts ...rawschema.ItemId) rawschema.VehicleBodyTile {
+		return rawschema.VehicleBodyTile{Dx: dx, Dy: dy, Parts: &parts}
 	}
 	tests := []struct {
 		name    string
 		body    []rawschema.VehicleBodyTile
 		wantErr error
 	}{
-		{name: "位置から上下左右につながる枠なら通る", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 1, "frame"), tile(-1, 1, "frame")}},
-		{name: "枠に装着できない物を指すとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 1, "stick")}, wantErr: errVehiclePartWrongKind},
-		{name: "先頭のマスが位置に無いとエラー", body: []rawschema.VehicleBodyTile{tile(0, 1, "frame"), tile(0, 0, "frame")}, wantErr: errVehicleBodyOrigin},
-		{name: "マスが重なるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(0, 0, "frame")}, wantErr: errVehicleBodyOverlap},
-		{name: "斜めにしか接しないマスがあるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "frame"), tile(1, 1, "frame")}, wantErr: errVehicleBodyDisconnected},
+		{name: "位置から上下左右につながるマスに、場所の違う部品を重ねるなら通る", body: []rawschema.VehicleBodyTile{tile(0, 0, "wheel", "seat"), tile(0, 1), tile(-1, 1, "wheel")}},
+		{name: "車体に付けられない物を指すとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0), tile(0, 1, "stick")}, wantErr: errVehiclePartWrongKind},
+		{name: "1マスに同じ場所の部品を2つ付けるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0, "wheel", "wheel")}, wantErr: errVehiclePartLocationTaken},
+		{name: "先頭のマスが位置に無いとエラー", body: []rawschema.VehicleBodyTile{tile(0, 1), tile(0, 0)}, wantErr: errVehicleBodyOrigin},
+		{name: "マスが重なるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0), tile(0, 0)}, wantErr: errVehicleBodyOverlap},
+		{name: "斜めにしか接しないマスがあるとエラー", body: []rawschema.VehicleBodyTile{tile(0, 0), tile(1, 1)}, wantErr: errVehicleBodyDisconnected},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

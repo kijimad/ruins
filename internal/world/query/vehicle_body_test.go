@@ -30,7 +30,7 @@ func at(x, y int) plane.Coord[consts.Tile] {
 	return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 }
 
-func TestBodyTiles_位置からつながる枠のマスが車体になる(t *testing.T) {
+func TestBodyTiles_行の形のマスが車体になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	vehicle := spawnTestVehicle(t, world, at(10, 10))
@@ -131,19 +131,19 @@ func TestTurnSweep_後ろへ長い車体の遠い角が通るマスを飛ばさ�
 	_, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
 	require.NoError(t, err)
 	// キューブの3×4の後ろへ、位置の列を12マス先まで伸ばした行にする
-	body := []rawschema.VehicleBodyTile{{Frame: "cube_frame"}}
+	body := []rawschema.VehicleBodyTile{{}}
 	for dy := range 4 {
 		for dx := -2; dx <= 0; dx++ {
 			if dx != 0 || dy != 0 {
-				body = append(body, rawschema.VehicleBodyTile{Dx: dx, Dy: dy, Frame: "cube_frame"})
+				body = append(body, rawschema.VehicleBodyTile{Dx: dx, Dy: dy})
 			}
 		}
 	}
 	for dy := 4; dy <= 12; dy++ {
-		body = append(body, rawschema.VehicleBodyTile{Dy: dy, Frame: "cube_frame"})
+		body = append(body, rawschema.VehicleBodyTile{Dy: dy})
 	}
 	raws := world.Resources.RawMaster
-	raws.Vehicles = &[]rawschema.Vehicle{{Id: "cube", Name: "Cube", Body: body}}
+	raws.Vehicles = &[]rawschema.Vehicle{{Id: "cube", Name: "Cube", FrameSpriteKey: "cube_frame", Body: body}}
 	world.Resources.RawMaster = raws
 	vehicle := spawnTestVehicle(t, world, at(10, 10))
 
@@ -240,7 +240,7 @@ func TestBodyBounds(t *testing.T) {
 	}
 }
 
-func TestBodyView_InBody_FacilityAt_車体のマスの設備だけ引く(t *testing.T) {
+func TestBodyView_InBody_TopPart_車体のマスの部品だけ引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
@@ -266,16 +266,15 @@ func TestBodyView_InBody_FacilityAt_車体のマスの設備だけ引く(t *test
 		[]bool{v.InBody(at(8, 13)), v.InBody(at(10, 10)), v.InBody(at(11, 10)), v.InBody(at(20, 10))},
 		"車体の外と他の乗り物の車体は車体のマスでない")
 
-	got, ok := v.FacilityAt(at(8, 13))
-	require.True(t, ok)
-	assert.Equal(t, storage, got)
-	got, ok = v.FacilityAt(at(10, 10))
-	require.True(t, ok)
-	assert.Equal(t, lamp, got, "乗り物の位置のマスの設備も引く")
-	_, ok = v.FacilityAt(at(9, 12))
-	assert.False(t, ok, "枠だけのマスは設備を返さない")
-	_, ok = v.FacilityAt(at(20, 10))
-	assert.False(t, ok, "他の乗り物の設備は車体の外なので引かない")
+	top := func(c plane.Coord[consts.Tile]) any {
+		e, ok := v.TopPart(c)
+		if !ok {
+			return nil
+		}
+		return e
+	}
+	assert.Equal(t, []any{storage, lamp, nil, nil}, []any{top(at(8, 13)), top(at(10, 10)), top(at(9, 12)), top(at(20, 10))},
+		"車体のマスの部品を引く。部品の無いマスと他の乗り物の車体のマスは引かない")
 }
 
 func TestVehicleBodyOverlapsRect(t *testing.T) {
@@ -372,25 +371,25 @@ func TestOnAnyVehicleBody_どれかの車体のマスか(t *testing.T) {
 	})
 }
 
-func TestMissingSlots_FrameAt_欠けた部品のマスと付いた部品を引く(t *testing.T) {
+func TestDriveShortfall_PartsAt_付いた部品の働きを数え足りない働きを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
 	require.NoError(t, err)
-	frames := query.BodyFrames(world, bike)
-	require.Len(t, frames, 2)
-	lifecycle.Destroy(world, []ecs.Entity{frames[1]})
+	rear := query.PartsAt(world, bike, at(10, 11))
+	require.Len(t, rear, 3)
+	lifecycle.Destroy(world, rear[:2])
 
-	front, ok := query.FrameAt(world, bike, at(10, 10))
-	_, rear := query.FrameAt(world, bike, at(10, 11))
-	assert.Equal(t, []any{[]query.Slot{{Coord: at(10, 11), Frame: "bicycle_rear"}}, frames[0], true, false, false}, []any{
-		query.MissingSlots(world, bike), front, ok, rear, query.Drivable(world, bike),
-	}, "後ろの部品が欠けると、後ろのマスが欠けたマスになり運転できない")
+	_, saddle := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationCenter)
+	_, pedals := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationEngine)
+	assert.Equal(t, []any{[]query.Shortfall{{Role: "wheel", Have: 1, Need: 2}, {Role: "pedals", Have: 0, Need: 1}}, true, false, false, 2}, []any{
+		query.DriveShortfall(world, bike), saddle, pedals, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
+	}, "後ろの車輪とペダルを外すと、車輪が1つとペダルが足りず運転できない。部品を外しても車体は2マス")
 }
 
-func TestBodySlots_行の形を前の向きへ回して位置へずらす(t *testing.T) {
+func TestBodySet_行の形を前の向きへ回して位置へずらす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
@@ -399,22 +398,25 @@ func TestBodySlots_行の形を前の向きへ回して位置へずらす(t *tes
 	require.NoError(t, err)
 	world.Components.Vehicle.Get(bike).Facing = plane.Coord[consts.Tile]{X: 1}
 
-	assert.Equal(t, []query.Slot{{Coord: at(10, 10), Frame: "bicycle_front"}, {Coord: at(9, 10), Frame: "bicycle_rear"}}, query.BodySlots(world, bike),
-		"東を向くと、後ろの半分は位置の西になる")
+	assert.Equal(t, query.TileSet{at(10, 10): true, at(9, 10): true}, query.BodySet(world, bike), "東を向くと、後ろの半分は位置の西になる")
 }
 
-func TestMountableParts_持ち物の同じ種類の部品を耐久の多い順に返す(t *testing.T) {
+func TestInstallableParts_付く場所が空いた部品だけを名前と耐久の多い順に返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, at(1, 1), "ash")
 	require.NoError(t, err)
-	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at(10, 10))
+	require.NoError(t, err)
+	worn, err := lifecycle.SpawnBackpackItem(world, "bicycle_saddle", 1)
 	require.NoError(t, err)
 	world.Components.Charge.Get(worn).Current = 5
-	good, err := lifecycle.SpawnBackpackItem(world, "bicycle_rear", 1)
+	good, err := lifecycle.SpawnBackpackItem(world, "bicycle_saddle", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnBackpackItem(world, "bicycle_front", 1)
+	_, err = lifecycle.SpawnBackpackItem(world, "bicycle_wheel", 1)
 	require.NoError(t, err)
 
-	assert.Equal(t, []ecs.Entity{good, worn}, query.MountableParts(world, player, "bicycle_rear"))
+	assert.Equal(t, []any{[]ecs.Entity{good, worn}, []ecs.Entity(nil)}, []any{
+		query.InstallableParts(world, player, bike, at(10, 10)), query.InstallableParts(world, player, bike, at(10, 11)),
+	}, "前のマスは車輪の場所が埋まり座席だけ付けられる。後ろのマスはどの場所も埋まっている")
 }

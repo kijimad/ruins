@@ -86,7 +86,7 @@ func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と
 	for _, f := range query.BodyFacilities(world, first) {
 		firstIDs[query.SourceIDOf(world, f)] = true
 	}
-	assert.Equal(t, map[string]bool{"deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
+	assert.Equal(t, map[string]bool{"deployable_storage": true}, firstIDs, "容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

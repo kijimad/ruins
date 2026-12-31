@@ -1980,8 +1980,6 @@ msgstr "空き"
 msgid "Occupied"
 msgstr "ふさがっている"
 
-msgid "Choose facility"
-msgstr "装着する設備を選ぶ"
 
 msgid "No items to deploy"
 msgstr "装着する物がない"
@@ -6467,20 +6465,10 @@ msgstr "燃料モジュール。乗り物に装着すると燃料タンクを広
 msgid "The fuel tank is full."
 msgstr "燃料タンクは満タンだ。"
 
-msgid "A steel frame that makes up the body of a cube."
-msgstr "キューブの車体をなす鋼の枠。"
 
-msgid "Cube Frame"
-msgstr "車体の枠"
 
-msgid "Place facility"
-msgstr "設備を置く"
 
-msgid "Remove facility"
-msgstr "設備を外す"
 
-msgid "Move facility"
-msgstr "設備を移す"
 
 msgid "Module"
 msgstr "拡張"
@@ -7391,17 +7379,9 @@ msgstr "前かごの付いた自転車。燃料が要らず、狭い所も通れ
 msgid "Broken Bicycle"
 msgstr "壊れた自転車"
 
-msgid "Bicycle Front"
-msgstr "自転車の前"
 
-msgid "The front half of a bicycle, with the handlebar and the front wheel."
-msgstr "自転車の前の半分。ハンドルと前輪が付いている"
 
-msgid "Bicycle Rear"
-msgstr "自転車の後ろ"
 
-msgid "The rear half of a bicycle, with the saddle, the chain and the rear wheel."
-msgstr "自転車の後ろの半分。サドルとチェーンと後輪が付いている"
 
 msgid "Cannot sleep on a vehicle."
 msgstr "乗り物の上では眠れない。"
@@ -7415,20 +7395,12 @@ msgstr "ケーブルとトーチの付いた持ち運べるアーク溶接機。
 msgid "Welding"
 msgstr "溶接"
 
-msgid "%s is missing."
-msgstr "%sが欠けている。"
 
-msgid "Empty, %s %d/%d"
-msgstr "空き、%s %d/%d"
 
-msgid "Remove part"
-msgstr "部品を外す"
 
 msgid "Install part"
 msgstr "部品を付ける"
 
-msgid "Weld part"
-msgstr "部品を溶接する"
 
 msgid "Weld"
 msgstr "溶接する"
@@ -7439,8 +7411,6 @@ msgstr "付け外し:"
 msgid "Weld:"
 msgstr "溶接:"
 
-msgid "Missing %s"
-msgstr "%sが欠けている"
 
 msgid "Not enough to remove %s: %s"
 msgstr "%sを外すのに足りない: %s"
@@ -7451,11 +7421,7 @@ msgstr "%sを付けるのに足りない: %s"
 msgid "Not enough to weld %s: %s"
 msgstr "%sを溶接するのに足りない: %s"
 
-msgid "You have no %s."
-msgstr "%sを持っていない。"
 
-msgid "Remove the facility on %s first."
-msgstr "先に%sの上の設備を外す。"
 
 msgid "You removed %s."
 msgstr "%sを外した。"
@@ -7468,3 +7434,42 @@ msgstr "%sを付ける前に、マスの物をどける。"
 
 msgid "You welded %s."
 msgstr "%sを溶接した。"
+
+msgid "Bicycle Wheel"
+msgstr "自転車の車輪"
+
+msgid "A bicycle wheel with its tire and spokes. It bolts under a bicycle frame."
+msgstr "タイヤとスポークの付いた自転車の車輪。自転車のフレームの下にボルトで留める。"
+
+msgid "Bicycle Saddle"
+msgstr "自転車のサドル"
+
+msgid "A leather bicycle saddle on its seat post. It bolts onto a bicycle frame."
+msgstr "シートポストの付いた革の自転車のサドル。自転車のフレームにボルトで留める。"
+
+msgid "Bicycle Pedals"
+msgstr "自転車のペダル"
+
+msgid "A crank set with pedals and a chain. Someone sitting on the same frame can pedal it."
+msgstr "ペダルとチェーンの付いたクランク。同じフレームに座った者がこげる。"
+
+msgid "Wheel"
+msgstr "車輪"
+
+msgid "Seat"
+msgstr "座席"
+
+msgid "Pedals"
+msgstr "ペダル"
+
+msgid "Remove %s"
+msgstr "%sを外す"
+
+msgid "Move %s"
+msgstr "%sを移す"
+
+msgid "Weld %s"
+msgstr "%sを溶接する"
+
+msgid "The vehicle lacks parts: %s"
+msgstr "乗り物の部品が足りない: %s"

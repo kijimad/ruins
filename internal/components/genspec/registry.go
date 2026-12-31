@@ -62,7 +62,6 @@ var Registry = []Def{
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
 	{Field: "Deployed"},        // 乗り物が停めてあることを示す。無い乗り物は運転している。保存する
 	{Field: "Switch"},          // 点け消しの状態を保持する
-	{Field: "VehicleFrame"},    // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 武器と道具の耐久を保持する。保存する
 	{Field: "Interactable"},    // 相互作用可能であることを示す

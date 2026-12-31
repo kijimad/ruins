@@ -27,7 +27,6 @@ import (
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 
-	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/require"
 )
 
@@ -67,13 +66,13 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 }
 
 // vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら乗り物の位置に乗せて運転を始める。
-// missing は行の順で外しておく部品の添字。負なら外さない
+// bare なら乗り物の位置のマスの部品を外しておき、フレームだけを見せる
 type vehicleOverworldState struct {
 	*gs.DungeonState
 
 	vehicle rawschema.VehicleId
 	drive   bool
-	missing int
+	bare    bool
 }
 
 // OnStart は地上を始めてから乗り物を停め、drive なら運転を始める
@@ -97,8 +96,8 @@ func (s vehicleOverworldState) OnStart(world w.World) error {
 	if err != nil {
 		return err
 	}
-	if s.missing >= 0 {
-		lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, vehicle)[s.missing]})
+	if s.bare {
+		lifecycle.Destroy(world, query.PartsAt(world, vehicle, at))
 	}
 	if !s.drive {
 		return nil
@@ -692,12 +691,12 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true, missing: -1}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "cube", drive: true}}, nil
 		},
 		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
 	},
 	// Overworld_ParkedBicycle は Overworld_2_Day でプレイヤーの東に自転車を停めて撮る。車体は前と後ろの2マスで、
-	// それぞれの枠の絵を敷く
+	// フレームの上に、前は車輪、後ろは車輪と座席とペダルを重ねる
 	{
 		name: "Overworld_ParkedBicycle",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -709,14 +708,14 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", missing: -1}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle"}}, nil
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Overworld_ParkedBicycle_MissingRear は Overworld_ParkedBicycle から後ろの部品だけを外して撮る。欠けたマスには
-	// 後ろの部品の絵を薄く敷く
+	// Overworld_ParkedBicycle_MissingFrontWheel は Overworld_ParkedBicycle から前の車輪だけを外して撮る。部品の無いマスには
+	// 自転車のフレームだけが見える
 	{
-		name: "Overworld_ParkedBicycle_MissingRear",
+		name: "Overworld_ParkedBicycle_MissingFrontWheel",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 			if err != nil {
@@ -726,7 +725,7 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", missing: 1}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", bare: true}}, nil
 		},
 		steps: []replayStep{{shot: true}},
 	},

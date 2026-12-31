@@ -183,7 +183,8 @@ func TestValidate_装着する物は携行光源を持たない(t *testing.T) {
 	raws := makeRefRaws(func(r *rawschema.Raws) {
 		*r.Items = append(*r.Items, rawschema.Item{
 			Id: "heater", Name: "Heater", Description: "Heater", SpriteSheetName: "field", SpriteKey: "heater",
-			Deployable:  &rawschema.Deployable{},
+			Deployable:  &rawschema.Deployable{Location: rawschema.PartLocationCenter},
+			Charge:      &rawschema.Charge{Max: 10},
 			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
 		})
 	})
@@ -245,13 +246,18 @@ func TestValidate_ためて使う物(t *testing.T) {
 		{name: "同じ種別をためて使い点け消しする物は通る", item: item(func(_ *rawschema.Item) {}), want: nil},
 		{name: "使う物はスイッチを持つ", item: item(func(it *rawschema.Item) { it.Switch = nil }), want: []string{"items.1.switch"}},
 		{name: "ためずに使う物は車載の設備に限る", item: item(func(it *rawschema.Item) { it.EnergyStore = nil }), want: []string{"items.1.deployable"}},
-		{name: "ためずに使う車載の設備は通る", item: item(func(it *rawschema.Item) { it.EnergyStore = nil; it.Deployable = &rawschema.Deployable{} }), want: nil},
+		{name: "ためずに使う車載の設備は通る", item: item(func(it *rawschema.Item) {
+			it.EnergyStore = nil
+			it.Deployable = &rawschema.Deployable{Location: rawschema.PartLocationCenter}
+			it.Charge = &rawschema.Charge{Max: 10}
+		}), want: nil},
 		{name: "ためる種別と使う種別は揃える", item: item(func(it *rawschema.Item) { it.EnergyConsumer.Kind = rawschema.EnergyKindElectric }), want: []string{"items.1.energyKind_match"}},
 		{name: "生成時の量は上限を超えない", item: item(func(it *rawschema.Item) { it.EnergyStore.Initial = &initial }), want: []string{"items.1.deployable", "items.1.energyStore.initial_le_max"}},
 		{name: "ためる物は耐久を持たない", item: item(func(it *rawschema.Item) { it.Charge = &rawschema.Charge{Max: 10} }), want: []string{"items.1.energyStore_absent"}},
 		{name: "照らす設備は使う物を持つ", item: item(func(it *rawschema.Item) {
 			it.EnergyStore, it.EnergyConsumer = nil, nil
-			it.Deployable = &rawschema.Deployable{LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}}
+			it.Charge = &rawschema.Charge{Max: 10}
+			it.Deployable = &rawschema.Deployable{Location: rawschema.PartLocationCenter, LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}}
 		}), want: []string{"items.1.energyConsumer"}},
 	}
 	for _, tt := range tests {

@@ -16,6 +16,7 @@ var (
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
 	errVehiclePartWrongKind          = errors.New("vehicle part item is not the required deployable")
+	errVehiclePartLocationTaken      = errors.New("vehicle parts on one tile share a location")
 	errVehicleBodyOrigin             = errors.New("vehicle body does not start at 0,0")
 	errVehicleBodyOverlap            = errors.New("vehicle body tiles overlap")
 	errVehicleBodyDisconnected       = errors.New("vehicle body tiles are not connected")
@@ -192,8 +193,8 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateVehicles は乗り物の車体の各マスが枠の装着アイテムを指し、先頭のマスが位置 0,0 にあり、マスが重ならずに
-// 上下左右でつながることを検証する。車体は位置からつながる枠の集まりなので、つながらないマスは車体にならない
+// validateVehicles は乗り物の先頭のマスが位置 0,0 にあり、マスが重ならずに上下左右でつながることと、生まれたときに付く部品が
+// 車体に付ける物で、同じマスで付く場所が重ならないことを検証する
 func validateVehicles(raws rawschema.Raws) error {
 	for _, v := range PtrSlice(raws.Vehicles) {
 		if v.Body[0].Dx != 0 || v.Body[0].Dy != 0 {
@@ -201,12 +202,19 @@ func validateVehicles(raws rawschema.Raws) error {
 		}
 		tiles := map[[2]int]bool{}
 		for _, t := range v.Body {
-			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, t.Frame)
-			if !ok {
-				return fmt.Errorf("vehicle %q: %w", v.Id, NewKeyNotFoundError(t.Frame, "Items"))
-			}
-			if item.Deployable == nil || item.Deployable.Frame == nil {
-				return fmt.Errorf("vehicle %q part %q: %w", v.Id, t.Frame, errVehiclePartWrongKind)
+			locations := map[rawschema.PartLocation]bool{}
+			for _, part := range PtrSlice(t.Parts) {
+				item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, part)
+				if !ok {
+					return fmt.Errorf("vehicle %q: %w", v.Id, NewKeyNotFoundError(part, "Items"))
+				}
+				if item.Deployable == nil {
+					return fmt.Errorf("vehicle %q part %q: %w", v.Id, part, errVehiclePartWrongKind)
+				}
+				if locations[item.Deployable.Location] {
+					return fmt.Errorf("vehicle %q tile %d,%d part %q: %w", v.Id, t.Dx, t.Dy, part, errVehiclePartLocationTaken)
+				}
+				locations[item.Deployable.Location] = true
 			}
 			key := [2]int{t.Dx, t.Dy}
 			if tiles[key] {

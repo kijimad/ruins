@@ -7582,12 +7582,17 @@
   name = "乗り物の部品"
 
   [[itemGroups.entries]]
-    id = "bicycle_front"
+    id = "bicycle_wheel"
+    pack = "1d2"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "bicycle_saddle"
     pack = "1d1"
     weight = 2
 
   [[itemGroups.entries]]
-    id = "bicycle_rear"
+    id = "bicycle_pedals"
     pack = "1d1"
     weight = 2
 
@@ -10817,6 +10822,92 @@
     maxDanger = 100
     minDanger = 0
     weight = 1
+
+[[items]]
+  description = "A bicycle wheel with its tire and spokes. It bolts under a bicycle frame."
+  id = "bicycle_wheel"
+  material = "metal"
+  name = "Bicycle Wheel"
+  spriteKey = "bicycle_wheel"
+  spriteSheetName = "field"
+  value = 20
+  weight = "1.5 kg"
+  [items.charge]
+    max = 40
+  [items.deployable]
+    location = "under"
+    provides = ["wheel"]
+    [items.deployable.mount]
+
+      [[items.deployable.mount.tools]]
+        category = "prying"
+        grade = 1
+    [items.deployable.weld]
+
+      [[items.deployable.weld.inputs]]
+        amount = 1
+        id = "scrap_iron"
+
+      [[items.deployable.weld.skills]]
+        id = "mechanic"
+        level = 1
+
+      [[items.deployable.weld.tools]]
+        category = "welding"
+        grade = 1
+
+[[items]]
+  description = "A leather bicycle saddle on its seat post. It bolts onto a bicycle frame."
+  id = "bicycle_saddle"
+  material = "metal"
+  name = "Bicycle Saddle"
+  spriteKey = "bicycle_saddle"
+  spriteSheetName = "field"
+  value = 10
+  weight = "0.5 kg"
+  [items.charge]
+    max = 30
+  [items.deployable]
+    location = "center"
+    provides = ["seat"]
+    [items.deployable.mount]
+
+      [[items.deployable.mount.tools]]
+        category = "prying"
+        grade = 1
+
+[[items]]
+  description = "A crank set with pedals and a chain. Someone sitting on the same frame can pedal it."
+  id = "bicycle_pedals"
+  material = "metal"
+  name = "Bicycle Pedals"
+  spriteKey = "bicycle_pedals"
+  spriteSheetName = "field"
+  value = 20
+  weight = "2 kg"
+  [items.charge]
+    max = 40
+  [items.deployable]
+    location = "engine"
+    provides = ["pedals"]
+    [items.deployable.mount]
+
+      [[items.deployable.mount.tools]]
+        category = "prying"
+        grade = 1
+    [items.deployable.weld]
+
+      [[items.deployable.weld.inputs]]
+        amount = 1
+        id = "scrap_iron"
+
+      [[items.deployable.weld.skills]]
+        id = "mechanic"
+        level = 1
+
+      [[items.deployable.weld.tools]]
+        category = "welding"
+        grade = 1
 
 [[items]]
   description = "A portable arc welder with its cable and torch. It joins steel, so a damaged vehicle part can be mended without taking it off."
@@ -18306,7 +18397,10 @@
   spriteSheetName = "field"
   value = 60
   weight = "5 kg"
+  [items.charge]
+    max = 60
   [items.deployable]
+    location = "center"
     [items.deployable.storage]
       maxWeight = "50 kg"
 
@@ -18319,7 +18413,10 @@
   spriteSheetName = "field"
   value = 120
   weight = "8 kg"
+  [items.charge]
+    max = 80
   [items.deployable]
+    location = "center"
 
 [[items]]
   description = "A work lamp on a tripod. Place it on a vehicle's body and switch it on to light the area. It draws on the vehicle's fuel while lit."
@@ -18330,7 +18427,10 @@
   spriteSheetName = "field"
   value = 70
   weight = "3 kg"
+  [items.charge]
+    max = 60
   [items.deployable]
+    location = "center"
     [items.deployable.lightSource]
       color = "white"
       radius = 4
@@ -18348,7 +18448,10 @@
   spriteSheetName = "field"
   value = 100
   weight = "7 kg"
+  [items.charge]
+    max = 60
   [items.deployable]
+    location = "center"
     [items.deployable.heatSource]
       radius = 2
       warmth = 0.5
@@ -20413,106 +20516,6 @@
   spriteSheetName = "field"
   value = 8
   weight = "200 g"
-
-[[items]]
-  description = "The front half of a bicycle, with the handlebar and the front wheel."
-  id = "bicycle_front"
-  material = "metal"
-  name = "Bicycle Front"
-  spriteKey = "bicycle_front"
-  spriteSheetName = "field"
-  value = 30
-  weight = "6 kg"
-  [items.charge]
-    max = 40
-  [items.deployable]
-    [items.deployable.frame]
-      [items.deployable.frame.mount]
-
-        [[items.deployable.frame.mount.tools]]
-          category = "prying"
-          grade = 1
-      [items.deployable.frame.weld]
-
-        [[items.deployable.frame.weld.inputs]]
-          amount = 1
-          id = "scrap_iron"
-
-        [[items.deployable.frame.weld.skills]]
-          id = "mechanic"
-          level = 1
-
-        [[items.deployable.frame.weld.tools]]
-          category = "welding"
-          grade = 1
-
-[[items]]
-  description = "The rear half of a bicycle, with the saddle, the chain and the rear wheel."
-  id = "bicycle_rear"
-  material = "metal"
-  name = "Bicycle Rear"
-  spriteKey = "bicycle_rear"
-  spriteSheetName = "field"
-  value = 30
-  weight = "7 kg"
-  [items.charge]
-    max = 40
-  [items.deployable]
-    [items.deployable.frame]
-      [items.deployable.frame.mount]
-
-        [[items.deployable.frame.mount.tools]]
-          category = "prying"
-          grade = 1
-      [items.deployable.frame.weld]
-
-        [[items.deployable.frame.weld.inputs]]
-          amount = 1
-          id = "scrap_iron"
-
-        [[items.deployable.frame.weld.skills]]
-          id = "mechanic"
-          level = 1
-
-        [[items.deployable.frame.weld.tools]]
-          category = "welding"
-          grade = 1
-
-[[items]]
-  description = "A steel frame that makes up the body of a cube."
-  id = "cube_frame"
-  material = "metal"
-  name = "Cube Frame"
-  spriteKey = "cube_frame"
-  spriteSheetName = "field"
-  value = 40
-  weight = "2 kg"
-  [items.charge]
-    max = 100
-  [items.deployable]
-    [items.deployable.frame]
-      [items.deployable.frame.mount]
-
-        [[items.deployable.frame.mount.skills]]
-          id = "mechanic"
-          level = 2
-
-        [[items.deployable.frame.mount.tools]]
-          category = "welding"
-          grade = 1
-      [items.deployable.frame.weld]
-
-        [[items.deployable.frame.weld.inputs]]
-          amount = 2
-          id = "scrap_iron"
-
-        [[items.deployable.frame.weld.skills]]
-          id = "mechanic"
-          level = 2
-
-        [[items.deployable.frame.weld.tools]]
-          category = "welding"
-          grade = 1
 
 [[items]]
   description = "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or a vehicle."
@@ -22883,6 +22886,18 @@
     lootMultiplier = 1
     roadsideRange = 1
     spacingMultiplier = 1
+
+[[partRoles]]
+  id = "wheel"
+  name = "Wheel"
+
+[[partRoles]]
+  id = "seat"
+  name = "Seat"
+
+[[partRoles]]
+  id = "pedals"
+  name = "Pedals"
 
 [[pointFeatures]]
   id = "settlement"
@@ -29701,83 +29716,85 @@
 
 [[vehicles]]
   description = "A bicycle with a front basket. It needs no fuel and fits through narrow places."
+  frameSpriteKey = "bicycle_frame"
   id = "bicycle"
   name = "Bicycle"
 
   [[vehicles.body]]
     dx = 0
     dy = 0
-    frame = "bicycle_front"
+    parts = ["bicycle_wheel"]
 
   [[vehicles.body]]
     dx = 0
     dy = 1
-    frame = "bicycle_rear"
+    parts = ["bicycle_wheel", "bicycle_saddle", "bicycle_pedals"]
+
+  [[vehicles.drive]]
+    count = 2
+    role = "wheel"
+
+  [[vehicles.drive]]
+    count = 1
+    role = "seat"
+
+  [[vehicles.drive]]
+    count = 1
+    role = "pedals"
 
 [[vehicles]]
   description = "The body of a mobile base. Drive it from any tile of its body."
+  frameSpriteKey = "cube_frame"
   id = "cube"
   name = "Cube"
 
   [[vehicles.body]]
     dx = 0
     dy = 0
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -2
     dy = 0
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -1
     dy = 0
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -2
     dy = 1
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -1
     dy = 1
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = 0
     dy = 1
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -2
     dy = 2
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -1
     dy = 2
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = 0
     dy = 2
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -2
     dy = 3
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = -1
     dy = 3
-    frame = "cube_frame"
 
   [[vehicles.body]]
     dx = 0
     dy = 3
-    frame = "cube_frame"
   [vehicles.energyStore]
     kind = "heat"
     max = 3000

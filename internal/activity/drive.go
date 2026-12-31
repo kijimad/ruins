@@ -1,6 +1,9 @@
 package activity
 
 import (
+	"fmt"
+	"strings"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -114,9 +117,12 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !query.PlayerOnVehicleBody(world, p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
 	}
-	if missing := query.MissingSlots(world, p.Vehicle); len(missing) > 0 {
-		name := query.T(world, raw.ItemName(world.Resources.RawMaster, missing[0].Frame))
-		return 0, &UserError{Msg: query.T(world, "%s is missing.", name)}
+	if short := query.DriveShortfall(world, p.Vehicle); len(short) > 0 {
+		lines := make([]string, len(short))
+		for i, s := range short {
+			lines[i] = fmt.Sprintf("%s %d/%d", query.T(world, raw.PartRoleName(world.Resources.RawMaster, s.Role)), s.Have, s.Need)
+		}
+		return 0, &UserError{Msg: query.T(world, "The vehicle lacks parts: %s", strings.Join(lines, ", "))}
 	}
 	tiles := query.BodyTiles(world, p.Vehicle)
 	dir := p.Dir

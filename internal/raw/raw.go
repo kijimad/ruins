@@ -116,6 +116,15 @@ func ItemName(raws rawschema.Raws, id rawschema.ItemId) i18n.Msgid {
 	return i18n.Msgid(item.Name)
 }
 
+// PartRoleName は部品の働きの表示名の msgid を返す。表に無い働きは id をそのまま返す
+func PartRoleName(raws rawschema.Raws, id rawschema.PartRoleId) i18n.Msgid {
+	row, ok := FindByKey(raws.PartRoles, func(r rawschema.PartRole) rawschema.PartRoleId { return r.Id }, id)
+	if !ok {
+		return i18n.Msgid(id)
+	}
+	return i18n.Msgid(row.Name)
+}
+
 // ToolCategoryName は道具の分類の表示名の msgid を返す。表に無い分類は id をそのまま返す
 func ToolCategoryName(raws rawschema.Raws, id rawschema.ToolCategoryId) i18n.Msgid {
 	category, ok := FindByKey(raws.ToolCategories, func(c rawschema.ToolCategory) rawschema.ToolCategoryId { return c.Id }, id)
@@ -417,7 +426,17 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 // 装着は設備画面で扱うので拾える相互作用は与えない。新設備は能力の枝を1つ足す。
 // 能力枝を持たない装着、raw の空 [items.deployable] は Deployable マーカーだけを付ける。工作台が例。
 func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id rawschema.ItemId) error {
-	entitySpec.Deployable = &gc.Deployable{}
+	entitySpec.Deployable = &gc.Deployable{Location: dep.Location}
+	if dep.Provides != nil {
+		entitySpec.Deployable.Provides = *dep.Provides
+	}
+	if dep.Mount != nil {
+		entitySpec.Deployable.Mount = toGCRequirements(*dep.Mount)
+	}
+	if dep.Weld != nil {
+		weld := toGCRequirements(*dep.Weld)
+		entitySpec.Deployable.Weld = &weld
+	}
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{}}
 	// 置くと置物になる。通り方と見通しを持たない置物は判定から漏れるので、通れて見通せる値を持たせる
 	entitySpec.Passage = &gc.Passage{Passable: true}
@@ -431,13 +450,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionStorage)
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
-	}
-	if dep.Frame != nil {
-		entitySpec.VehicleFrame = &gc.VehicleFrame{Mount: toGCRequirements(dep.Frame.Mount)}
-		if dep.Frame.Weld != nil {
-			weld := toGCRequirements(*dep.Frame.Weld)
-			entitySpec.VehicleFrame.Weld = &weld
-		}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -866,16 +878,18 @@ func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle,
 	return vehicle, nil
 }
 
-// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の枠と位置は呼ぶ側が置く。停めた状態で生まれる。
-// 枠の物を1つでも引けなければ error を返すので、呼ぶ側は枠を置き始める前に作れるかが分かる
+// NewVehicleSpec は指定された id の乗り物の実体の EntitySpec を生成する。車体の部品と位置は呼ぶ側が置く。停めた状態で生まれる。
+// 生まれたときに付く部品を1つでも引けなければ error を返すので、呼ぶ側は部品を置き始める前に作れるかが分かる
 func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
 	row, err := GetVehicle(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
 	for _, t := range row.Body {
-		if _, err := NewItemSpec(raws, t.Frame); err != nil {
-			return gc.EntitySpec{}, err
+		for _, part := range PtrSlice(t.Parts) {
+			if _, err := NewItemSpec(raws, part); err != nil {
+				return gc.EntitySpec{}, err
+			}
 		}
 	}
 	spec := gc.EntitySpec{

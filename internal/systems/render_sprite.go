@@ -348,7 +348,8 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 	return draws
 }
 
-// collectVehicleDecks は各乗り物の車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう甲板の段で描く
+// collectVehicleDecks は各乗り物の車体のマスに、乗り物のフレームの絵を床として敷き、その上にマスに付いた部品の絵を付く場所の順に重ねる。
+// 上に人が乗るよう甲板の段で描く。安定な並べ替えなので、足した順に重なる
 func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
 	var ge gc.GridElement
 	for _, c := range sys.vehicle.deckTiles() {
@@ -361,22 +362,18 @@ func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []sprite
 			continue
 		}
 		xf := sys.vehicle.at(c)
-		atlas, src, ok := spriteRect(world, &xf.floor)
-		if !ok {
-			continue
+		layers := append([]gc.SpriteRender{xf.floor}, xf.parts...)
+		for i := range layers {
+			atlas, src, ok := spriteRect(world, &layers[i])
+			if !ok {
+				continue
+			}
+			geo := xf.floorGeoM(src, c)
+			draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 		}
-		geo := xf.floorGeoM(src, c)
-		alpha := 1.0
-		if xf.missing {
-			alpha = missingPartAlpha
-		}
-		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: alpha, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 	}
 	return draws
 }
-
-// missingPartAlpha は欠けた部品の絵を車体のマスに敷く濃さ。車体がそこにあることだけを見せる
-const missingPartAlpha = 0.3
 
 // 足元に落とす影の色の濃さ
 const (
@@ -385,7 +382,7 @@ const (
 )
 
 // collectShadows は今見えているマスの、高さのある物の足元と、床に面した壁の南に影を積む。
-// 甲板として描く枠は床なので影を落とさず、車体と一緒に回る設備の影は設備と一緒に回す。tiles は描く矩形の中のタイル
+// 甲板として描くフレームと部品は床なので影を落とさない。tiles は描く矩形の中のタイル
 func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc, tiles map[plane.Coord[consts.Tile]]ecs.Entity) []spriteDraw {
 	visible := func(g *gc.GridElement) bool {
 		_, _, v := visTint(g)

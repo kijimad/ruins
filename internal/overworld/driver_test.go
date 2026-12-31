@@ -440,11 +440,11 @@ func TestDriver_MaybeShift_乗り物が南端の行に入ると警告する(t *t
 			world := testutil.InitTestWorld(t)
 			s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 			require.NoError(t, s.Start(world))
-			vehicle, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})
+			vehicle, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, vehicle)
 			if tt.broken {
-				lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, vehicle)[0]})
+				lifecycle.Destroy(world, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})[:1])
 			}
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
@@ -475,7 +475,7 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	lifecycle.StartDriving(world, driven)
 	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
 	southTop := testChunkH * consts.Tile(testRows-1)
-	left, err := lifecycle.SpawnVehicle(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
+	left, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
 	require.NoError(t, err)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -486,14 +486,14 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	require.True(t, shifted)
 
 	assert.False(t, world.ECS.Alive(left), "置いていった乗り物は消える")
-	frames := 0
-	q := query.ActiveFilter1[gc.VehicleFrame](world).Query()
+	parts := 0
+	q := query.ActiveFilter1[gc.Deployable](world).Query()
 	for q.Next() {
-		if query.IsPlacedFrame(world, q.Entity()) {
-			frames++
+		if query.IsPlacedPart(world, q.Entity()) {
+			parts++
 		}
 	}
-	assert.Equal(t, len(query.BodyTiles(world, driven)), frames, "消えた乗り物の枠は残らず、運転している乗り物の枠だけが残る")
+	assert.Equal(t, 0, parts, "消えた自転車の部品は残らない。運転しているキューブには部品が付いていない")
 }
 
 // 運転している車体が南端の行に届かないことは、帯の形と車体のマス数の上限の条件で守る。帯をずらす直前から、ずらして

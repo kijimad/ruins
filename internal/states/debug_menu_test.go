@@ -76,10 +76,10 @@ func TestDebugMenuChoices_乗り物の選択肢は地上の外でも出し今の
 
 	vehicles := query.VehiclesOnStage(world)
 	require.Len(t, vehicles, 1)
-	frames := query.BodyFrames(world, vehicles[0])
-	assert.Equal(t, []any{[]string{"Vehicles", "Spawn vehicle: bicycle", "Spawn vehicle: cube"}, town, 2, town}, []any{
-		labels, world.Components.StageBound.Get(vehicles[0]).Key, len(frames), world.Components.StageBound.Get(frames[0]).Key,
-	}, "デバッグ街でも乗り物と枠を今のステージに束ねて停める")
+	parts := query.BodyFacilities(world, vehicles[0])
+	assert.Equal(t, []any{[]string{"Vehicles", "Spawn vehicle: bicycle", "Spawn vehicle: cube"}, town, 4, town}, []any{
+		labels, world.Components.StageBound.Get(vehicles[0]).Key, len(parts), world.Components.StageBound.Get(parts[0]).Key,
+	}, "デバッグ街でも乗り物と部品を今のステージに束ねて停める")
 }
 
 func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t *testing.T) {

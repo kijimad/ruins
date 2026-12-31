@@ -24,9 +24,9 @@ const (
 	BodySpawnReach consts.Tile = 20
 )
 
-// IsPlacedFrame は e が車体に置いた枠かを返す。置いた枠は Prop になり、床に落とした枠のアイテムは Item のままになる
-func IsPlacedFrame(world w.World, e ecs.Entity) bool {
-	return world.Components.VehicleFrame.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e)
+// IsPlacedPart は e が車体に付けた部品かを返す。付けた部品は Prop になり、床に落とした部品のアイテムは Item のままになる
+func IsPlacedPart(world w.World, e ecs.Entity) bool {
+	return world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e)
 }
 
 // BodySets は vehicles の車体のマスの集まりを、乗り物ごとに返す
@@ -38,43 +38,28 @@ func BodySets(world w.World, vehicles []ecs.Entity) map[ecs.Entity]TileSet {
 	return out
 }
 
-// Slot は車体の1マスと、そこに付ける部品の種類
-type Slot struct {
-	Coord plane.Coord[consts.Tile]
-	Frame rawschema.ItemId
-}
-
-// BodySlots は vehicle の車体のマスを、乗り物の行の形を前の向きへ回して位置へずらして返す。並びは行の順。
-// 形は行で決まるので、部品を外してもマスは車体に残る。位置か行を持たなければ空を返す
-func BodySlots(world w.World, vehicle ecs.Entity) []Slot {
+// BodySet は vehicle の車体のマスの集まりを、乗り物の行の形を前の向きへ回して位置へずらして返す。車体のマスにはいつも
+// フレームがあり、部品はその上に付く。部品の有無によらないので、部品を外しても車体は変わらない。位置か行を持たなければ空を返す
+func BodySet(world w.World, vehicle ecs.Entity) TileSet {
+	out := TileSet{}
 	if !world.Components.GridElement.Has(vehicle) || !world.Components.VehicleSource.Has(vehicle) {
-		return nil
+		return out
 	}
 	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
 	if err != nil {
-		return nil
+		return out
 	}
 	at := world.Components.GridElement.Get(vehicle).Coord
 	facing := VehicleFacing(world, vehicle)
-	out := make([]Slot, len(row.Body))
-	for i, t := range row.Body {
+	for _, t := range row.Body {
 		c := at.Add(plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)})
-		out[i] = Slot{Coord: RotateAround(c, at, north, facing), Frame: t.Frame}
+		out[RotateAround(c, at, north, facing)] = true
 	}
 	return out
 }
 
 // north は行の形が前にしている向き
 var north = plane.Coord[consts.Tile]{Y: -1}
-
-// BodySet は vehicle の車体のマスの集まりを返す。マスは BodySlots と同じ
-func BodySet(world w.World, vehicle ecs.Entity) TileSet {
-	out := TileSet{}
-	for _, s := range BodySlots(world, vehicle) {
-		out[s.Coord] = true
-	}
-	return out
-}
 
 // BodyTiles は vehicle の車体のマスを返す
 func BodyTiles(world w.World, vehicle ecs.Entity) []plane.Coord[consts.Tile] {
@@ -116,11 +101,11 @@ func InVehicleBody(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.T
 	return BodySet(world, vehicle)[coord]
 }
 
-// BodyFacilities は vehicle の車体のマスにある設備と枠を返す。位置を持たなければ空を返す
+// BodyFacilities は vehicle の車体のマスに付いた部品を返す。車輪も座席も収納も部品で、どれも車体と一緒に動く。位置を持たなければ空を返す
 func BodyFacilities(world w.World, vehicle ecs.Entity) []ecs.Entity {
 	set := BodySet(world, vehicle)
 	var out []ecs.Entity
-	// 置いた設備は Prop になる。設備のアイテムを床に落としただけの物は Item のままで、車体と一緒に運ばない
+	// 付けた部品は Prop になる。部品のアイテムを床に落としただけの物は Item のままで、車体と一緒に運ばない
 	q := ActiveFilter4[gc.Deployable, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
 	for q.Next() {
 		_, _, _, g := q.Get()
@@ -131,16 +116,13 @@ func BodyFacilities(world w.World, vehicle ecs.Entity) []ecs.Entity {
 	return out
 }
 
-// BodyFrames は vehicle の車体の枠を、マスの上から下、左から右の順で返す
-func BodyFrames(world w.World, vehicle ecs.Entity) []ecs.Entity {
-	var out []ecs.Entity
-	for _, e := range BodyFacilities(world, vehicle) {
-		if world.Components.VehicleFrame.Has(e) {
-			out = append(out, e)
-		}
-	}
-	SortByCoord(world, out)
-	return out
+// SortParts は部品 es を、マスの上から下、左から右、付く場所の下から上の順に並べ替える。乱数を引く順を決めるのに使う
+func SortParts(world w.World, es []ecs.Entity) {
+	slices.SortFunc(es, func(a, b ecs.Entity) int {
+		ca, cb := world.Components.GridElement.Get(a).Coord, world.Components.GridElement.Get(b).Coord
+		return cmp.Or(cmp.Compare(ca.Y, cb.Y), cmp.Compare(ca.X, cb.X),
+			cmp.Compare(locationRank(world.Components.Deployable.Get(a).Location), locationRank(world.Components.Deployable.Get(b).Location)))
+	})
 }
 
 // SortByCoord は位置を持つ実体 es を、マスの上から下、左から右の順に並べ替える。乱数を引く順を決めるのに使う
@@ -154,46 +136,88 @@ func SortByCoord(world w.World, es []ecs.Entity) {
 	})
 }
 
-// FrameAt は vehicle の車体の coord のマスの枠を返す。無ければ ok は偽
-func FrameAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
-	for _, f := range BodyFrames(world, vehicle) {
-		if world.Components.GridElement.Get(f).Coord == coord {
-			return f, true
+// PartsAt は vehicle の車体の coord のマスに付いた部品を、付く場所の順に返す
+func PartsAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) []ecs.Entity {
+	var out []ecs.Entity
+	if !InVehicleBody(world, vehicle, coord) {
+		return out
+	}
+	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
+		if IsPlacedPart(world, e) {
+			out = append(out, e)
+		}
+	}
+	slices.SortFunc(out, func(a, b ecs.Entity) int {
+		return cmp.Compare(locationRank(world.Components.Deployable.Get(a).Location), locationRank(world.Components.Deployable.Get(b).Location))
+	})
+	return out
+}
+
+// locationRank は付く場所を下から上へ重ねる順。下の車輪の上に動力のペダル、その上に真ん中の座席や収納を描く。
+// 上から見ると座席はクランクの上にある
+func locationRank(l rawschema.PartLocation) int {
+	switch l {
+	case rawschema.PartLocationUnder:
+		return 0
+	case rawschema.PartLocationEngine:
+		return 1
+	case rawschema.PartLocationCenter:
+		return 2
+	}
+	return 3
+}
+
+// LocationRank は付く場所 l を重ねる順を返す。小さいほど下に描く
+func LocationRank(l rawschema.PartLocation) int {
+	return locationRank(l)
+}
+
+// PartAtLocation は vehicle の車体の coord のマスで、付く場所 location に付いた部品を返す。無ければ ok は偽
+func PartAtLocation(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile], location rawschema.PartLocation) (ecs.Entity, bool) {
+	for _, e := range PartsAt(world, vehicle, coord) {
+		if world.Components.Deployable.Get(e).Location == location {
+			return e, true
 		}
 	}
 	return gc.InvalidEntity, false
 }
 
-// MissingSlots は vehicle の車体のマスのうち、部品の欠けたマスを行の順で返す。1つでもあれば運転できない。
-// 耐久の尽きた部品は消えるので、壊れた部品は欠けたマスとして表れる
-func MissingSlots(world w.World, vehicle ecs.Entity) []Slot {
-	present := TileSet{}
-	for _, f := range BodyFrames(world, vehicle) {
-		present[world.Components.GridElement.Get(f).Coord] = true
+// Shortfall は運転に要る働き1つと、付いた部品が持つ数
+type Shortfall struct {
+	Role rawschema.PartRoleId
+	Have int
+	Need int
+}
+
+// DriveShortfall は vehicle の行の drive のうち、付いた部品の働きで足りないものを行の順に返す。空なら運転できる。
+// 耐久の尽きた部品は消えるので、壊れた部品は働きの欠けとして表れる
+func DriveShortfall(world w.World, vehicle ecs.Entity) []Shortfall {
+	if !world.Components.VehicleSource.Has(vehicle) {
+		return nil
 	}
-	var out []Slot
-	for _, s := range BodySlots(world, vehicle) {
-		if !present[s.Coord] {
-			out = append(out, s)
+	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
+	if err != nil {
+		return nil
+	}
+	have := map[rawschema.PartRoleId]int{}
+	for _, e := range BodyFacilities(world, vehicle) {
+		for _, r := range world.Components.Deployable.Get(e).Provides {
+			have[r]++
+		}
+	}
+	var out []Shortfall
+	for _, d := range raw.PtrSlice(row.Drive) {
+		if have[d.Role] < d.Count {
+			out = append(out, Shortfall{Role: d.Role, Have: have[d.Role], Need: d.Count})
 		}
 	}
 	return out
 }
 
-// SlotAt は vehicle の車体の coord のマスを返す。車体の外なら ok は偽
-func SlotAt(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) (Slot, bool) {
-	for _, s := range BodySlots(world, vehicle) {
-		if s.Coord == coord {
-			return s, true
-		}
-	}
-	return Slot{}, false
-}
-
-// Drivable は vehicle の部品が欠けておらず、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
+// Drivable は vehicle の付いた部品が行の drive を満たし、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
 // 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
 func Drivable(world w.World, vehicle ecs.Entity) bool {
-	return len(MissingSlots(world, vehicle)) == 0
+	return len(DriveShortfall(world, vehicle)) == 0
 }
 
 // otherBodies は self 以外の乗り物の車体のマスを合わせて返す
@@ -233,7 +257,7 @@ func bodySpaceFreeWith(world w.World, others TileSet, tiles []plane.Coord[consts
 
 // FindBodySpace は near から外側の輪へ順に、形 shape の車体を置ける乗り物の位置を探す。shape は乗り物の位置からの
 // 相対位置。置ける場所は BodySpaceFree が通り、車体のマスに置物も落ちている物も無い場所とする。self は置き直す乗り物か、
-// 乗り物に置き換わる置物で、それ自身と、乗り物ならその設備と枠を物として数えず、重なりの判定からも外す。新しく置くなら
+// 乗り物に置き換わる置物で、それ自身と、乗り物ならその部品を物として数えず、重なりの判定からも外す。新しく置くなら
 // gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
 func FindBodySpace(world w.World, self ecs.Entity, near plane.Coord[consts.Tile], shape []plane.Coord[consts.Tile], maxDist consts.Tile) (plane.Coord[consts.Tile], bool) {
 	return FindBodySpaceWithin(world, self, near, shape, maxDist, nil)
@@ -282,8 +306,8 @@ func FindBodySpaceWithin(world w.World, self ecs.Entity, near plane.Coord[consts
 	return plane.Coord[consts.Tile]{}, false
 }
 
-// isFieldObject は e が置物か落ちている物かを返す。車体を新しく置くマスや枠を足すマスに、これがあってはならない。
-// 走るときと違い、新しく置くときに物と重ねると、設備や枠と物が同じマスに重なる
+// isFieldObject は e が置物か落ちている物かを返す。車体を新しく置くマスや部品を付けるマスに、これがあってはならない。
+// 走るときと違い、新しく置くときに物と重ねると、部品と物が同じマスに重なる
 func isFieldObject(world w.World, e ecs.Entity) bool {
 	return world.Components.Prop.Has(e) || world.Components.Item.Has(e)
 }
@@ -336,7 +360,7 @@ func IsInstalledFacility(world w.World, facility ecs.Entity) bool {
 	return ok
 }
 
-// FacilityVehicle は設備や枠 facility を載せた乗り物を返す。車体のマスに設備のマスが入る乗り物で、車体どうしは重ならない
+// FacilityVehicle は部品 facility を付けた乗り物を返す。車体のマスに設備のマスが入る乗り物で、車体どうしは重ならない
 // ので1台に決まる。無ければ ok=false
 func FacilityVehicle(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 	if !world.Components.GridElement.Has(facility) {
@@ -352,42 +376,35 @@ func FacilityVehicle(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 }
 
 // BodyView は1つの車体のまわりを1回の走査で集めた写し。設備画面のようにマスごとに何度も判定するときに、
+// BodyView は1つの車体のまわりを1回の走査で集めた写し。設備画面のようにマスごとに何度も判定するときに、
 // 判定ごとに全ての物を走査し直さない。世界を変えたら作り直す
 type BodyView struct {
 	vehicle ecs.Entity
 	body    TileSet
-	others  TileSet
-	frames  TileSet
+	// parts は車体のマスに付いた部品を、マスと付く場所で引く
+	parts map[plane.Coord[consts.Tile]]map[rawschema.PartLocation]ecs.Entity
+	// objects は部品でない置物と落ちた物のマス
 	objects TileSet
-	// facilities は車体と一緒に動く設備のマス。枠は含めない
-	facilities map[plane.Coord[consts.Tile]]ecs.Entity
 }
 
 // NewBodyView は vehicle の車体のまわりの写しを作る
 func NewBodyView(world w.World, vehicle ecs.Entity) BodyView {
-	v := BodyView{vehicle: vehicle, frames: TileSet{}, objects: TileSet{}, facilities: map[plane.Coord[consts.Tile]]ecs.Entity{}}
+	v := BodyView{vehicle: vehicle, body: BodySet(world, vehicle), objects: TileSet{}, parts: map[plane.Coord[consts.Tile]]map[rawschema.PartLocation]ecs.Entity{}}
 	q := ActiveFilter2[gc.LocationOnField, gc.GridElement](world).Query()
 	for q.Next() {
 		e := q.Entity()
 		_, g := q.Get()
 		switch {
-		case IsPlacedFrame(world, e):
-			v.frames[g.Coord] = true
+		case IsPlacedPart(world, e):
+			if v.parts[g.Coord] == nil {
+				v.parts[g.Coord] = map[rawschema.PartLocation]ecs.Entity{}
+			}
+			v.parts[g.Coord][world.Components.Deployable.Get(e).Location] = e
 		case isFieldObject(world, e):
 			v.objects[g.Coord] = true
-			if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) {
-				v.facilities[g.Coord] = e
-			}
 		}
 	}
-	v.body = BodySet(world, vehicle)
-	v.others = otherBodies(world, vehicle)
 	return v
-}
-
-// SlotMissing は coord が車体のマスで、部品が欠けていて物も無いかを返す
-func (v BodyView) SlotMissing(coord plane.Coord[consts.Tile]) bool {
-	return v.body[coord] && !v.frames[coord] && !v.objects[coord]
 }
 
 // InBody は coord が車体のマスかを返す
@@ -395,22 +412,35 @@ func (v BodyView) InBody(coord plane.Coord[consts.Tile]) bool {
 	return v.body[coord]
 }
 
-// FacilityAt は車体の coord に置いた設備を返す。枠は設備として返さない
-func (v BodyView) FacilityAt(coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
-	if !v.body[coord] {
-		return gc.InvalidEntity, false
-	}
-	e, ok := v.facilities[coord]
-	return e, ok
+// HasParts は車体の coord のマスに部品が1つでも付いているかを返す
+func (v BodyView) HasParts(coord plane.Coord[consts.Tile]) bool {
+	return v.body[coord] && len(v.parts[coord]) > 0
 }
 
-// CellFree は車体の coord が設備を置ける空きかを返す。車体の外のマスと、部品の欠けたマスと、壁、キャラ、置物、アイテムが
-// 1つでもあるマスは偽。設備は部品の上に載せる。置いた枠は車体の床なので物として見ない。メニューを開いたプレイヤーのマスは障害物として見ない
-func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
-	if !v.body[coord] || !v.frames[coord] || v.objects[coord] {
+// TopPart は車体の coord のマスに付いた部品のうち、一番上に重なる物を返す
+func (v BodyView) TopPart(coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
+	best, rank := gc.InvalidEntity, -1
+	if !v.body[coord] {
+		return best, false
+	}
+	for l, e := range v.parts[coord] {
+		if r := locationRank(l); r > rank {
+			best, rank = e, r
+		}
+	}
+	return best, best != gc.InvalidEntity
+}
+
+// LocationFree は車体の coord のマスの付く場所 location に部品を付けられるかを返す。車体の外のマスと、その場所に部品の
+// 付いたマスと、部品でない置物か落ちた物か壁かほかのキャラがいるマスは偽。メニューを開いたプレイヤーのマスは障害物として見ない
+func (v BodyView) LocationFree(world w.World, coord plane.Coord[consts.Tile], location rawschema.PartLocation) bool {
+	if !v.body[coord] || v.objects[coord] {
 		return false
 	}
-	// 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
+	if _, taken := v.parts[coord][location]; taken {
+		return false
+	}
+	// 空間索引が未構築なら nil。その間は空きなし扱いで付けるのを拒否し、安全側に倒す
 	si := GetSpatialIndex(world)
 	if si == nil || si.IsBlocked(coord) {
 		return false
@@ -421,6 +451,15 @@ func (v BodyView) CellFree(world w.World, coord plane.Coord[consts.Tile]) bool {
 		return false
 	}
 	return true
+}
+
+// Obstructed は車体の coord のマスに、部品でない置物か落ちた物があるか、壁などで塞がっているかを返す
+func (v BodyView) Obstructed(world w.World, coord plane.Coord[consts.Tile]) bool {
+	if v.objects[coord] {
+		return true
+	}
+	si := GetSpatialIndex(world)
+	return si == nil || si.IsBlocked(coord)
 }
 
 // VehicleBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかの乗り物の車体と重なるかを返す

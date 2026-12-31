@@ -465,7 +465,7 @@ func TestVehicleTiles_ActiveVehicle_部品の欠けた乗り物は扱わない(t
 	require.NoError(t, err)
 	wreck, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 12, Y: 10})
 	require.NoError(t, err)
-	lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, wreck)[1]})
+	lifecycle.Destroy(world, query.PartsAt(world, wreck, plane.Coord[consts.Tile]{X: 12, Y: 11})[:1])
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 20, Y: 10})
 	require.NoError(t, err)
 

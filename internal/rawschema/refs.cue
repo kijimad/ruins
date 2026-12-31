@@ -26,6 +26,7 @@ conditions?:       _
 attackTypes?:      _
 bodyParts?:        _
 toolCategories?:   _
+partRoles?:        _
 ammoKinds?:        _
 zones?:            _
 mapGlyphs?:        _
@@ -60,6 +61,7 @@ _itemIDs:         {for x in items {(x.id): true}}
 _bodyAttackIDs:   {for x in bodyAttacks {(x.id): true}}
 _meleeItemIDs:    {for x in items if x.melee != _|_ {(x.id): true}}
 _toolCategoryIDs: {for x in toolCategories {(x.id): true}}
+_partRoleIDs:     {for x in partRoles {(x.id): true}}
 _ammoKindIDs:     {for x in ammoKinds {(x.id): true}}
 _zoneIDs:         {for x in zones {(x.id): true}}
 _mapGlyphIDs:     {for x in mapGlyphs {(x.id): true}}

@@ -12,32 +12,34 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
-var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
+// 部品を付け外しできない理由
+var (
+	// ErrFacilityNotEmpty は中身が残る収納の部品を外そうとしたときのエラー
+	ErrFacilityNotEmpty = errors.New("facility storage is not empty")
+	// ErrLocationTaken は部品の付く場所が埋まっているか、マスに部品でない物があることを表す。プレイヤーに知らせる理由なので公開する
+	ErrLocationTaken = errors.New("the location on the tile is not free")
+)
 
-// FacilityCellFree は車体のマスが設備を置ける空きかを返す。判定は query.BodyView.CellFree と同じ
-func FacilityCellFree(world w.World, vehicle ecs.Entity, coord plane.Coord[consts.Tile]) bool {
-	return query.NewBodyView(world, vehicle).CellFree(world, coord)
+// PartLocationFree は vehicle の車体の coord のマスへ部品 part を付けられるかを返す。判定は query.BodyView.LocationFree と同じで、
+// part の付く場所が空いているかを見る
+func PartLocationFree(world w.World, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) bool {
+	return query.NewBodyView(world, vehicle).LocationFree(world, coord, world.Components.Deployable.Get(part).Location)
 }
 
-// PlaceFacility は装着アイテムを乗り物の車体の coord へ装着する。実体は削除せず、Item を外し Prop を
-// 付けてロケーションをフィールドへ移す。マスが空いていなければ装着せず error を返す。
+// PlaceFacility はバックパックの部品を乗り物の車体の coord へ付ける。実体は削除せず、Item を外し Prop を
+// 付けてロケーションをフィールドへ移す。部品の付く場所が空いていなければ付けず ErrLocationTaken を返す。
 // 停めた乗り物にだけ呼ぶ前提で、運転しているかは見ない。設備の画面へは query.CanOpenVehicleMenu を通ってしか入れない
 func PlaceFacility(world w.World, vehicle ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, errors.New("place facility: item is not deployable")
 	}
-	// 枠は車体の床で、形は乗り物の行で決まる
-	if world.Components.VehicleFrame.Has(item) {
-		return gc.InvalidEntity, ErrFrameNotFacility
-	}
-	// 装着は設備画面がバックパックの装着アイテムから呼ぶ。他ロケーションからの経路は現状無いが、
+	// 付けるのは設備画面がバックパックの部品から呼ぶ。他ロケーションからの経路は現状無いが、
 	// 前提を握りつぶさず error にして、将来の経路追加で総重量の再計算が漏れるのを早期に検知する
 	if !world.Components.LocationInBackpack.Has(item) {
 		return gc.InvalidEntity, errors.New("place facility: item is not in backpack")
 	}
-	if !FacilityCellFree(world, vehicle, coord) {
-		return gc.InvalidEntity, fmt.Errorf("place facility: cell %s is occupied", coord)
+	if !PartLocationFree(world, vehicle, item, coord) {
+		return gc.InvalidEntity, fmt.Errorf("place facility at %s: %w", coord, ErrLocationTaken)
 	}
 	// 前の所有者を渡して総重量の再計算を促す
 	owner := world.Components.LocationInBackpack.Get(item).Owner
@@ -48,15 +50,12 @@ func PlaceFacility(world w.World, vehicle ecs.Entity, item ecs.Entity, coord pla
 	return item, nil
 }
 
-// RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。点け消しする設備は消して戻す。収納に中身が残るときは孤児化を避けるため戻さず error を返す
+// RemoveFacility は車体に付けた部品をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
+// 移す。点け消しする部品は消して戻す。収納に中身が残るときは孤児化を避けるため戻さず error を返す。
+// 部品を外しても車体のマスは行の形で決まるので、車体は切れない
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
-	if !world.Components.Deployable.Has(facility) {
-		return errors.New("remove facility: entity is not deployable")
-	}
-	// 枠は車体の床で、形は乗り物の行で決まる
-	if world.Components.VehicleFrame.Has(facility) {
-		return ErrFrameNotFacility
+	if !query.IsPlacedPart(world, facility) {
+		return errors.New("remove facility: entity is not a placed part")
 	}
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
@@ -69,22 +68,16 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	return MoveToBackpack(world, facility, player)
 }
 
-// MoveFacility は車体の設備を同じ車体の coord のマスへ移す。設備がその車体に無いか、マスが空いていなければ移さず error を返す
+// MoveFacility は車体の部品を同じ車体の coord のマスへ移す。部品がその車体に無いか、移す先で付く場所が空いていなければ
+// 移さず error を返す
 func MoveFacility(world w.World, vehicle ecs.Entity, facility ecs.Entity, coord plane.Coord[consts.Tile]) error {
-	// 枠を移すと元のマスの床が抜け、車体が切れることがある
-	if world.Components.VehicleFrame.Has(facility) {
-		return ErrFrameNotFacility
-	}
 	if !query.InVehicleBody(world, vehicle, world.Components.GridElement.Get(facility).Coord) {
 		return errors.New("move facility: facility is not on the vehicle body")
 	}
-	if !FacilityCellFree(world, vehicle, coord) {
-		return fmt.Errorf("move facility: cell %s is occupied", coord)
+	if !PartLocationFree(world, vehicle, facility, coord) {
+		return fmt.Errorf("move facility to %s: %w", coord, ErrLocationTaken)
 	}
 	world.Components.GridElement.Get(facility).Coord = coord
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
-
-// ErrFrameNotFacility は枠を設備として置いたり移したりしようとしたときのエラー
-var ErrFrameNotFacility = errors.New("frame is not a facility")

@@ -37,13 +37,13 @@ type bodyXform struct {
 	sin float64
 	// cos は見た目の角度の余弦
 	cos float64
-	// facing は判定の前の向きの、北を0とする時計回りの角度。枠の絵は北を前に描くので、この角度だけ回して敷く
+	// facing は判定の前の向きの、北を0とする時計回りの角度。フレームと部品の絵は北を前に描くので、この角度だけ回して敷く
 	facing float64
-	// floor はそのマスに置いた枠の絵。甲板として敷く。部品が欠けていれば、そのマスに付く部品の絵
+	// floor はそのマスに敷く乗り物のフレームの絵。甲板として敷く
 	floor gc.SpriteRender
-	// missing はそのマスの部品が欠けているか。欠けた部品の絵を薄く敷き、見えない車体を残さない
-	missing bool
-	// facility は車体と一緒に回る設備が置かれたマスか
+	// parts はそのマスに付いた部品の絵を、付く場所の下から上の順に並べる。フレームの上に重ねる
+	parts []gc.SpriteRender
+	// facility は車体と一緒に回る部品が付いたマスか
 	facility bool
 }
 
@@ -62,7 +62,7 @@ func (x bodyXform) geoM() ebiten.GeoM {
 	return g
 }
 
-// floorGeoM は、マス c に src の枠の絵を敷く変換を返す。絵をマスの中心の周りに前の向きへ回してから、geoM と同じに車体ごと回す
+// floorGeoM は、マス c に src のフレームか部品の絵を敷く変換を返す。絵をマスの中心の周りに前の向きへ回してから、geoM と同じに車体ごと回す
 func (x bodyXform) floorGeoM(src image.Rectangle, c plane.Coord[consts.Tile]) ebiten.GeoM {
 	g := fitTile(src, c)
 	mx, mz := float64(c.X)+0.5, float64(c.Y)+0.5
@@ -118,33 +118,34 @@ func (v *vehicleView) update(world w.World) {
 			out[t] = x
 		}
 	}
+	for vehicle, body := range bodies {
+		key := frameSpriteKey(world, vehicle)
+		for t := range body {
+			xf := out[t]
+			xf.floor = gc.SpriteRender{SpriteSheetName: "field", SpriteKey: key}
+			out[t] = xf
+		}
+	}
+	parts := map[plane.Coord[consts.Tile]][]ecs.Entity{}
 	q := query.ActiveFilter3[gc.Deployable, gc.Prop, gc.GridElement](world).Query()
 	for q.Next() {
 		_, _, g := q.Get()
-		if xf, ok := out[g.Coord]; ok && movesWithBody(world, q.Entity()) {
-			xf.facility = true
-			out[g.Coord] = xf
+		if _, ok := out[g.Coord]; ok && query.IsPlacedPart(world, q.Entity()) {
+			parts[g.Coord] = append(parts[g.Coord], q.Entity())
 		}
 	}
-	fq := query.ActiveFilter3[gc.VehicleFrame, gc.SpriteRender, gc.GridElement](world).Query()
-	for fq.Next() {
-		_, sr, g := fq.Get()
-		if xf, ok := out[g.Coord]; ok && query.IsPlacedFrame(world, fq.Entity()) {
-			xf.floor = *sr
-			out[g.Coord] = xf
-		}
-	}
-	for vehicle := range bodies {
-		for _, slot := range query.MissingSlots(world, vehicle) {
-			item, err := raw.FindItem(world.Resources.RawMaster, slot.Frame)
-			if err != nil {
-				continue
+	for c, es := range parts {
+		slices.SortFunc(es, func(a, b ecs.Entity) int {
+			return cmp.Or(cmp.Compare(query.LocationRank(world.Components.Deployable.Get(a).Location), query.LocationRank(world.Components.Deployable.Get(b).Location)), cmp.Compare(a.ID(), b.ID()))
+		})
+		xf := out[c]
+		xf.facility = true
+		for _, e := range es {
+			if world.Components.SpriteRender.Has(e) {
+				xf.parts = append(xf.parts, *world.Components.SpriteRender.Get(e))
 			}
-			xf := out[slot.Coord]
-			xf.floor = gc.SpriteRender{SpriteSheetName: item.SpriteSheetName, SpriteKey: item.SpriteKey}
-			xf.missing = true
-			out[slot.Coord] = xf
 		}
+		out[c] = xf
 	}
 	// 帯の南端で消えた乗り物の角度を残さない
 	for vehicle := range v.angles {
@@ -195,13 +196,24 @@ func (v *vehicleView) at(c plane.Coord[consts.Tile]) bodyXform {
 	return v.tiles[c]
 }
 
-// drawsAsDeck は e を甲板として描くかを返す。置いた枠は甲板で、床に落とした枠のアイテムは物として描く
+// drawsAsDeck は e を甲板として描くかを返す。車体に付けた部品はフレームの上に重ねて甲板で描き、床に落とした部品のアイテムは物として描く
 func (v *vehicleView) drawsAsDeck(world w.World, e ecs.Entity) bool {
-	return query.IsPlacedFrame(world, e)
+	return query.IsPlacedPart(world, e)
 }
 
-// movesWithBody は e が車体の上に置いた設備で、向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を
-// 持つ。枠も同じ印を持つが、車体の床として甲板で描くので設備に数えない
+// frameSpriteKey は vehicle の行のフレームの絵のキーを返す。行が無ければ空
+func frameSpriteKey(world w.World, vehicle ecs.Entity) string {
+	if !world.Components.VehicleSource.Has(vehicle) {
+		return ""
+	}
+	row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID)
+	if err != nil {
+		return ""
+	}
+	return row.FrameSpriteKey
+}
+
+// movesWithBody は e が車体に付けた部品で、向き直りで車体と一緒に回るかを返す。付けた部品は Prop と Deployable を持つ
 func movesWithBody(world w.World, e ecs.Entity) bool {
-	return world.Components.Prop.Has(e) && world.Components.Deployable.Has(e) && !world.Components.VehicleFrame.Has(e)
+	return world.Components.Prop.Has(e) && world.Components.Deployable.Has(e)
 }

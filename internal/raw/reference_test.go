@@ -302,6 +302,14 @@ func TestSpriteSheetFiles(t *testing.T) {
 		}
 	})
 
+	t.Run("乗り物のフレームが参照するSpriteKeyがJSON内に存在する", func(t *testing.T) {
+		t.Parallel()
+		sprites := buildSpriteSheetSprites(t, raws)["field"]
+		for _, v := range PtrSlice(raws.Vehicles) {
+			assert.True(t, sprites[v.FrameSpriteKey], "乗り物 '%s' のフレームの SpriteKey '%s' が SpriteSheet 'field' 内に存在しません", v.Id, v.FrameSpriteKey)
+		}
+	})
+
 	t.Run("跡が参照するSpriteKeyがJSON内に存在する", func(t *testing.T) {
 		t.Parallel()
 		spriteSheetSprites := buildSpriteSheetSprites(t, raws)

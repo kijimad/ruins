@@ -118,7 +118,7 @@ func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", front)
 	require.NoError(t, err)
-	lifecycle.Destroy(world, []ecs.Entity{query.BodyFrames(world, bike)[1]})
+	lifecycle.Destroy(world, query.PartsAt(world, bike, front.Add(plane.Coord[consts.Tile]{Y: 1}))[:2])
 	lifecycle.StartDriving(world, bike)
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionUp)
@@ -126,7 +126,7 @@ func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(
 	require.True(t, handled)
 
 	assert.Equal(t, front, world.Components.GridElement.Get(bike).Coord)
-	assert.Equal(t, []string{"Bicycle Rear is missing."}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"The vehicle lacks parts: Wheel 1/2, Pedals 0/1"}, query.GetGameLog(world).GetHistory())
 }
 
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {

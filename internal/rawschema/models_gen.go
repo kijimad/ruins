@@ -620,16 +620,25 @@ type Defense = int
 
 // Deployable 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
-	// Frame 車体の枠。置いたマスが車体になる
-	Frame *VehicleFrame `json:"frame,omitempty"`
-
 	// HeatSource 点けている間に暖める
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 
 	// LightSource 点けている間に照らす
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
+	// Location 車体のマスのどこに付くか。同じマスでは場所ごとに1つまで付く
+	Location PartLocation `json:"location"`
+
+	// Mount 車体から外すのにも付けるのにも要る物。省くと何も要らない
+	Mount *Requirements `json:"mount,omitempty"`
+
+	// Provides 付いていると乗り物が持つ働き。乗り物の行の drive がこの数を求める
+	Provides *[]PartRoleId `json:"provides,omitempty"`
+
 	Storage *StorageRaw `json:"storage,omitempty"`
+
+	// Weld 耐久を満たすのに要る物。省くと溶接で直せない
+	Weld *Requirements `json:"weld,omitempty"`
 }
 
 // Dexterity 器用さ。クリティカル率に影響する
@@ -829,6 +838,13 @@ type DoorStep struct {
 
 	// PropId 置く扉の置物。扉の欄を持つ行を指す
 	PropId PropId `json:"propId"`
+}
+
+// DriveRequirement 運転に要る働き1つと、その数
+type DriveRequirement struct {
+	Count int `json:"count"`
+
+	Role PartRoleId `json:"role"`
 }
 
 // DropTable ドロップテーブル
@@ -2270,6 +2286,45 @@ func PaletteColorValues() []PaletteColor {
 	return []PaletteColor{PaletteColorBlack, PaletteColorGray1, PaletteColorGray2, PaletteColorGray3, PaletteColorGray4, PaletteColorGray5, PaletteColorGray6, PaletteColorGray7, PaletteColorGray8, PaletteColorGray9, PaletteColorWhite, PaletteColorSlate1, PaletteColorSlate2, PaletteColorSlate3, PaletteColorSlate4, PaletteColorSlate5, PaletteColorRed1, PaletteColorRed2, PaletteColorRed3, PaletteColorRed4, PaletteColorOrange2, PaletteColorOrange3, PaletteColorOrange4, PaletteColorOrange5, PaletteColorAmber2, PaletteColorAmber3, PaletteColorYellow3, PaletteColorYellow5, PaletteColorOlive2, PaletteColorOlive3, PaletteColorOlive4, PaletteColorGreen1, PaletteColorGreen2, PaletteColorGreen3, PaletteColorGreen4, PaletteColorTeal3, PaletteColorCyan3, PaletteColorBlue2, PaletteColorBlue3, PaletteColorBlue4, PaletteColorBlue5, PaletteColorIndigo3, PaletteColorIndigo4, PaletteColorViolet3, PaletteColorPurple2, PaletteColorPurple3, PaletteColorMagenta3, PaletteColorPink2, PaletteColorPink3, PaletteColorPeach5, PaletteColorBrown1, PaletteColorBrown2, PaletteColorTan3, PaletteColorTan4}
 }
 
+// PartLocation 部品の付く場所。下は車輪、真ん中は座席や収納や灯り、動力はペダルのような動かす仕組み
+type PartLocation string
+
+// Defines values for PartLocation.
+const (
+	PartLocationCenter PartLocation = "center"
+	PartLocationEngine PartLocation = "engine"
+	PartLocationUnder  PartLocation = "under"
+)
+
+// Valid indicates whether the value is a known member of the PartLocation enum.
+func (e PartLocation) Valid() bool {
+	switch e {
+	case PartLocationCenter:
+		return true
+	case PartLocationEngine:
+		return true
+	case PartLocationUnder:
+		return true
+	default:
+		return false
+	}
+}
+
+// PartLocationValues は PartLocation の値を、スキーマに書いた順に返す。
+func PartLocationValues() []PartLocation {
+	return []PartLocation{PartLocationUnder, PartLocationCenter, PartLocationEngine}
+}
+
+// PartRole 部品の働き。raw の partRoles の行で、乗り物の行の drive が数を求める
+type PartRole struct {
+	Id PartRoleId `json:"id"`
+
+	Name EntityName `json:"name"`
+}
+
+// PartRoleId 部品の働きの行の id
+type PartRoleId TableId
+
 // PassCost 上へ移るときに標準の移動に足す移動コスト
 type PassCost = int
 
@@ -2670,6 +2725,8 @@ type Raws struct {
 	NoiseStarts *[]NoiseStart `json:"noiseStarts,omitempty"`
 
 	OverworldGen *OverworldGen `json:"overworldGen,omitempty"`
+
+	PartRoles *[]PartRole `json:"partRoles,omitempty"`
 
 	PointFeatures *[]PointFeature `json:"pointFeatures,omitempty"`
 
@@ -3670,36 +3727,33 @@ type TreeStep struct {
 
 // Vehicle 乗って運転する物。車体は行の形のマスに部品を1つずつ付けたもので、体のどのマスに立っても運転できる。燃料タンクを持たない乗り物は燃料を使わない
 type Vehicle struct {
-	// Body 車体のマス。形はこの行で決まり、遊びの中で変えない。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。
-	// 帯の形の条件を守るため30マスを超えない
+	// Body 車体のマス。形はこの行で決まり、遊びの中で変えない。マスにはいつもフレームがあり、部品はその上に付ける。
+	// 先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
 	Body []VehicleBodyTile `json:"body"`
 
 	Description EntityDescription `json:"description"`
 
+	// Drive 運転に要る働きと数。付いた部品の provides を数えて足りれば走れる。省くといつでも走れる
+	Drive *[]DriveRequirement `json:"drive,omitempty"`
+
 	// EnergyStore 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
 	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
+
+	// FrameSpriteKey 車体のどのマスにも敷くフレームの絵。シートは field
+	FrameSpriteKey SpriteKey `json:"frameSpriteKey"`
 
 	Id VehicleId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
 
-// VehicleBodyTile 車体の1マス。frame を持つ装着アイテムを置く
+// VehicleBodyTile 車体の1マス。parts は生まれたときに付いている部品で、車体に付ける物の行を並べる
 type VehicleBodyTile struct {
 	Dx int `json:"dx"`
 
 	Dy int `json:"dy"`
 
-	Frame ItemId `json:"frame"`
-}
-
-// VehicleFrame 車体の枠。1マスが1つの部品で、行の耐久 charge が部品の耐久になる。耐久が尽きた部品は消え、部品の欠けた乗り物は運転できない
-type VehicleFrame struct {
-	// Mount 車体から外すのにも、車体の空いたマスへ付けるのにも要る物
-	Mount Requirements `json:"mount"`
-
-	// Weld 外さずにその場で耐久を満たすのに要る物。省くと溶接で直せない
-	Weld *Requirements `json:"weld,omitempty"`
+	Parts *[]ItemId `json:"parts,omitempty"`
 }
 
 // VehicleId 乗り物 vehicles の行の id
@@ -3963,7 +4017,7 @@ type WidenStep struct {
 // WindSpeed 風速。m/s。上限は外れ値を弾くための値
 type WindSpeed = float64
 
-// Wreck 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、傷んだ枠を持つ vehicle の乗り物として置き換わる
+// Wreck 捨てられた乗り物の残骸。施設を置き終えたあと、置物のマスから車体が空く所に、部品の欠けた vehicle の乗り物として置き換わる
 type Wreck struct {
 	Vehicle VehicleId `json:"vehicle"`
 }

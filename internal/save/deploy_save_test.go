@@ -67,12 +67,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 1234}, *fresh.Components.EnergyStore.Get(loaded))
 	got := map[plane.Coord[consts.Tile]]string{}
 	var contents []string
-	frames := 0
 	for _, f := range query.BodyFacilities(fresh, loaded) {
-		if fresh.Components.VehicleFrame.Has(f) {
-			frames++
-			continue
-		}
 		got[fresh.Components.GridElement.Get(f).Coord] = query.SourceIDOf(fresh, f)
 		for _, item := range query.GetStorageItems(fresh, f) {
 			contents = append(contents, query.SourceIDOf(fresh, item))
@@ -81,7 +76,6 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
 		{X: 8, Y: 13}: "deployable_storage",
 	}, got, "容器が相対位置を保って戻る")
-	assert.Equal(t, 12, frames, "枠も戻る")
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }
 
