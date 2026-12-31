@@ -2,7 +2,7 @@ name: Review Label
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
 
 jobs:
   label-by-path:

@@ -1,20 +1,20 @@
 # 変えたファイルのパスで、人のレビューの段を決める。番号が大きいほど人がすることが重い。
 # どの PR にも1つだけが当たり、いちばん大きい番号になる。
-# 各条件のブレースは、ある番号までのパスを1つのグロブにまとめたもの。review:5 のブレースはこの判定の規則を書いたファイル。
-# 規則を変えた PR は、自分を判定する規則を軽くできないよう 5 にする。
+# 各条件のブレースは、ある番号までのパスを1つのグロブにまとめたもの。review:5 のブレースは規則のファイルで、この判定の規則と、ラベルを付け直せる workflow と action。
+# 規則のファイルを変えた PR は、自分を判定する規則を軽くできないよう 5 にする。
 # any-glob-to-all-files は1つのグロブが全ファイルに当たるかを見るので、パスは1つのブレースにまとめる
 
-# 規則ごと確かめる。このラベルの判定の規則を変えた
+# 規則ごと確かめる。判定の規則か、ラベルを付け直せる workflow と action を変えた
 review:5:
   - changed-files:
-      - any-glob-to-any-file: ['{.github/labeler.yml,.github/workflows/review-label.yml}']
+      - any-glob-to-any-file: ['{.github/labeler.yml,.github/workflows/**,.github/actions/**}']
 
 # じっくり読む。本体のコードを変えた
 review:4:
   - all:
       - changed-files:
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*,assets/**}']
-          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
+          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/**,.github/actions/**}']
 
 # 差分を読む。raw や絵など assets のデータを変えた
 review:3:
@@ -22,15 +22,15 @@ review:3:
       - changed-files:
           - any-glob-to-all-files: ['{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*,assets/**}']
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
-          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
+          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/**,.github/actions/**}']
 
-# さっと眺める。テスト・doc・CI だけ
+# さっと眺める。テスト・doc・Makefile や scripts だけ
 review:2:
   - all:
       - changed-files:
           - any-glob-to-all-files: ['{go.mod,go.sum,**/*_gen.go,**/*_test.go,**/*.md,docs/**,scripts/**,**/testdata/**,.github/**,.claude/**,Makefile,.*}']
           - all-globs-to-any-file: ['**', '!{go.mod,go.sum,README.md,**/*_gen.go,**/testdata/**/*.png}']
-          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/review-label.yml}']
+          - all-globs-to-all-files: ['!{.github/labeler.yml,.github/workflows/**,.github/actions/**}']
 
 # 読まなくてよい。依存・生成物・golden だけ
 review:1:
