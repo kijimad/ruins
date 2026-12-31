@@ -88,7 +88,7 @@ func BackpackVehicleModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// MountableParts は owner のバックパックにある種類 frame の部品を、耐久の多い順に返す
+// MountableParts は owner のバックパックにある種類 frame の部品を、耐久の多い順に返す。耐久が同じなら実体の id の順
 func MountableParts(world w.World, owner ecs.Entity, frame rawschema.ItemId) []ecs.Entity {
 	var out []ecs.Entity
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.VehicleFrame, gc.ItemSource](world.ECS).Query()
@@ -98,8 +98,8 @@ func MountableParts(world w.World, owner ecs.Entity, frame rawschema.ItemId) []e
 			out = append(out, q.Entity())
 		}
 	}
-	slices.SortStableFunc(out, func(a, b ecs.Entity) int {
-		return cmp.Compare(world.Components.Charge.Get(b).Current, world.Components.Charge.Get(a).Current)
+	slices.SortFunc(out, func(a, b ecs.Entity) int {
+		return cmp.Or(cmp.Compare(world.Components.Charge.Get(b).Current, world.Components.Charge.Get(a).Current), cmp.Compare(a.ID(), b.ID()))
 	})
 	return out
 }
