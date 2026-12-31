@@ -30,6 +30,7 @@ ammoKinds?:        _
 zones?:            _
 mapGlyphs?:        _
 scatterZones?:     _
+biomes?:           _
 materials?:        _
 foliageEffects?:   _
 skills?:           _
@@ -63,6 +64,7 @@ _ammoKindIDs:     {for x in ammoKinds {(x.id): true}}
 _zoneIDs:         {for x in zones {(x.id): true}}
 _mapGlyphIDs:     {for x in mapGlyphs {(x.id): true}}
 _scatterZoneIDs:  {for x in scatterZones {(x.id): true}}
+_biomeIDs:        {for x in biomes {(x.id): true}}
 _materialIDs:     {for x in materials {(x.id): true}}
 _foliageIDs:      {for x in foliageEffects {(x.id): true}}
 _memberIDs:       {for x in members {(x.id): true}}

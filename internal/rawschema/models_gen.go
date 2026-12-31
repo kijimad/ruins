@@ -231,6 +231,46 @@ type BigRoomStep struct {
 	PlatformRadius RandInt `json:"platformRadius"`
 }
 
+// Biome 生物群系の大分類。広域の表のマスを、年平均の気温と年降水量の範囲で引く。範囲は下限を含み上限を含まず、省いた側は果てまで続く。
+// 標高の下限を持つ行は、その標高以上の陸のマスで範囲の行より先に引き、気温と降水の範囲を持たない。
+// 範囲の行どうしの重なりと隙間と、範囲の向きは raw の検証が弾く
+type Biome struct {
+	// Color 広域の表の絵で塗る色
+	Color PaletteColor `json:"color"`
+
+	Id BiomeId `json:"id"`
+
+	// MaxPrecip 年降水量の上限。mm
+	MaxPrecip *int `json:"maxPrecip,omitempty"`
+
+	// MaxTemp 年平均の気温の上限。℃
+	MaxTemp *int `json:"maxTemp,omitempty"`
+
+	// MinElevation 標高の下限。m
+	MinElevation *int `json:"minElevation,omitempty"`
+
+	// MinPrecip 年降水量の下限。mm
+	MinPrecip *int `json:"minPrecip,omitempty"`
+
+	// MinTemp 年平均の気温の下限。℃
+	MinTemp *int `json:"minTemp,omitempty"`
+}
+
+// BiomeId 生物群系 biomes の行の id
+type BiomeId TableId
+
+// BiomeVariant 生物群系の大分類の下の違い。マスの大分類に属する行から、大分類と別のノイズで重みを付けて1つを引く。値は大分類から受け継がない
+type BiomeVariant struct {
+	Biome BiomeId `json:"biome"`
+
+	Id BiomeVariantId `json:"id"`
+
+	Weight int32 `json:"weight"`
+}
+
+// BiomeVariantId 生物群系の違い biomeVariants の行の id
+type BiomeVariantId TableId
+
 // Blast 爆風。爆ぜたマスから radius マスまでの者すべてに効く
 type Blast struct {
 	// Condition 爆風に入った者に付ける不調。怪我は攻撃で部位に負うものなので付けない
@@ -2594,6 +2634,10 @@ type Raws struct {
 	AutomataSteps *[]AutomataStep `json:"automataSteps,omitempty"`
 
 	BigRoomSteps *[]BigRoomStep `json:"bigRoomSteps,omitempty"`
+
+	BiomeVariants *[]BiomeVariant `json:"biomeVariants,omitempty"`
+
+	Biomes *[]Biome `json:"biomes,omitempty"`
 
 	BodyAttacks *[]BodyAttack `json:"bodyAttacks,omitempty"`
 

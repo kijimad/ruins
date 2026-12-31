@@ -48,6 +48,12 @@ var (
 	errRegionStageOpen               = errors.New("only the northmost region stage may omit maxDanger")
 	errDistrictWithoutRegion         = errors.New("district is in no region")
 	errOnceDistrict                  = errors.New("once district is misplaced")
+	errBiomeElevationWithRange       = errors.New("biome with minElevation has a temperature or precipitation range")
+	errBiomeRangeReversed            = errors.New("biome range min is not below max")
+	errBiomeRangeGap                 = errors.New("no biome covers the temperature and precipitation")
+	errBiomeRangeOverlap             = errors.New("biome ranges overlap")
+	errBiomeNoVariant                = errors.New("biome has no variant")
+	errBiomeElevationDuplicate       = errors.New("biomes share the same minElevation")
 )
 
 // validateRules は行の間の決まりのうち、CUE のスキーマで書かないものを検証する。
@@ -68,10 +74,79 @@ func validateRules(raws rawschema.Raws) error {
 		validateDoorSteps,
 		validateDungeonPortals,
 		validateCubes,
+		validateBiomes,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// validateBiomes は、生物群系の範囲の行がどの気温と降水でもちょうど1つ当たることと、標高の行の下限が重ならないことと、
+// どの生物群系も違いを持つことを検証する。
+// 範囲の端は整数で、当たる行は端と端の間で変わらないので、気温は端の値と最も低い端の1つ下を、降水は端の値と0を調べれば全部を調べたことになる。
+// 降水を0から調べるのは、スキーマで minPrecip を0以上に限り、広域の表の降水も負にならないから
+func validateBiomes(raws rawschema.Raws) error {
+	biomes := PtrSlice(raws.Biomes)
+	if len(biomes) == 0 {
+		return nil
+	}
+	variants := map[rawschema.BiomeId]bool{}
+	for _, v := range PtrSlice(raws.BiomeVariants) {
+		variants[v.Biome] = true
+	}
+	var ranged []rawschema.Biome
+	elevations := map[int]bool{}
+	temps, precips := []int{}, []int{0}
+	for _, b := range biomes {
+		if !variants[b.Id] {
+			return fmt.Errorf("biome %q: %w", b.Id, errBiomeNoVariant)
+		}
+		if b.MinElevation != nil {
+			if b.MinTemp != nil || b.MaxTemp != nil || b.MinPrecip != nil || b.MaxPrecip != nil {
+				return fmt.Errorf("biome %q: %w", b.Id, errBiomeElevationWithRange)
+			}
+			if elevations[*b.MinElevation] {
+				return fmt.Errorf("biome %q: %w", b.Id, errBiomeElevationDuplicate)
+			}
+			elevations[*b.MinElevation] = true
+			continue
+		}
+		if (b.MinTemp != nil && b.MaxTemp != nil && *b.MinTemp >= *b.MaxTemp) || (b.MinPrecip != nil && b.MaxPrecip != nil && *b.MinPrecip >= *b.MaxPrecip) {
+			return fmt.Errorf("biome %q: %w", b.Id, errBiomeRangeReversed)
+		}
+		ranged = append(ranged, b)
+		for _, t := range []*int{b.MinTemp, b.MaxTemp} {
+			if t != nil {
+				temps = append(temps, *t)
+			}
+		}
+		for _, p := range []*int{b.MinPrecip, b.MaxPrecip} {
+			if p != nil {
+				precips = append(precips, *p)
+			}
+		}
+	}
+	if len(temps) == 0 {
+		temps = append(temps, 0)
+	}
+	temps = append(temps, slices.Min(temps)-1)
+	for _, t := range temps {
+		for _, p := range precips {
+			n := 0
+			for _, b := range ranged {
+				if BiomeContains(b, float64(t), float64(p)) {
+					n++
+				}
+			}
+			switch {
+			case n == 0:
+				return fmt.Errorf("temp %d precip %d: %w", t, p, errBiomeRangeGap)
+			case n > 1:
+				return fmt.Errorf("temp %d precip %d: %w", t, p, errBiomeRangeOverlap)
+			}
 		}
 	}
 	return nil
