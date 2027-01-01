@@ -3,7 +3,11 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestExpectedDamagePerAttack_手計算と一致(t *testing.T) {
@@ -28,4 +32,36 @@ func TestExpectedTTK_期待ダメージで割る(t *testing.T) {
 
 	dmg := ExpectedDamagePerAttack(attacker, defender, weapon)
 	assert.InDelta(t, 80.0/dmg, ExpectedTTK(attacker, defender, weapon), 1e-9)
+}
+
+func TestDifficultyCurveWithSkill_敵の行のメンバーが無いとエラー(t *testing.T) {
+	t.Parallel()
+	raws := rawschema.Raws{
+		EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+			{Id: "ghost", MinDanger: 1, MaxDanger: 10, Weight: 1},
+		}}},
+	}
+	player := CombatantStats{HP: 80, Strength: 5, Dexterity: 5, Agility: 5}
+	weapon := WeaponStats{Damage: 3, Accuracy: 100}
+	_, err := DifficultyCurveWithSkill(raws, player, weapon, "table", 1, consts.PercentBase)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "ghost", Collection: "Members"}, notFound)
+}
+
+func TestDifficultyCurveWithSkill_敵の武器が引けないとエラー(t *testing.T) {
+	t.Parallel()
+	// 敵に攻撃表が無いと素手へ落ちるが、素手の行も無いので武器を引けない
+	raws := rawschema.Raws{
+		Members: &[]rawschema.Member{{Id: "slime", Name: "Slime", Abilities: rawschema.Abilities{Vitality: 1}}},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+			{Id: "slime", MinDanger: 1, MaxDanger: 10, Weight: 1},
+		}}},
+	}
+	player := CombatantStats{HP: 80, Strength: 5, Dexterity: 5, Agility: 5}
+	weapon := WeaponStats{Damage: 3, Accuracy: 100}
+	_, err := DifficultyCurveWithSkill(raws, player, weapon, "table", 1, consts.PercentBase)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: raw.BareHands, Collection: "BodyAttacks"}, notFound)
 }
