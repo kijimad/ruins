@@ -3,8 +3,10 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -86,12 +88,18 @@ func TestProgressionCurve_敵のいない日は想定の成長だけを置く(t 
 	}
 	player := CombatantStats{HP: 80, Strength: 5, Dexterity: 5, Agility: 5}
 	weapon := WeaponStats{Damage: 3, Accuracy: 100}
-	// 攻撃しない想定なのでスキルは0のまま、装備防御だけが日ごとに伸びる
-	curve, err := ProgressionCurve(raws, player, weapon, "table", 3, 0)
+	const days = 3
+	curve, err := ProgressionCurve(raws, player, weapon, "table", days, DefaultAttacksPerDay)
 	require.NoError(t, err)
-	assert.Equal(t, []ProgressionDay{
-		{Day: 1, Danger: 1, GearDefense: 1},
-		{Day: 2, Danger: 1, GearDefense: 2},
-		{Day: 3, Danger: 2, GearDefense: 2},
-	}, curve)
+	want := make([]ProgressionDay, 0, days)
+	for d := 1; d <= days; d++ {
+		want = append(want, ProgressionDay{
+			Day:         consts.DayNumber(d),
+			Danger:      int(query.DangerLevelForDay(consts.DayNumber(d))),
+			SkillLevel:  ExpectedSkillLevelAtDay(0, DefaultAttacksPerDay, d),
+			GearDefense: ExpectedGearDefenseAtDay(d),
+		})
+	}
+	assert.Equal(t, want, curve)
+	assert.Positive(t, curve[days-1].SkillLevel, "スキル値が0のままだと書き忘れを検出できない")
 }
