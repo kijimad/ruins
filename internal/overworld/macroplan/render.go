@@ -25,11 +25,13 @@ const (
 	LayerBiome Layer = "biome"
 	// LayerResource は資源の濃さを、薄い所ほど暗く、濃い所ほど明るく塗る
 	LayerResource Layer = "resource"
+	// LayerRegion はリージョンの行の色で塗る
+	LayerRegion Layer = "region"
 )
 
 // Layers は塗り分けの一覧を返す
 func Layers() []Layer {
-	return []Layer{LayerBiome, LayerResource}
+	return []Layer{LayerBiome, LayerResource, LayerRegion}
 }
 
 // Render は広域の表を、墜落現場のある帯0から北へ bands 帯、1マスを cellPx 画素四方で描いた画像にする。bands と cellPx は1以上で、
@@ -64,6 +66,8 @@ func cellColor(cell macroCell, layer Layer) color.Color {
 		return macroSeaColor
 	case layer == LayerResource:
 		return colors.LerpColor(macroResourceLow, macroResourceHigh, cell.resource())
+	case layer == LayerRegion:
+		return colors.MustPaletteColor(string(cell.region.Color))
 	default:
 		return colors.MustPaletteColor(string(cell.biome.Color))
 	}

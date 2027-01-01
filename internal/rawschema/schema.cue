@@ -1466,6 +1466,8 @@ import (
 	wild_ref:     _scatterZoneIDs[wild]     @rawgen(-)
 	roadside!:    #ScatterZoneId
 	roadside_ref: _scatterZoneIDs[roadside] @rawgen(-)
+	// 広域の表の絵で塗る色
+	color!: #PaletteColor
 	// 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
 	coldOffset?: int32 & <=0
 	// 下地の森。省けば森を出さない

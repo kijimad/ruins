@@ -157,7 +157,7 @@ func TestEnter_入口の北進深度が危険度に反映される(t *testing.T)
 	require.NoError(t, err)
 
 	dayDanger := query.DangerLevelAt(world)
-	depthDanger := query.DangerLevelForDepth(9)
+	depthDanger := consts.DangerLevelForDepth(9)
 	require.Greater(t, depthDanger, dayDanger, "深度が日数を上回る前提を確かめる")
 
 	require.NoError(t, Enter(world, DebugID))

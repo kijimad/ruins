@@ -41,6 +41,7 @@ func TestRunMacroPNG_テストのrawと同じ広域の表をPNGに書きseedと�
 	}{
 		{"塗り分けを省くと生物群系で塗る", nil, macroplan.LayerBiome},
 		{"資源の濃さで塗る", []string{"--layer", "resource"}, macroplan.LayerResource},
+		{"リージョンで塗る", []string{"--layer", "region"}, macroplan.LayerRegion},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()

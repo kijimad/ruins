@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/sebdah/goldie/v2"
@@ -31,6 +32,17 @@ func TestGolden_MacroResource(t *testing.T) {
 	t.Parallel()
 
 	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerResource)
+	var buf bytes.Buffer
+	require.NoError(t, png.Encode(&buf, img))
+	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
+}
+
+// TestGolden_MacroRegion は TestGolden_Macro と同じ3帯を、リージョンの行の色で描いた1枚の画像で固定する。危険度の段の範囲や
+// 深さから危険度を出す式を変えると、墜落現場の行から北へ並ぶリージョンの境の動き方がこの画像の差分で見える
+func TestGolden_MacroRegion(t *testing.T) {
+	t.Parallel()
+
+	img := Render(testutil.InitTestWorld(t).Resources.RawMaster, 12345, 3, 2, LayerRegion)
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, img))
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
@@ -237,7 +249,7 @@ func TestVariantOf_違いの無い大分類ならnil(t *testing.T) {
 	assert.Nil(t, variantOf(variants, "grass", 0.5))
 }
 
-func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海は持たない(t *testing.T) {
+func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海はリージョンだけを持つ(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -250,7 +262,7 @@ func TestPlanMacroBand_実データで陸は生物群系と違いを持ち海は
 			require.Len(t, row, int(macroCols))
 			for x, cell := range row {
 				if cell.isSea() {
-					assert.Equal(t, macroCell{elevation: cell.elevation, temperature: cell.temperature, precipitation: cell.precipitation}, cell, "band %d row %d col %d", k, r, x)
+					assert.Equal(t, macroCell{elevation: cell.elevation, temperature: cell.temperature, precipitation: cell.precipitation, region: cell.region}, cell, "band %d row %d col %d", k, r, x)
 					continue
 				}
 				require.NotNil(t, cell.biome, "band %d row %d col %d", k, r, x)
@@ -286,4 +298,26 @@ func TestPlanMacroBand_北の帯ほど平均の気温が低く鉱脈が濃く実
 	assert.Greater(t, t0, t2)
 	assert.Less(t, o0, o2)
 	assert.Greater(t, h0, h2)
+}
+
+func TestPlanMacroBand_リージョンは行ごとにプレイ中と同じ危険度の段から引き東西で変わらない(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	seed := uint64(7)
+	origin := CrashSite(seed)
+	regions := raw.RegionsOf(raws, seed)
+	seen := map[rawschema.RegionId]bool{}
+	for k := range 3 {
+		top := macroBandTop(k)
+		for r, row := range planMacroBand(raws, seed, k, origin.Y).cells {
+			want := regions.At(consts.DangerLevelForDepth(consts.NorthDepth(origin.Y, top+consts.Chunk(r))))
+			require.NotNil(t, want)
+			for x, cell := range row {
+				require.Same(t, want, cell.region, "band %d row %d col %d", k, r, x)
+			}
+			seen[want.Id] = true
+		}
+	}
+	assert.Greater(t, len(seen), 1, "3帯で危険度の段を2つ以上またぐ")
 }

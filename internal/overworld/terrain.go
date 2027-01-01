@@ -4,8 +4,8 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // 下地の地形は、区域や道より先に、位置だけから決まる森と湖。リージョンの行が閾値と描き方を持つ。
@@ -31,7 +31,7 @@ const (
 // rawTerrainAt は幹線を通す前のチャンク c の地形と、c の行が属するリージョンを返す。湖を森より先に見る。
 // リージョンの表が無い raws では地形を置かない
 func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (terrainKind, *rawschema.Region) {
-	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
+	reg := raw.RegionsOf(raws, runSeed).At(consts.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return terrainOpen, nil
 	}
