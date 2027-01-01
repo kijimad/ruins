@@ -1,6 +1,7 @@
 package world
 
 import (
+	"fmt"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -94,4 +95,40 @@ func TestInitWorld_設定をリソースに置き言語をシングルトンの�
 	settings := w.Components.UserSettings.Get(w.Resources.SingletonEntity)
 	require.NotNil(t, settings)
 	assert.Equal(t, "ja", settings.Language)
+}
+
+// トレースの区切りは段の名前を前置きにするので、定義した段どうしで名前が重なると区切りが混ざる。
+// 段は iota の連番で、exhaustive が String の case の漏れを落とすので、既定の書式が出るまで数えれば全段を拾える。
+func TestPass_String_定義した段は互いに異なる名前を持つ(t *testing.T) {
+	t.Parallel()
+	names := map[string]Pass{}
+	count := 0
+	for p := Pass(0); p.String() != fmt.Sprintf("Pass(%d)", int(p)); p++ {
+		names[p.String()] = p
+		count++
+	}
+	assert.Len(t, names, count)
+}
+
+func TestPass_String_未定義の値は番号付きの書式になる(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "Pass(99)", Pass(99).String())
+	assert.Equal(t, "Pass(-1)", Pass(-1).String())
+}
+
+func TestDrawPass_String_定義した段は互いに異なる名前を持つ(t *testing.T) {
+	t.Parallel()
+	names := map[string]DrawPass{}
+	count := 0
+	for p := DrawPass(0); p.String() != fmt.Sprintf("DrawPass(%d)", int(p)); p++ {
+		names[p.String()] = p
+		count++
+	}
+	assert.Len(t, names, count)
+}
+
+func TestDrawPass_String_未定義の値は番号付きの書式になる(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "DrawPass(99)", DrawPass(99).String())
+	assert.Equal(t, "DrawPass(-1)", DrawPass(-1).String())
 }
