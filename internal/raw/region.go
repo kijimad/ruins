@@ -43,7 +43,7 @@ func RegionStages(raws rawschema.Raws) []RegionStage {
 	return out
 }
 
-// regionSalt はリージョンを引くハッシュ入力を、区域や散布の抽選とずらすタグ
+// regionSalt はリージョンを引くハッシュ入力を、区域や散布の抽選とずらすタグ。overworld の feature.go のソルトの並びと重ねない
 const regionSalt uint64 = 8
 
 // RegionPlan は1つの挑戦で、段ごとに引いたリージョンの並び。南の段から並ぶ。リージョンの表の無い raws では空になる
