@@ -1,7 +1,6 @@
 package states
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -10,7 +9,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -60,16 +58,17 @@ func TestVehicleInfoItems_総重量と要る値は乗る者の体重と持ち物
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	at := plane.Coord[consts.Tile]{X: 5, Y: 5}
-	player, err := lifecycle.SpawnPlayer(world, at, "ash")
+	_, err := lifecycle.SpawnPlayer(world, at, "ash")
 	require.NoError(t, err)
 	bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
 	require.NoError(t, err)
-	total := query.VehicleWeight(world, bike) + query.RiderWeight(world, player)
-	need := (int(total) + consts.MilligramPerKg - 1) / consts.MilligramPerKg
+	_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+	require.NoError(t, err)
 
 	got := map[string]string{}
 	for _, it := range vehicleInfoItems(world, bike) {
 		got[it.Label] = it.Value
 	}
-	assert.Equal(t, []string{total.KgString(), fmt.Sprintf("80/%d", need)}, []string{got["Total weight"], got["Rotation"]})
+	assert.Equal(t, []string{"62.85㎏", "80/63"}, []string{got["Total weight"], got["Rotation"]},
+		"自転車10.5kgに、体重50kgと、初めの持ち物0.85kgとレンチ1.5kgを足し、切り上げて63が要る")
 }
