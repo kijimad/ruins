@@ -153,3 +153,27 @@ func TestPoolPlayerTTK_重みで平均する(t *testing.T) {
 	require.True(t, ok)
 	assert.InDelta(t, (slimeTTK+3*golemTTK)/4, ttk, 1e-9)
 }
+
+func TestSkillDepthProfileFor_基準プレイヤーが無いとエラー(t *testing.T) {
+	t.Parallel()
+	weapon := WeaponStats{Damage: 3, Accuracy: 100}
+	_, err := SkillDepthProfileFor(rawschema.Raws{}, weapon, "table", 1)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: BaselinePlayer, Collection: "Members"}, notFound)
+}
+
+func TestSkillDepthProfileFor_敵がいなければティアも最小の粒も0(t *testing.T) {
+	t.Parallel()
+	raws := rawschema.Raws{
+		Members: &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+			{Id: "ghost", MinDanger: 100, MaxDanger: 200, Weight: 1},
+		}}},
+	}
+	weapon := WeaponStats{Damage: 3, Accuracy: 100}
+	// 全段で撃破ターンを引けないので、番兵の Inf を残さず 0 に戻す
+	prof, err := SkillDepthProfileFor(raws, weapon, "table", 1)
+	require.NoError(t, err)
+	assert.Equal(t, SkillDepthProfile{}, prof)
+}

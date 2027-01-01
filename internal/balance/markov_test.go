@@ -169,3 +169,35 @@ func TestCombatDistribution_HPが1どうしなら先に当てた側が勝つ式�
 	// 毎ターンどちらかが当てれば決着するので、決着ターンは成功確率 1-(1-pp)(1-pe) の幾何分布になる
 	assert.InDelta(t, 1/(1-(1-pp)*(1-pe)), got.ExpectedTurns, 1e-9)
 }
+
+func TestPoolCombatRisk_敵の武器が引けないとエラー(t *testing.T) {
+	t.Parallel()
+	// 敵に攻撃表が無いと素手へ落ちるが、素手の行も無いので武器を引けない
+	raws := rawschema.Raws{
+		Members: &[]rawschema.Member{{Id: "slime", Name: "Slime", Abilities: rawschema.Abilities{Vitality: 1}}},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+			{Id: "slime", MinDanger: 1, MaxDanger: 10, Weight: 1},
+		}}},
+	}
+	player := CombatantStats{HP: 80, Strength: 5, Dexterity: 5, Agility: 5}
+	weapon := WeaponStats{Damage: 3, Accuracy: 100}
+	_, _, ok, err := PoolCombatRisk(raws, player, weapon, "table", 1, consts.PercentBase)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: raw.BareHands, Collection: "BodyAttacks"}, notFound)
+	assert.False(t, ok)
+}
+
+func TestKillDistribution_HP0は1回で倒す(t *testing.T) {
+	t.Parallel()
+	pmf := []damageProb{{dmg: 0, p: 0.5}, {dmg: 3, p: 0.5}}
+	assert.Equal(t, []float64{0, 1}, killDistribution(pmf, 0))
+}
+
+func TestKillDistribution_負のHPはpanicする(t *testing.T) {
+	t.Parallel()
+	pmf := []damageProb{{dmg: 3, p: 1}}
+	assert.PanicsWithValue(t, "killDistribution called with negative hp", func() {
+		killDistribution(pmf, -1)
+	})
+}

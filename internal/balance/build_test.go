@@ -3,6 +3,9 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -54,4 +57,49 @@ func TestStageSpreads_段階ごとの幅と判定(t *testing.T) {
 		// InRange は MaxSpread<=Tolerance と一致する
 		assert.Equal(t, s.MaxSpread <= s.Tolerance, s.InRange())
 	}
+}
+
+func TestRepresentativeBuilds_前提の行が無いとエラー(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		raws rawschema.Raws
+		want raw.KeyNotFoundError
+	}{
+		{
+			name: "基準プレイヤーが無い",
+			raws: rawschema.Raws{},
+			want: raw.KeyNotFoundError{Key: BaselinePlayer, Collection: "Members"},
+		},
+		{
+			name: "素手の攻撃が無い",
+			raws: rawschema.Raws{Members: &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}}},
+			want: raw.KeyNotFoundError{Key: raw.BareHands, Collection: "BodyAttacks"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			builds, err := RepresentativeBuilds(tt.raws)
+			var notFound raw.KeyNotFoundError
+			require.ErrorAs(t, err, &notFound)
+			assert.Equal(t, tt.want, notFound)
+			assert.Nil(t, builds)
+		})
+	}
+}
+
+func TestStageSpreads_不明な敵テーブルはエラー(t *testing.T) {
+	t.Parallel()
+	profiles := []BuildProfile{{
+		Name:      "下限",
+		Player:    CombatantStats{HP: 80, Strength: 5, Dexterity: 5, Agility: 5},
+		Weapon:    WeaponStats{Damage: 3, Accuracy: 100},
+		SkillMult: consts.PercentBase,
+	}}
+	spreads, err := StageSpreads(rawschema.Raws{}, profiles, "no_such_table")
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "EnemyTables"}, notFound)
+	assert.Nil(t, spreads)
 }

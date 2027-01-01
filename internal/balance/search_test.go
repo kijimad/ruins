@@ -152,3 +152,26 @@ func TestCombatDeviations(t *testing.T) {
 		})
 	}
 }
+
+func TestCombatDeviations_前提の行が無いと導出できない(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		raws rawschema.Raws
+	}{
+		{"基準プレイヤーが無い", rawschema.Raws{}},
+		{"素手の攻撃が無い", rawschema.Raws{Members: &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}}}},
+		{"基準の敵テーブルが無い", rawschema.Raws{
+			Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
+			BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			devs, ok := combatDeviations(tt.raws, []consts.DayNumber{1})
+			assert.False(t, ok)
+			assert.Nil(t, devs)
+		})
+	}
+}
