@@ -125,7 +125,7 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 		for i, s := range short {
 			lines[i] = fmt.Sprintf("%s %d/%d", query.T(world, raw.VehicleStatName(world.Resources.RawMaster, s.Stat)), s.Have, s.Need)
 		}
-		return 0, &UserError{Msg: query.T(world, "The vehicle lacks parts: %s", strings.Join(lines, ", "))}
+		return 0, &UserError{Msg: query.T(world, "The vehicle lacks strength for its weight: %s", strings.Join(lines, ", "))}
 	}
 	tiles := query.BodyTiles(world, p.Vehicle)
 	dir := p.Dir

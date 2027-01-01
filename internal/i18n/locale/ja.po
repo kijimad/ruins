@@ -7430,5 +7430,5 @@ msgstr "%sを移す"
 msgid "Repair %s"
 msgstr "%sを修理する"
 
-msgid "The vehicle lacks parts: %s"
-msgstr "乗り物の部品が足りない: %s"
+msgid "The vehicle lacks strength for its weight: %s"
+msgstr "重さに見合う力が足りない: %s"

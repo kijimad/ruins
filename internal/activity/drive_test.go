@@ -125,7 +125,40 @@ func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(
 	require.True(t, handled)
 
 	assert.Equal(t, front, world.Components.GridElement.Get(bike).Coord)
-	assert.Equal(t, []string{"The vehicle lacks parts: Power 0/58, Rotation 40/58"}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"The vehicle lacks strength for its weight: Power 0/58, Rotation 40/58"}, query.GetGameLog(world).GetHistory())
+}
+
+func TestExecuteDriveAction_部品が揃っていても乗る者が重ければ動かない(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		bodyKg   int
+		moved    bool
+		wantLogs []string
+	}{
+		{name: "体重50kgなら進む", bodyKg: 50, moved: true, wantLogs: []string{}},
+		{name: "体重80kgなら要る値に届かず止まる", bodyKg: 80, wantLogs: []string{"The vehicle lacks strength for its weight: Power 80/92, Rotation 80/92, Control 80/92"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.GetUserSettings(world).Language = "en"
+			front := plane.Coord[consts.Tile]{X: 10, Y: 10}
+			player, err := lifecycle.SpawnPlayer(world, front, "ash")
+			require.NoError(t, err)
+			world.Components.Weight.Get(player).Milligram = consts.Milligram(tt.bodyKg * consts.MilligramPerKg)
+			bike, err := lifecycle.SpawnVehicle(world, "bicycle", front)
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, bike)
+
+			handled, err := ExecuteDriveAction(world, gc.DirectionUp)
+			require.NoError(t, err)
+			require.True(t, handled)
+
+			assert.Equal(t, []any{tt.moved, tt.wantLogs}, []any{world.Components.GridElement.Get(bike).Coord != front, query.GetGameLog(world).GetHistory()})
+		})
+	}
 }
 
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {
