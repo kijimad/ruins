@@ -254,7 +254,7 @@ import (
 #VehicleStat: {
 	id!:    #VehicleStatId
 	name!:  #EntityName
-	perKg!: number & >0
+	perKg!: int & >0 & <=1000
 }
 
 // 乗り物の性質の行の id

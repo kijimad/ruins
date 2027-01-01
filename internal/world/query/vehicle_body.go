@@ -172,28 +172,29 @@ type StatLevel struct {
 	Need int
 }
 
-// DriveStats は vehicle の性質ごとに、付いた部品の値の合計と、総重量に1kgあたりの量を掛けて切り上げた要る値を、
-// raw の vehicleStats の行の順に返す
-func DriveStats(world w.World, vehicle ecs.Entity) []StatLevel {
+// DriveStats は vehicle に重さ rider の者が乗るときの性質ごとに、付いた部品の値の合計と、乗る者を足した総重量に
+// 1kgあたりの量を掛けて切り上げた要る値を、raw の vehicleStats の行の順に返す
+func DriveStats(world w.World, vehicle ecs.Entity, rider consts.Milligram) []StatLevel {
+	facilities := BodyFacilities(world, vehicle)
 	have := map[rawschema.VehicleStatId]int{}
-	for _, e := range BodyFacilities(world, vehicle) {
+	for _, e := range facilities {
 		for _, st := range world.Components.Deployable.Get(e).Stats {
 			have[st.Stat] += st.Amount
 		}
 	}
-	kg := float64(VehicleWeight(world, vehicle)) / float64(consts.MilligramPerKg)
+	total := int(vehicleWeightOf(world, vehicle, facilities) + rider)
 	stats := raw.PtrSlice(world.Resources.RawMaster.VehicleStats)
 	out := make([]StatLevel, len(stats))
 	for i, st := range stats {
-		out[i] = StatLevel{Stat: st.Id, Have: have[st.Id], Need: int(math.Ceil(kg * st.PerKg))}
+		out[i] = StatLevel{Stat: st.Id, Have: have[st.Id], Need: (total*st.PerKg + consts.MilligramPerKg - 1) / consts.MilligramPerKg}
 	}
 	return out
 }
 
 // DriveShortfall は DriveStats のうち、付いた部品の値が要る値に届かない性質を返す。空なら運転できる
-func DriveShortfall(world w.World, vehicle ecs.Entity) []StatLevel {
+func DriveShortfall(world w.World, vehicle ecs.Entity, rider consts.Milligram) []StatLevel {
 	var out []StatLevel
-	for _, st := range DriveStats(world, vehicle) {
+	for _, st := range DriveStats(world, vehicle, rider) {
 		if st.Have < st.Need {
 			out = append(out, st)
 		}
@@ -201,10 +202,15 @@ func DriveShortfall(world w.World, vehicle ecs.Entity) []StatLevel {
 	return out
 }
 
-// Drivable は vehicle の付いた部品の性質の値が総重量に見合い、運転できる乗り物かを返す。部品の欠けた乗り物は世界に置かれた残骸と
-// 見分けられないので、地図の印と乗り物の欄と置き去りの知らせは、運転できる乗り物だけを扱う
+// Drivable は vehicle に体重の下限の者が持ち物なしで乗って運転できるかを返す。乗る者の持ち物で変わらないので、
+// 地図の印と乗り物の欄と置き去りの知らせ、残骸の部品の欠かし方はこれで決める。部品の欠けた乗り物は残骸と見分けられない
 func Drivable(world w.World, vehicle ecs.Entity) bool {
-	return len(DriveShortfall(world, vehicle)) == 0
+	return len(DriveShortfall(world, vehicle, consts.Milligram(gc.BodyWeightBaseKg*consts.MilligramPerKg))) == 0
+}
+
+// RiderWeight は e が乗るときに乗り物へ足す重さを返す。体重と持ち物の重さの和
+func RiderWeight(world w.World, e ecs.Entity) consts.Milligram {
+	return GetEntityWeight(world, e) + CarriedWeight(world, e)
 }
 
 // otherBodies は self 以外の乗り物の車体のマスを合わせて返す

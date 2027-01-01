@@ -3764,7 +3764,7 @@ type VehicleStat struct {
 
 	Name EntityName `json:"name"`
 
-	PerKg float64 `json:"perKg"`
+	PerKg int `json:"perKg"`
 }
 
 // VehicleStatId 乗り物の性質の行の id

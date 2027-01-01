@@ -10862,7 +10862,7 @@
         grade = 1
 
     [[items.deployable.stats]]
-      amount = 8
+      amount = 40
       stat = "rotation"
 
 [[items]]
@@ -10885,7 +10885,7 @@
         grade = 1
 
     [[items.deployable.stats]]
-      amount = 40
+      amount = 80
       stat = "control"
 
 [[items]]
@@ -10921,7 +10921,7 @@
         grade = 1
 
     [[items.deployable.stats]]
-      amount = 40
+      amount = 80
       stat = "power"
 
 [[items]]

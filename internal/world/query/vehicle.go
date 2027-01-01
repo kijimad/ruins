@@ -174,6 +174,11 @@ func VehicleFuelCapacity(world w.World, vehicle ecs.Entity) (consts.Heat, bool) 
 
 // VehicleWeight は乗り物の総重量を返す。行のフレームの重さ、燃料タンクの中身、車体の部品とその収納の中身、装着モジュールを合算する
 func VehicleWeight(world w.World, vehicle ecs.Entity) consts.Milligram {
+	return vehicleWeightOf(world, vehicle, BodyFacilities(world, vehicle))
+}
+
+// vehicleWeightOf は車体の部品 facilities を引いた後の VehicleWeight
+func vehicleWeightOf(world w.World, vehicle ecs.Entity, facilities []ecs.Entity) consts.Milligram {
 	var total consts.Milligram
 	if world.Components.VehicleSource.Has(vehicle) {
 		if row, err := raw.GetVehicle(world.Resources.RawMaster, world.Components.VehicleSource.Get(vehicle).ID); err == nil {
@@ -185,7 +190,7 @@ func VehicleWeight(world w.World, vehicle ecs.Entity) consts.Milligram {
 	for _, item := range GetStorageItems(world, vehicle) {
 		total += GetEntityWeight(world, item)
 	}
-	for _, f := range BodyFacilities(world, vehicle) {
+	for _, f := range facilities {
 		total += GetEntityWeight(world, f)
 		for _, item := range GetStorageItems(world, f) {
 			total += GetEntityWeight(world, item)

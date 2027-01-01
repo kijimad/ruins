@@ -125,7 +125,7 @@ func TestExecuteDriveAction_部品が欠けていれば動かず理由を出す(
 	require.True(t, handled)
 
 	assert.Equal(t, front, world.Components.GridElement.Get(bike).Coord)
-	assert.Equal(t, []string{"The vehicle lacks parts: Power 0/7"}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"The vehicle lacks parts: Power 0/58, Rotation 40/58"}, query.GetGameLog(world).GetHistory())
 }
 
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {

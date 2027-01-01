@@ -116,6 +116,50 @@ func TestInstallPart(t *testing.T) {
 	}
 }
 
+func TestMovePart(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		other   bool
+		wantErr error
+	}{
+		{name: "同じ車体の空いたマスへ移す"},
+		{name: "別の車体の部品は移さない", other: true, wantErr: errNotPart},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			at := plane.Coord[consts.Tile]{X: 10, Y: 10}
+			player, err := lifecycle.SpawnPlayer(world, at, "ash")
+			require.NoError(t, err)
+			bike, err := lifecycle.SpawnVehicle(world, "bicycle", at)
+			require.NoError(t, err)
+			_, err = lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
+			require.NoError(t, err)
+			owner, ownerAt := bike, at
+			if tt.other {
+				ownerAt = plane.Coord[consts.Tile]{X: 20, Y: 10}
+				owner, err = lifecycle.SpawnVehicle(world, "bicycle", ownerAt)
+				require.NoError(t, err)
+			}
+			saddle, ok := query.PartAtLocation(world, owner, ownerAt.Add(plane.Coord[consts.Tile]{Y: 1}), rawschema.PartLocationCenter)
+			require.True(t, ok)
+			from := world.Components.GridElement.Get(saddle).Coord
+
+			err = MovePart(world, player, bike, saddle, at)
+
+			if tt.wantErr != nil {
+				require.ErrorIs(t, err, tt.wantErr)
+				assert.Equal(t, from, world.Components.GridElement.Get(saddle).Coord, "部品は元のマスのまま")
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, at, world.Components.GridElement.Get(saddle).Coord)
+		})
+	}
+}
+
 func TestRepairPart(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

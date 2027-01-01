@@ -359,9 +359,12 @@ func TestDriveShortfall_PartsAt_付いた部品の性質を足し総重量に届
 
 	_, saddle := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationCenter)
 	_, pedals := query.PartAtLocation(world, bike, at(10, 11), rawschema.PartLocationEngine)
-	assert.Equal(t, []any{[]query.StatLevel{{Stat: "power", Have: 0, Need: 7}}, true, false, false, 2}, []any{
-		query.DriveShortfall(world, bike), saddle, pedals, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
-	}, "後ろの車輪とペダルを外すと総重量は7kgになり、車輪1つの回転20は届くが動力が無く運転できない。部品を外しても車体は2マス")
+	half := consts.Milligram(consts.MilligramPerKg / 2)
+	assert.Equal(t, []any{
+		[]query.StatLevel{{Stat: "power", Have: 0, Need: 7}}, []query.StatLevel{{Stat: "power", Have: 0, Need: 8}}, true, false, false, 2,
+	}, []any{
+		query.DriveShortfall(world, bike, 0), query.DriveShortfall(world, bike, half), saddle, pedals, query.Drivable(world, bike), len(query.BodyTiles(world, bike)),
+	}, "後ろの車輪とペダルを外すと総重量は7kgになり、乗る者の0.5kgを足すと切り上げて8が要る。車輪1つの回転40は届くが動力が無く運転できない。部品を外しても車体は2マス")
 }
 
 func TestBodySet_行の形を前の向きへ回して位置へずらす(t *testing.T) {

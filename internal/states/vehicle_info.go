@@ -3,13 +3,13 @@ package states
 import (
 	"fmt"
 
-	"github.com/kijimaD/ruins/internal/raw"
-
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -99,12 +99,16 @@ func vehicleInfoItems(world w.World, vehicle ecs.Entity) []statusItemData {
 		return nil
 	}
 	lo, hi := query.BodyBounds(world, vehicle)
-	weight := query.VehicleWeight(world, vehicle)
+	var rider consts.Milligram
+	if player, err := query.GetPlayerEntity(world); err == nil {
+		rider = query.RiderWeight(world, player)
+	}
+	weight := query.VehicleWeight(world, vehicle) + rider
 	items := []statusItemData{
 		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", hi.X-lo.X+1, hi.Y-lo.Y+1)},
 		{Label: query.T(world, "Total weight"), Value: weight.KgString()},
 	}
-	for _, st := range query.DriveStats(world, vehicle) {
+	for _, st := range query.DriveStats(world, vehicle, rider) {
 		items = append(items, statusItemData{Label: query.T(world, raw.VehicleStatName(world.Resources.RawMaster, st.Stat)), Value: fmt.Sprintf("%d/%d", st.Have, st.Need)})
 	}
 	if world.Components.EnergyStore.Has(vehicle) {

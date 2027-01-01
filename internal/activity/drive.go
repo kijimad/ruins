@@ -116,7 +116,11 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !query.PlayerOnVehicleBody(world, p.Vehicle) {
 		return 0, ErrMoveTargetInvalid
 	}
-	if short := query.DriveShortfall(world, p.Vehicle); len(short) > 0 {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return 0, ErrMoveTargetInvalid
+	}
+	if short := query.DriveShortfall(world, p.Vehicle, query.RiderWeight(world, player)); len(short) > 0 {
 		lines := make([]string, len(short))
 		for i, s := range short {
 			lines[i] = fmt.Sprintf("%s %d/%d", query.T(world, raw.VehicleStatName(world.Resources.RawMaster, s.Stat)), s.Have, s.Need)

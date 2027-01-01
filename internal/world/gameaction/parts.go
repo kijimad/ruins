@@ -71,7 +71,7 @@ func InstallPart(world w.World, actor, vehicle, item ecs.Entity, coord plane.Coo
 // できなければ何も変えずに error を返す
 func MovePart(world w.World, actor, vehicle, part ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	check, ok := MountCheck(world, actor, part)
-	if !ok || !query.IsPlacedPart(world, part) {
+	if !ok || !query.IsPlacedPart(world, part) || !query.InVehicleBody(world, vehicle, world.Components.GridElement.Get(part).Coord) {
 		return errNotPart
 	}
 	if !check.Met() {

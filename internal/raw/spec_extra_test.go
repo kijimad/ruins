@@ -828,7 +828,7 @@ func TestNewItemSpec_部品は付く場所と性質と付け外しと修理に�
 	require.NotNil(t, spec.Deployable)
 	assert.Equal(t, gc.Deployable{
 		Location: rawschema.PartLocationUnder,
-		Stats:    []gc.PartStat{{Stat: "rotation", Amount: 8}},
+		Stats:    []gc.PartStat{{Stat: "rotation", Amount: 40}},
 		Mount:    gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
 		Repair: &gc.Requirements{
 			Inputs: []gc.RecipeInput{{ID: "scrap_iron", Amount: 1}},
