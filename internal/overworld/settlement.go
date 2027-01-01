@@ -172,7 +172,8 @@ func edgeLine(cells [][]maptemplate.MapCell, side RoadDir, depth int) []maptempl
 // runsOf は line の中で match するマスの連続した範囲を、両端を含む添字の組で並べる
 func runsOf(line []maptemplate.MapCell, match func(maptemplate.MapCell) bool) [][2]int {
 	var out [][2]int
-	for i, c := range line {
+	for i := range line {
+		c := line[i]
 		if !match(c) {
 			continue
 		}
@@ -253,7 +254,8 @@ func doorSide(cells [][]maptemplate.MapCell, door func(maptemplate.MapCell) bool
 	h, w := len(cells), len(cells[0])
 	best, side := h+w, RoadDir(0)
 	for y, row := range cells {
-		for x, cell := range row {
+		for x := range row {
+			cell := row[x]
 			if !door(cell) {
 				continue
 			}

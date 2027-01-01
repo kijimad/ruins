@@ -8,10 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/mapplanner"
-	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
-	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -30,7 +27,7 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 			headers = append(headers, c.Label)
 		}
 	}
-	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Debug"}, headers)
+	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Vehicles", "Time", "Weather", "Screens", "Messages", "Stages", "Debug"}, headers)
 	assert.True(t, choices[0].Header, "どの選択肢もいずれかの見出しの下に入る")
 	for i, c := range choices {
 		if c.Header {
@@ -59,23 +56,30 @@ func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
 	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 1800)}, *query.GetWeather(world))
 }
 
-func TestDebugMenuChoices_乗り物の見出しと選択肢は地上でだけ行ごとに出す(t *testing.T) {
+func TestDebugMenuChoices_乗り物の選択肢は地上の外でも出し今のステージに停める(t *testing.T) {
 	t.Parallel()
-	labels := func(world w.World) []string {
-		var out []string
-		for _, c := range debugMenuChoices(world) {
-			if c.Label == "Vehicles" || strings.HasPrefix(c.Label, "Spawn vehicle: ") {
-				out = append(out, c.Label)
-			}
+	town := gc.NewDungeonStage(dungeon.DebugTownID, 1)
+	world := testutil.InitTestWorld(t, testutil.WithCurrentStage(town))
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	require.False(t, query.IsOnOverworld(world), "前提: 地上にいない")
+	var labels []string
+	for _, c := range debugMenuChoices(world) {
+		if c.Label == "Vehicles" || strings.HasPrefix(c.Label, "Spawn vehicle: ") {
+			labels = append(labels, c.Label)
 		}
-		return out
+		if c.Label == "Spawn vehicle: bicycle" {
+			_, err := c.Run(world)
+			require.NoError(t, err)
+		}
 	}
-	underground := testutil.InitTestWorld(t)
-	require.False(t, query.IsOnOverworld(underground), "前提: 地上にいない")
-	overworldWorld := testutil.InitTestWorld(t)
-	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{RunSeed: 42}).Start(overworldWorld))
 
-	assert.Equal(t, [][]string{nil, {"Vehicles", "Spawn vehicle: cube"}}, [][]string{labels(underground), labels(overworldWorld)})
+	vehicles := query.VehiclesOnStage(world)
+	require.Len(t, vehicles, 1)
+	parts := query.BodyFacilities(world, vehicles[0])
+	assert.Equal(t, []any{[]string{"Vehicles", "Spawn vehicle: bicycle", "Spawn vehicle: test_van"}, town, 4, town}, []any{
+		labels, world.Components.StageBound.Get(vehicles[0]).Key, len(parts), world.Components.StageBound.Get(parts[0]).Key,
+	}, "デバッグ街でも乗り物と部品を今のステージに束ねて停める")
 }
 
 func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t *testing.T) {
@@ -84,10 +88,12 @@ func TestSpawnVehicleNearPlayer_プレイヤーの東に乗り物を停める(t 
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
-	require.NoError(t, spawnVehicleNearPlayer(world, "cube"))
+	require.NoError(t, spawnVehicleNearPlayer(world, "test_van"))
 
-	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.CubeTiles(world))
-	assert.True(t, query.HasParkedCube(world), "停めた状態で出る")
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 14, Y: 10}}, query.VehicleTiles(world))
+	vehicles := query.VehiclesOnStage(world)
+	require.Len(t, vehicles, 1)
+	assert.True(t, world.Components.Deployed.Has(vehicles[0]), "停めた状態で出る")
 }
 
 func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {

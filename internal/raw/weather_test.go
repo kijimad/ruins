@@ -223,6 +223,7 @@ func TestNewSkillDefs_道具の分類が伸ばすスキルの実データ(t *tes
 		"prying":    "mechanic",
 		"precision": "mechanic",
 		"cutting":   "mechanic",
+		"welding":   "mechanic",
 	}, defs.ToolSkills)
 }
 

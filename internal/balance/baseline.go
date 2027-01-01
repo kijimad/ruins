@@ -10,7 +10,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/olekukonko/tablewriter/tw"
 )
 
@@ -208,26 +207,13 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerID rawschema.MemberId, 
 	}
 	writeMDTable(&b, []string{"日", colDanger, "1個あたり手取り", "1日分の食費に要る loot 個数"}, []tw.Align{alignR, alignR, alignR, alignR}, econProgRows)
 
-	// 物流
-	fmt.Fprint(&b, "## 物流（燃料・重量・航続）\n\n")
-	fmt.Fprintf(&b, "**概要**: キューブをどれだけ運転できるか。1歩の燃費は基準%d+総重量%dkgごとに1で、積むほど悪化する。\n", consts.DriveFuelBase, consts.DriveFuelKgPerPoint)
-	fmt.Fprintf(&b, "燃料はくべた時点で燃料ポイントになり重量を持たない。燃料タンクの基準容量は%dで、新規開始時は満タン。積載容量は%dkg。\n\n", consts.CubeFuelCapacityBase, consts.CubeWeightCapacityKg)
-	var fuelCostRows [][]string
-	for _, kg := range []int{0, 100, 250, 500} {
-		load := consts.Milligram(kg) * consts.MilligramPerKg
-		fuelCostRows = append(fuelCostRows, []string{fmt.Sprintf("%d", kg), fmt.Sprintf("%d", query.DriveFuelCost(load)), fmt.Sprintf("%.0f", DriveRangeTiles(consts.CubeFuelCapacityBase, load))})
-	}
-	writeMDTable(&b, []string{"積荷(kg)", "燃費(/歩)", "満タン航続(歩)"}, []tw.Align{alignR, alignR, alignR}, fuelCostRows)
+	// 燃料
+	fmt.Fprint(&b, "## 燃料\n\n")
 	materials, err := raw.NewMaterialDefs(master)
 	if err != nil {
 		return "", err
 	}
-	writeMDTable(&b, []string{"くべる燃料", "燃料ポイント", "積荷0の航続(歩)"}, []tw.Align{alignL, alignR, alignR}, [][]string{
-		{"oil 10kg", fmt.Sprintf("%d", materials.HeatOf("oil", 10*consts.MilligramPerKg)), fmt.Sprintf("%.0f", DriveRangeTiles(materials.HeatOf("oil", 10*consts.MilligramPerKg), 0))},
-		{"wood 10kg", fmt.Sprintf("%d", materials.HeatOf("wood", 10*consts.MilligramPerKg)), fmt.Sprintf("%.0f", DriveRangeTiles(materials.HeatOf("wood", 10*consts.MilligramPerKg), 0))},
-	})
-
-	fmt.Fprint(&b, "同じ燃料は炉に入れると燃焼ターンになる。炉は毎分1を使うので熱量1が1分になる。\n\n")
+	fmt.Fprint(&b, "燃料は炉に入れると燃焼ターンになる。炉は毎分1を使うので熱量1が1分になる。\n\n")
 	writeMDTable(&b, []string{"燃料", "燃焼ターン"}, []tw.Align{alignL, alignR}, [][]string{
 		{"oil 10kg", fmt.Sprintf("%d", FuelBurnTurns(materials, "oil", 10))},
 		{"wood 10kg", fmt.Sprintf("%d", FuelBurnTurns(materials, "wood", 10))},

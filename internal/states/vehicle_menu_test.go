@@ -17,13 +17,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// cubeMenuLabels はキューブメニューに今並ぶ項目のラベルを返す
-func cubeMenuLabels(t *testing.T, world w.World, cube ecs.Entity) []string {
+// vehicleMenuLabels は乗り物メニューに今並ぶ項目のラベルを返す
+func vehicleMenuLabels(t *testing.T, world w.World, vehicle ecs.Entity) []string {
 	t.Helper()
-	st, err := NewCubeMenuState(cube)
+	st, err := NewVehicleMenuState(vehicle)
 	require.NoError(t, err)
 	menu, ok := st.(*ChoiceMenuState)
-	require.True(t, ok, "キューブメニューは ChoiceMenu ベース")
+	require.True(t, ok, "乗り物メニューは ChoiceMenu ベース")
 	_, choices := menu.provide(world)
 	labels := make([]string, len(choices))
 	for i, c := range choices {
@@ -32,13 +32,13 @@ func cubeMenuLabels(t *testing.T, world w.World, cube ecs.Entity) []string {
 	return labels
 }
 
-func TestNewCubeMenuState_モジュールと設備と情報を並べ運転は出さない(t *testing.T) {
+func TestNewVehicleMenuState_モジュールと設備と情報を並べ運転は出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{
@@ -46,10 +46,10 @@ func TestNewCubeMenuState_モジュールと設備と情報を並べ運転は出
 		query.T(world, "Facility"),
 		query.T(world, "Info"),
 		query.T(world, "Close"),
-	}, cubeMenuLabels(t, world, cube))
+	}, vehicleMenuLabels(t, world, vehicle))
 }
 
-func TestGetInteractionActions_車体からメニューを操縦盤から運転を出す(t *testing.T) {
+func TestGetInteractionActions_車体のどのマスからもメニューと運転を出す(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	labels := func(world w.World) []string {
@@ -63,20 +63,20 @@ func TestGetInteractionActions_車体からメニューを操縦盤から運転�
 	tests := []struct {
 		name  string
 		at    plane.Coord[consts.Tile]
-		setup func(world w.World, cube ecs.Entity)
+		setup func(world w.World, vehicle ecs.Entity)
 		want  []string
 	}{
-		{name: "操縦盤の上ならメニューと運転するを出す", at: center, setup: func(w.World, ecs.Entity) {}, want: []string{"Open cube menu", "Drive"}},
-		{name: "操縦盤でない車体のマスならメニューだけを出す", at: center.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}), setup: func(w.World, ecs.Entity) {}, want: []string{"Open cube menu"}},
+		{name: "乗り物の位置ならメニューと運転するを出す", at: center, setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu", "Drive"}},
+		{name: "位置でない車体のマスでもメニューと運転するを出す", at: center.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}), setup: func(w.World, ecs.Entity) {}, want: []string{"Open vehicle menu", "Drive"}},
 		{name: "車体の外の隣からは出さない", at: center.Add(plane.Coord[consts.Tile]{X: 1}), setup: func(w.World, ecs.Entity) {}, want: []string{}},
-		{name: "運転している間は運転をやめるだけを出す", at: center, setup: func(world w.World, cube ecs.Entity) {
-			lifecycle.StartDriving(world, cube)
+		{name: "運転している間は運転をやめるだけを出す", at: center, setup: func(world w.World, vehicle ecs.Entity) {
+			lifecycle.StartDriving(world, vehicle)
 		}, want: []string{"Stop driving"}},
-		{name: "他のキューブを運転している間は運転するを出さない", at: center, setup: func(world w.World, _ ecs.Entity) {
-			other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+		{name: "他の乗り物を運転している間は運転するを出さない", at: center, setup: func(world w.World, _ ecs.Entity) {
+			other, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 30, Y: 10})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, other)
-		}, want: []string{"Open cube menu"}},
+		}, want: []string{"Open vehicle menu"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -84,9 +84,9 @@ func TestGetInteractionActions_車体からメニューを操縦盤から運転�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, tt.at, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, "cube", center)
+			vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 			require.NoError(t, err)
-			tt.setup(world, cube)
+			tt.setup(world, vehicle)
 
 			assert.Equal(t, tt.want, labels(world))
 		})
@@ -99,16 +99,16 @@ func TestExecuteInteraction_運転するとやめるで停めた印を付け外�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", center)
 	require.NoError(t, err)
 
 	parked := make([]bool, 0, 2)
 	for range 2 {
-		_, err := activity.ExecuteInteraction(player, cube, gc.InteractionDrive, world)
+		_, err := activity.ExecuteInteraction(player, vehicle, gc.InteractionDrive, world)
 		require.NoError(t, err)
-		parked = append(parked, world.Components.Deployed.Has(cube))
+		parked = append(parked, world.Components.Deployed.Has(vehicle))
 	}
 
 	assert.Equal(t, []bool{false, true}, parked)
-	assert.Equal(t, center, world.Components.GridElement.Get(cube).Coord, "始めてもやめても車体は動かない")
+	assert.Equal(t, center, world.Components.GridElement.Get(vehicle).Coord, "始めてもやめても車体は動かない")
 }

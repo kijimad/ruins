@@ -80,7 +80,7 @@ id = "sink"
 
 [palette.props."p"]
 tile = "ground"
-candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }, { id = "bicycle", weight = 2 }]
+candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }, { vehicle = "bicycle", weight = 2 }]
 
 [palette.beings."z"]
 tile = "floor_concrete"
@@ -143,4 +143,4 @@ id = "debris"
 
 [palette.props."b"]
 tile = "brick_gray"
-id = "bicycle"
+vehicle = "bicycle"

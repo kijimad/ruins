@@ -59,7 +59,7 @@ func (sys *RenderSpriteSystem) collectDecorations(world w.World, draws []spriteD
 			}
 			src := img.Bounds()
 			geo := itemMarkerGeoM(src.Dx(), src.Dy(), c)
-			if xf, ok := sys.cube.markerAt(c); ok {
+			if xf, ok := sys.vehicle.markerAt(c); ok {
 				geo.Concat(xf.geoM())
 			}
 			// 視界内のマスにしか出さないので満照で浮かせる

@@ -600,35 +600,6 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
-// Cube 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
-type Cube struct {
-	// Controls 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
-	Controls ItemId `json:"controls"`
-
-	Description EntityDescription `json:"description"`
-
-	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
-	Frame ItemId `json:"frame"`
-
-	Id CubeId `json:"id"`
-
-	Name EntityName `json:"name"`
-}
-
-// CubeControls 操縦盤の印。値を持たない
-type CubeControls = map[string]interface{}
-
-// CubeFrame 車体の枠の印。値を持たない
-type CubeFrame = map[string]interface{}
-
-// CubeId キューブ cubes の行の id
-type CubeId EntityID
-
-// CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
-type CubeModule struct {
-	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
-}
-
 // DamageBonus ダメージ補正値
 type DamageBonus = int
 
@@ -650,21 +621,25 @@ type DecorId EntityID
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
 
-// Deployable 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
+// Deployable 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
-	Bedding *Bedding `json:"bedding,omitempty"`
-
-	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
-	CubeControls *CubeControls `json:"cubeControls,omitempty"`
-
-	// Frame 車体の枠。置いたマスが車体になる
-	Frame *CubeFrame `json:"frame,omitempty"`
-
 	// HeatSource 点けている間に暖める
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 
 	// LightSource 点けている間に照らす
 	LightSource *LightSource `json:"lightSource,omitempty"`
+
+	// Location 車体のマスのどこに付くか。同じマスでは場所ごとに1つまで付く
+	Location PartLocation `json:"location"`
+
+	// Mount 車体から外すのにも付けるのにも要る物。省くと何も要らない
+	Mount *Requirements `json:"mount,omitempty"`
+
+	// Repair 耐久を満たすのに要る物。省くと修理で直せない
+	Repair *Requirements `json:"repair,omitempty"`
+
+	// Stats 付いていると乗り物が持つ性質の値
+	Stats *[]PartStat `json:"stats,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 }
@@ -1494,7 +1469,7 @@ func FreshnessStageIdValues() []FreshnessStageId {
 	return []FreshnessStageId{Fresh, Stale, Rotten}
 }
 
-// FuelCapacityBonus キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
+// FuelCapacityBonus 乗り物モジュールの燃料容量ボーナス。装着すると乗り物の燃料ポイントの上限がこの量だけ増える
 type FuelCapacityBonus = int
 
 // GenAmountMultiplier 生成で置く量に掛ける倍率。0で何も置かない
@@ -1682,8 +1657,6 @@ type Item struct {
 
 	Consumable *Consumable `json:"consumable,omitempty"`
 
-	CubeModule *CubeModule `json:"cubeModule,omitempty"`
-
 	Deployable *Deployable `json:"deployable,omitempty"`
 
 	Description EntityDescription `json:"description"`
@@ -1739,6 +1712,8 @@ type Item struct {
 	Tool *Tool `json:"tool,omitempty"`
 
 	Value ItemValue `json:"value"`
+
+	VehicleModule *VehicleModule `json:"vehicleModule,omitempty"`
 
 	Wearable *Wearable `json:"wearable,omitempty"`
 
@@ -2307,6 +2282,42 @@ func PaletteColorValues() []PaletteColor {
 	return []PaletteColor{PaletteColorBlack, PaletteColorGray1, PaletteColorGray2, PaletteColorGray3, PaletteColorGray4, PaletteColorGray5, PaletteColorGray6, PaletteColorGray7, PaletteColorGray8, PaletteColorGray9, PaletteColorWhite, PaletteColorSlate1, PaletteColorSlate2, PaletteColorSlate3, PaletteColorSlate4, PaletteColorSlate5, PaletteColorRed1, PaletteColorRed2, PaletteColorRed3, PaletteColorRed4, PaletteColorOrange2, PaletteColorOrange3, PaletteColorOrange4, PaletteColorOrange5, PaletteColorAmber2, PaletteColorAmber3, PaletteColorYellow3, PaletteColorYellow5, PaletteColorOlive2, PaletteColorOlive3, PaletteColorOlive4, PaletteColorGreen1, PaletteColorGreen2, PaletteColorGreen3, PaletteColorGreen4, PaletteColorTeal3, PaletteColorCyan3, PaletteColorBlue2, PaletteColorBlue3, PaletteColorBlue4, PaletteColorBlue5, PaletteColorIndigo3, PaletteColorIndigo4, PaletteColorViolet3, PaletteColorPurple2, PaletteColorPurple3, PaletteColorMagenta3, PaletteColorPink2, PaletteColorPink3, PaletteColorPeach5, PaletteColorBrown1, PaletteColorBrown2, PaletteColorTan3, PaletteColorTan4}
 }
 
+// PartLocation 部品の付く場所
+type PartLocation string
+
+// Defines values for PartLocation.
+const (
+	PartLocationCenter PartLocation = "center"
+	PartLocationEngine PartLocation = "engine"
+	PartLocationUnder  PartLocation = "under"
+)
+
+// Valid indicates whether the value is a known member of the PartLocation enum.
+func (e PartLocation) Valid() bool {
+	switch e {
+	case PartLocationCenter:
+		return true
+	case PartLocationEngine:
+		return true
+	case PartLocationUnder:
+		return true
+	default:
+		return false
+	}
+}
+
+// PartLocationValues は PartLocation の値を、スキーマに書いた順に返す。
+func PartLocationValues() []PartLocation {
+	return []PartLocation{PartLocationUnder, PartLocationCenter, PartLocationEngine}
+}
+
+// PartStat 部品が乗り物へ足す性質の値1つ
+type PartStat struct {
+	Amount int `json:"amount"`
+
+	Stat VehicleStatId `json:"stat"`
+}
+
 // PassCost 上へ移るときに標準の移動に足す移動コスト
 type PassCost = int
 
@@ -2658,8 +2669,6 @@ type Raws struct {
 
 	CrashSites *[]CrashSite `json:"crashSites,omitempty"`
 
-	Cubes *[]Cube `json:"cubes,omitempty"`
-
 	Decors *[]Decor `json:"decors,omitempty"`
 
 	Dialogues *[]Dialogue `json:"dialogues,omitempty"`
@@ -2762,6 +2771,10 @@ type Raws struct {
 
 	TreeSteps *[]TreeStep `json:"treeSteps,omitempty"`
 
+	VehicleStats *[]VehicleStat `json:"vehicleStats,omitempty"`
+
+	Vehicles *[]Vehicle `json:"vehicles,omitempty"`
+
 	WaterEffects *[]WaterEffect `json:"waterEffects,omitempty"`
 
 	Weathers *[]Weather `json:"weathers,omitempty"`
@@ -2780,13 +2793,10 @@ type ReadingEffort = int
 type Recipe struct {
 	Id ItemId `json:"id"`
 
-	// Inputs 材料は1つ以上。道具だけでは作れない
-	Inputs []RecipeInput `json:"inputs"`
-
 	Name EntityName `json:"name"`
 
-	// Tools 要る道具。手の届く範囲で働いている物の道具から満たす
-	Tools *[]ToolRequirement `json:"tools,omitempty"`
+	// Requires 材料は1つ以上。道具だけでは作れない
+	Requires Requirements `json:"requires"`
 }
 
 // RecipeInput レシピ素材
@@ -2905,6 +2915,16 @@ type Remedy struct {
 	Potency Potency `json:"potency"`
 
 	Treats []ConditionTypeName `json:"treats"`
+}
+
+// Requirements 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
+type Requirements struct {
+	Inputs *[]RecipeInput `json:"inputs,omitempty"`
+
+	Skills *[]SkillRequirement `json:"skills,omitempty"`
+
+	// Tools 手の届く範囲で働いている物の道具から満たす
+	Tools *[]ToolRequirement `json:"tools,omitempty"`
 }
 
 // Richness 広域の表の実りや鉱脈の濃さ。0 で無く、1 で最も濃い
@@ -3266,6 +3286,13 @@ type SkillProficiency struct {
 
 	// Resists この倍率が受けるダメージを軽減する攻撃属性。無属性を除く属性それぞれをちょうど1つの倍率が持つ
 	Resists *Element `json:"resists,omitempty"`
+}
+
+// SkillRequirement 要る知識1つ。スキル id の値が level 以上なら満たす
+type SkillRequirement struct {
+	Id SkillId `json:"id"`
+
+	Level SkillLevel `json:"level"`
 }
 
 // SnowMeltPercent 地面に積もる雪の量を減らす割合。百分率。100 なら雪が積もらない
@@ -3692,6 +3719,56 @@ type TreeStep struct {
 	// LargeTreeChance 木の周りにも木を足す確率
 	LargeTreeChance Chance `json:"largeTreeChance"`
 }
+
+// Vehicle 乗って運転する物。車体は行の形のマスに部品を付けたもの
+type Vehicle struct {
+	// Body 車体のマス。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
+	Body []VehicleBodyTile `json:"body"`
+
+	Description EntityDescription `json:"description"`
+
+	// EnergyStore 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
+	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
+
+	// FrameSpriteKey 車体のどのマスにも敷くフレームの絵。シートは field
+	FrameSpriteKey SpriteKey `json:"frameSpriteKey"`
+
+	// FrameWeight フレームの重さ。総重量に入る。省くと0
+	FrameWeight *Weight `json:"frameWeight,omitempty"`
+
+	Id VehicleId `json:"id"`
+
+	Name EntityName `json:"name"`
+}
+
+// VehicleBodyTile 車体の1マス。parts は生まれたときに付いている部品
+type VehicleBodyTile struct {
+	Dx int `json:"dx"`
+
+	Dy int `json:"dy"`
+
+	Parts *[]ItemId `json:"parts,omitempty"`
+}
+
+// VehicleId 乗り物 vehicles の行の id
+type VehicleId EntityID
+
+// VehicleModule 乗り物モジュール設定。装着すると燃料タンクの容量を広げる
+type VehicleModule struct {
+	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
+}
+
+// VehicleStat 乗り物の性質。総重量1kgあたりに要る値 perKg を持つ
+type VehicleStat struct {
+	Id VehicleStatId `json:"id"`
+
+	Name EntityName `json:"name"`
+
+	PerKg int `json:"perKg"`
+}
+
+// VehicleStatId 乗り物の性質の行の id
+type VehicleStatId TableId
 
 // Vitality 体力。HPに影響する
 type Vitality = int

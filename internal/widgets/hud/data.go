@@ -48,13 +48,14 @@ type MacroMapData struct {
 	View    overworld.MacroView // 帯全体のチャンク俯瞰
 	Config  MacroMapConfig      // パネル寸法と glyph 表示の閾値
 	Screen  ScreenDimensions    // 右上配置に使う画面サイズ
-	Cube    CubeStatusData      // 地図の下に出すキューブの欄
+	Vehicle VehicleStatusData   // 地図の下に出す乗り物の欄
 }
 
-// CubeStatusData は地図の下に出すキューブの欄の描画データ。名前と燃料ゲージを並べる。
-type CubeStatusData struct {
-	Visible   bool    // キューブが同じステージにいるか。偽なら欄ごと出さない
+// VehicleStatusData は地図の下に出す乗り物の欄の描画データ。名前と、燃料タンクがあれば燃料ゲージを並べる。
+type VehicleStatusData struct {
+	Visible   bool    // 乗り物が同じステージにいるか。偽なら欄ごと出さない
 	Name      string  // 訳済みの名前
+	HasFuel   bool    // 燃料タンクを持つか。偽ならゲージを出さない
 	FuelRatio float64 // 燃料ゲージの充填率。0..1
 }
 

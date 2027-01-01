@@ -227,6 +227,9 @@ func TestSpriteOrphan(t *testing.T) {
 	for _, tl := range raw.PtrSlice(rawMaster.Tiles) {
 		add(tl.SpriteRender.SpriteKey)
 	}
+	for _, v := range raw.PtrSlice(rawMaster.Vehicles) {
+		add(v.FrameSpriteKey)
+	}
 	for _, mb := range raw.PtrSlice(rawMaster.Members) {
 		add(mb.SpriteKey)
 	}

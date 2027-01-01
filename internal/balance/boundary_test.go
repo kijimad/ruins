@@ -28,12 +28,11 @@ func TestBoundaryMargins_崖まで動かすと帯端に届く(t *testing.T) {
 		assert.True(t, bands[nameToIdx[m.Metric]].has, m.Metric+" は帯を持つ")
 	}
 
-	// 連続メトリクス、すなわち生存・疲労・物流は導出が滑らかなので、余白ぶん動かすと帯端へ厳密に届く。
+	// 連続メトリクス、すなわち生存と疲労は導出が滑らかなので、余白ぶん動かすと帯端へ厳密に届く。
 	// 戦闘と成長は整数丸めで階段状になり端ちょうどに載らないので、この厳密照合からは除く。
 	continuous := map[int]bool{
 		nameToIdx["飢餓まで日数"]: true,
 		nameToIdx["睡眠時間割合"]: true,
-		nameToIdx["満タン航続"]:  true,
 	}
 	checked := 0
 	for _, m := range margins {

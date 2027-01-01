@@ -21,9 +21,9 @@ func TestSaveWorld_停めているか運転しているかをロードで復元�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	_, err = lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	driven, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 10})
+	driven, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 20, Y: 10})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
@@ -32,7 +32,7 @@ func TestSaveWorld_停めているか運転しているかをロードで復元�
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
 	parked := map[plane.Coord[consts.Tile]]bool{}
-	q := ecs.NewFilter2[gc.Cube, gc.GridElement](fresh.ECS).Query()
+	q := ecs.NewFilter2[gc.Vehicle, gc.GridElement](fresh.ECS).Query()
 	for q.Next() {
 		_, g := q.Get()
 		parked[g.Coord] = fresh.Components.Deployed.Has(q.Entity())
@@ -46,43 +46,37 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{}, "ash")
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, chest, world.Components.GridElement.Get(cube).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
+	_, err = lifecycle.PlaceFacility(world, vehicle, chest, world.Components.GridElement.Get(vehicle).Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnStorageItem(world, "garlic_bread", 1, chest)
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(cube).Amount = 1234
+	world.Components.EnergyStore.Get(vehicle).Amount = 1234
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
-	loaded, ok := query.ActiveCube(fresh)
+	loaded, ok := query.ActiveVehicle(fresh)
 	require.True(t, ok)
 	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 1234}, *fresh.Components.EnergyStore.Get(loaded))
 	got := map[plane.Coord[consts.Tile]]string{}
 	var contents []string
-	frames := 0
 	for _, f := range query.BodyFacilities(fresh, loaded) {
-		if fresh.Components.CubeFrame.Has(f) {
-			frames++
-			continue
-		}
 		got[fresh.Components.GridElement.Get(f).Coord] = query.SourceIDOf(fresh, f)
 		for _, item := range query.GetStorageItems(fresh, f) {
 			contents = append(contents, query.SourceIDOf(fresh, item))
 		}
 	}
 	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
-		{X: 10, Y: 10}: "deployable_cube_controls",
+		{X: 10, Y: 10}: "test_engine",
 		{X: 8, Y: 13}:  "deployable_storage",
-	}, got, "操縦盤と容器が相対位置を保って戻る")
-	assert.Equal(t, 12, frames, "枠も戻る")
+	}, got, "容器が相対位置を保って戻る")
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }
 
@@ -94,11 +88,11 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 	world := testutil.InitTestWorld(t)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(heater).On = true
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)

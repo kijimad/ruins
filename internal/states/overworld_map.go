@@ -71,7 +71,7 @@ func (st *OverworldMapState) OnStart(world w.World) error {
 	area := overworld.PlayerCenteredRange(centerRow, sb.Cols, overworldMapRadius(inner, st.cellPx))
 	st.view = overworld.BuildMacroView(
 		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.DepthOriginY, sb.ChunkW, sb.ChunkH,
-		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb), sb.GenParams.WideArea,
+		area, playerTile, hasPlayer, query.VehicleTiles(world), query.DiscoveredChunks(world, sb), sb.GenParams.WideArea,
 	)
 	st.view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, overworld.NestMarks(world))
 	return nil
@@ -164,7 +164,7 @@ func (st *OverworldMapState) renderMap(world w.World, dst *ebiten.Image) {
 		originX = 8
 	}
 	const originY consts.ScreenPixel = 8
-	// 格子・道・キューブ・現在地を hud.DrawMapGrid で描く。全画面図は常に記号を出す
+	// 格子・道・乗り物・現在地を hud.DrawMapGrid で描く。全画面図は常に記号を出す
 	hud.DrawMapGrid(cv, st.view, hud.MapGridStyle{
 		OriginX:    int(originX),
 		OriginY:    int(originY),

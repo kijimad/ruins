@@ -116,6 +116,23 @@ func ItemName(raws rawschema.Raws, id rawschema.ItemId) i18n.Msgid {
 	return i18n.Msgid(item.Name)
 }
 
+// VehicleStatName は乗り物の性質の表示名の msgid を返す。表に無い性質は id をそのまま返す
+func VehicleStatName(raws rawschema.Raws, id rawschema.VehicleStatId) i18n.Msgid {
+	row, ok := FindByKey(raws.VehicleStats, func(r rawschema.VehicleStat) rawschema.VehicleStatId { return r.Id }, id)
+	if !ok {
+		return i18n.Msgid(id)
+	}
+	return i18n.Msgid(row.Name)
+}
+
+// VehicleFrameWeight は乗り物の行のフレームの重さを返す。書かなければ0
+func VehicleFrameWeight(row rawschema.Vehicle) (consts.Milligram, error) {
+	if row.FrameWeight == nil {
+		return 0, nil
+	}
+	return consts.ParseWeight(*row.FrameWeight)
+}
+
 // ToolCategoryName は道具の分類の表示名の msgid を返す。表に無い分類は id をそのまま返す
 func ToolCategoryName(raws rawschema.Raws, id rawschema.ToolCategoryId) i18n.Msgid {
 	category, ok := FindByKey(raws.ToolCategories, func(c rawschema.ToolCategory) rawschema.ToolCategoryId { return c.Id }, id)
@@ -358,9 +375,9 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 		}
 	}
 
-	if item.CubeModule != nil {
-		entitySpec.CubeModule = &gc.CubeModule{
-			FuelCapacityBonus: consts.Heat(item.CubeModule.FuelCapacityBonus),
+	if item.VehicleModule != nil {
+		entitySpec.VehicleModule = &gc.VehicleModule{
+			FuelCapacityBonus: consts.Heat(item.VehicleModule.FuelCapacityBonus),
 		}
 	}
 
@@ -417,7 +434,17 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 // 装着は設備画面で扱うので拾える相互作用は与えない。新設備は能力の枝を1つ足す。
 // 能力枝を持たない装着、raw の空 [items.deployable] は Deployable マーカーだけを付ける。工作台が例。
 func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id rawschema.ItemId) error {
-	entitySpec.Deployable = &gc.Deployable{}
+	entitySpec.Deployable = &gc.Deployable{Location: dep.Location}
+	for _, st := range PtrSlice(dep.Stats) {
+		entitySpec.Deployable.Stats = append(entitySpec.Deployable.Stats, gc.PartStat{Stat: st.Stat, Amount: st.Amount})
+	}
+	if dep.Mount != nil {
+		entitySpec.Deployable.Mount = toGCRequirements(*dep.Mount)
+	}
+	if dep.Repair != nil {
+		repair := toGCRequirements(*dep.Repair)
+		entitySpec.Deployable.Repair = &repair
+	}
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{}}
 	// 置くと置物になる。通り方と見通しを持たない置物は判定から漏れるので、通れて見通せる値を持たせる
 	entitySpec.Passage = &gc.Passage{Passable: true}
@@ -432,15 +459,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
 	}
-	if dep.Bedding != nil {
-		entitySpec.Bedding = toGCBedding(dep.Bedding)
-	}
-	if dep.Frame != nil {
-		entitySpec.CubeFrame = &gc.CubeFrame{}
-	}
-	if dep.CubeControls != nil {
-		entitySpec.CubeControls = &gc.CubeControls{}
-	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
 	}
@@ -448,6 +466,21 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id ra
 		entitySpec.HeatSource = toGCHeatSource(dep.HeatSource)
 	}
 	return nil
+}
+
+// toGCRequirements は raw の要る物をコンポーネントの値へ写す
+func toGCRequirements(r rawschema.Requirements) gc.Requirements {
+	var out gc.Requirements
+	for _, in := range PtrSlice(r.Inputs) {
+		out.Inputs = append(out.Inputs, gc.RecipeInput{ID: in.Id, Amount: in.Amount})
+	}
+	for _, t := range PtrSlice(r.Tools) {
+		out.Tools = append(out.Tools, gc.ToolRequirement{Category: t.Category, Grade: t.Grade})
+	}
+	for _, sk := range PtrSlice(r.Skills) {
+		out.Skills = append(out.Skills, gc.SkillRequirement{ID: sk.Id, Level: sk.Level})
+	}
+	return out
 }
 
 // NewRecipeSpec は指定された id のレシピのEntitySpecを生成する
@@ -459,13 +492,7 @@ func NewRecipeSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, err
 
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(recipe.Name)}
-	entitySpec.Recipe = &gc.Recipe{}
-	for _, input := range recipe.Inputs {
-		entitySpec.Recipe.Inputs = append(entitySpec.Recipe.Inputs, gc.RecipeInput{ID: input.Id, Amount: input.Amount})
-	}
-	for _, tool := range PtrSlice(recipe.Tools) {
-		entitySpec.Recipe.Tools = append(entitySpec.Recipe.Tools, gc.ToolRequirement{Category: tool.Category, Grade: tool.Grade})
-	}
+	entitySpec.Recipe = &gc.Recipe{Requirements: toGCRequirements(recipe.Requires)}
 
 	// 説明文や分類のため、マッチしたitemの定義から持ってくる
 	itemSpec, err := NewItemSpec(raws, recipe.Id)
@@ -850,13 +877,56 @@ func BurnsFuel(raws rawschema.Raws, kind rawschema.EnergyKind) bool {
 	return ok && row.BurnsFuel
 }
 
-// GetCube は指定した id のキューブの行を取得する
-func GetCube(raws rawschema.Raws, id rawschema.CubeId) (rawschema.Cube, error) {
-	cube, ok := FindByKey(raws.Cubes, func(c rawschema.Cube) rawschema.CubeId { return c.Id }, id)
+// GetVehicle は指定した id の乗り物の行を取得する
+func GetVehicle(raws rawschema.Raws, id rawschema.VehicleId) (rawschema.Vehicle, error) {
+	vehicle, ok := FindByKey(raws.Vehicles, func(c rawschema.Vehicle) rawschema.VehicleId { return c.Id }, id)
 	if !ok {
-		return rawschema.Cube{}, NewKeyNotFoundError(id, "Cubes")
+		return rawschema.Vehicle{}, NewKeyNotFoundError(id, "Vehicles")
 	}
-	return cube, nil
+	return vehicle, nil
+}
+
+// NewVehicleSpec は id の乗り物の実体の EntitySpec を生成する。車体の部品と位置は呼ぶ側が置く。生まれたときに付く部品を引けなければ error を返す
+func NewVehicleSpec(raws rawschema.Raws, id rawschema.VehicleId) (gc.EntitySpec, error) {
+	row, err := GetVehicle(raws, id)
+	if err != nil {
+		return gc.EntitySpec{}, err
+	}
+	for _, t := range row.Body {
+		for _, part := range PtrSlice(t.Parts) {
+			if _, err := NewItemSpec(raws, part); err != nil {
+				return gc.EntitySpec{}, err
+			}
+		}
+	}
+	spec := gc.EntitySpec{
+		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},
+		VehicleSource:   &gc.VehicleSource{ID: row.Id},
+		Description:     &gc.Description{Description: i18n.Msgid(row.Description)},
+		Vehicle:         &gc.Vehicle{},
+		Deployed:        &gc.Deployed{},
+		StorageCapacity: &gc.StorageCapacity{Max: consts.Milligram(consts.VehicleWeightCapacityKg * consts.MilligramPerKg)},
+	}
+	applyEnergy(&spec, nil, row.EnergyStore, nil)
+	return spec, nil
+}
+
+// VehicleBodyShape は乗り物の行の車体のマスを、前を北にした位置からの差で返す。先頭は位置そのもの
+func VehicleBodyShape(row rawschema.Vehicle) []plane.Coord[consts.Tile] {
+	out := make([]plane.Coord[consts.Tile], len(row.Body))
+	for i, t := range row.Body {
+		out[i] = plane.Coord[consts.Tile]{X: consts.Tile(t.Dx), Y: consts.Tile(t.Dy)}
+	}
+	return out
+}
+
+// FindVehicleEnergyMax は id の乗り物の燃料タンクの基準の容量を返す。タンクを持たない乗り物なら ok は偽
+func FindVehicleEnergyMax(raws rawschema.Raws, id rawschema.VehicleId) (int, bool) {
+	row, err := GetVehicle(raws, id)
+	if err != nil {
+		return 0, false
+	}
+	return energyMax(row.EnergyStore)
 }
 
 // NewPropSpec は指定された id の置物のEntitySpecを生成する

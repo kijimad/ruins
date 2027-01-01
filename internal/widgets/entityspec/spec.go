@@ -310,7 +310,7 @@ func materialRow(world w.World, material *gc.Material) SpecRow {
 	return SpecRow{Label: query.T(world, "Material"), Value: query.T(world, world.Resources.MaterialDefs[material.Kind].Name)}
 }
 
-// fuelRow は燃料の熱量の1行を返す。燃やしたとき炉やキューブへ入る熱量で、燃焼時間の目安になる。
+// fuelRow は燃料の熱量の1行を返す。燃やしたとき炉や乗り物へ入る熱量で、燃焼時間の目安になる。
 // 値の無い見出し行は置かず、材質の行と並べて読ませる。熱量は保持せず材質と重量から導く
 func fuelRow(world w.World, heat consts.Heat) SpecRow {
 	// 熱量は炎アイコンで見せる。毎分1を使う炉で燃える分数に等しい

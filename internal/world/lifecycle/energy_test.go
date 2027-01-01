@@ -16,14 +16,14 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *testing.T) {
+func TestAddFuel_炉と乗り物は燃やせる物の熱量を受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	hearth, err := lifecycle.SpawnProp(world, "fireplace", 2, 2)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(cube).Amount = 0
+	world.Components.EnergyStore.Get(vehicle).Amount = 0
 	// wood 200/kg × 50g で熱量10
 	wood := func() ecs.Entity {
 		e := world.ECS.NewEntity()
@@ -31,43 +31,43 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 		world.Components.Weight.Add(e, &gc.Weight{Milligram: 50 * consts.MilligramPerGram})
 		return e
 	}
-	toHearth, toCube := wood(), wood()
+	toHearth, toVehicle := wood(), wood()
 
-	assert.Equal(t, []bool{true, true}, []bool{lifecycle.AddFuel(world, hearth, toHearth), lifecycle.AddFuel(world, cube, toCube)})
-	assert.Equal(t, []gc.EnergyAmount{10, 10}, []gc.EnergyAmount{world.Components.EnergyStore.Get(hearth).Amount, world.Components.EnergyStore.Get(cube).Amount},
-		"同じ薪は炉にもキューブにも同じ熱量で入る")
-	assert.Equal(t, []bool{false, false}, []bool{world.ECS.Alive(toHearth), world.ECS.Alive(toCube)}, "入れた物は燃える")
+	assert.Equal(t, []bool{true, true}, []bool{lifecycle.AddFuel(world, hearth, toHearth), lifecycle.AddFuel(world, vehicle, toVehicle)})
+	assert.Equal(t, []gc.EnergyAmount{10, 10}, []gc.EnergyAmount{world.Components.EnergyStore.Get(hearth).Amount, world.Components.EnergyStore.Get(vehicle).Amount},
+		"同じ薪は炉にも乗り物にも同じ熱量で入る")
+	assert.Equal(t, []bool{false, false}, []bool{world.ECS.Alive(toHearth), world.ECS.Alive(toVehicle)}, "入れた物は燃える")
 	assert.False(t, world.Components.Switch.Get(hearth).On, "入れても点かない")
 }
 
-func TestAddFuel_点いた松明をキューブにくべると燃えて消える(t *testing.T) {
+func TestAddFuel_点いた松明を乗り物にくべると燃えて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(cube).Amount = 0
+	world.Components.EnergyStore.Get(vehicle).Amount = 0
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(torch).On = true
 
 	assert.Equal(t, []bool{true, false}, []bool{
-		lifecycle.AddFuel(world, cube, torch),
+		lifecycle.AddFuel(world, vehicle, torch),
 		world.ECS.Alive(torch),
 	})
 }
 
-func TestAddFuel_上限まで満ちたキューブには入れない(t *testing.T) {
+func TestAddFuel_上限まで満ちた乗り物には入れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	fuel := world.ECS.NewEntity()
 	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
 	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 50 * consts.MilligramPerGram})
 
-	assert.False(t, lifecycle.AddFuel(world, cube, fuel))
+	assert.False(t, lifecycle.AddFuel(world, vehicle, fuel))
 	assert.True(t, world.ECS.Alive(fuel), "満ちていれば燃やさない")
 }
 
@@ -144,25 +144,25 @@ func TestTransferEnergy(t *testing.T) {
 func TestDrainEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(cube).Amount = 4
+	world.Components.EnergyStore.Get(vehicle).Amount = 4
 
-	lifecycle.DrainEnergy(world, cube, 3)
-	first := world.Components.EnergyStore.Get(cube).Amount
-	lifecycle.DrainEnergy(world, cube, 3)
-	assert.Equal(t, []gc.EnergyAmount{1, 0}, []gc.EnergyAmount{first, world.Components.EnergyStore.Get(cube).Amount}, "足りなければ残りを全部引く")
+	lifecycle.DrainEnergy(world, vehicle, 3)
+	first := world.Components.EnergyStore.Get(vehicle).Amount
+	lifecycle.DrainEnergy(world, vehicle, 3)
+	assert.Equal(t, []gc.EnergyAmount{1, 0}, []gc.EnergyAmount{first, world.Components.EnergyStore.Get(vehicle).Amount}, "足りなければ残りを全部引く")
 }
 
 func TestConsumeEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(cube).Amount = 10
+	world.Components.EnergyStore.Get(vehicle).Amount = 10
 
-	assert.Equal(t, []any{true, gc.EnergyAmount(4)}, []any{lifecycle.ConsumeEnergy(world, cube, 6), world.Components.EnergyStore.Get(cube).Amount})
-	assert.Equal(t, []any{false, gc.EnergyAmount(4)}, []any{lifecycle.ConsumeEnergy(world, cube, 5), world.Components.EnergyStore.Get(cube).Amount}, "足りなければ引かない")
+	assert.Equal(t, []any{true, gc.EnergyAmount(4)}, []any{lifecycle.ConsumeEnergy(world, vehicle, 6), world.Components.EnergyStore.Get(vehicle).Amount})
+	assert.Equal(t, []any{false, gc.EnergyAmount(4)}, []any{lifecycle.ConsumeEnergy(world, vehicle, 5), world.Components.EnergyStore.Get(vehicle).Amount}, "足りなければ引かない")
 }
 
 func TestSpawnFieldLoot_ためる物は残りが4段階のどれかになる(t *testing.T) {

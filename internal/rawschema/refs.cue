@@ -19,13 +19,14 @@ districts?:        _
 roads?:            _
 tiles?:            _
 props?:            _
-cubes?:            _
+vehicles?:         _
 remains?:          _
 decors?:           _
 conditions?:       _
 attackTypes?:      _
 bodyParts?:        _
 toolCategories?:   _
+vehicleStats?:     _
 ammoKinds?:        _
 zones?:            _
 mapGlyphs?:        _
@@ -60,6 +61,7 @@ _itemIDs:         {for x in items {(x.id): true}}
 _bodyAttackIDs:   {for x in bodyAttacks {(x.id): true}}
 _meleeItemIDs:    {for x in items if x.melee != _|_ {(x.id): true}}
 _toolCategoryIDs: {for x in toolCategories {(x.id): true}}
+_vehicleStatIDs:  {for x in vehicleStats {(x.id): true}}
 _ammoKindIDs:     {for x in ammoKinds {(x.id): true}}
 _zoneIDs:         {for x in zones {(x.id): true}}
 _mapGlyphIDs:     {for x in mapGlyphs {(x.id): true}}
@@ -77,6 +79,7 @@ _districtIDs:     {for x in districts {(x.id): true}}
 _roadIDs:         {for x in roads {(x.id): true}}
 _tileIDs:         {for x in tiles {(x.id): true}}
 _propIDs:         {for x in props {(x.id): true}}
+_vehicleIDs:      {for x in vehicles {(x.id): true}}
 _remainsIDs:      {for x in remains {(x.id): true}}
 _decorIDs:        {for x in decors {(x.id): true}}
 _conditionIDs:    {for x in conditions {(x.id): true}}

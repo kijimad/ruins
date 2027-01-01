@@ -42,5 +42,5 @@ const (
 	IconClock   = "\uf017"
 	IconWarning = "\uf071"
 	IconInfo    = "\uf129"
-	IconCube    = "\uf1b2" // fa-cube
+	IconVehicle = "\uf1b2" // fa-vehicle
 )

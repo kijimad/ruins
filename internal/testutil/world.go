@@ -2,6 +2,7 @@ package testutil
 
 import (
 	"math/rand/v2"
+	"slices"
 	"sync"
 	"testing"
 
@@ -52,6 +53,46 @@ func WithUI() Option {
 	return func(c *initConfig) { c.ui = true }
 }
 
+// TestVan はテストの world にだけある乗り物の行の id。幅3×長さ4の車体で燃料タンクを持ち、TestEngine が付いている
+const TestVan rawschema.VehicleId = "test_van"
+
+// TestEngine は TestVan に付いている部品の行の id。どの性質も十分な値を持つ
+const TestEngine rawschema.ItemId = "test_engine"
+
+// TestFuelModule はテストの world にだけある、燃料タンクを 1500 広げるモジュールの行の id
+const TestFuelModule rawschema.ItemId = "test_fuel_module"
+
+// withTestVan は raws に TestVan と TestEngine と TestFuelModule の行を足した写しを返す
+func withTestVan(raws rawschema.Raws) rawschema.Raws {
+	const sheet, sprite = "field", "field_item"
+	items := append(slices.Clone(raw.PtrSlice(raws.Items)), rawschema.Item{
+		Id: TestEngine, Name: "Test Engine", Description: "Test Engine", SpriteSheetName: sheet, SpriteKey: sprite,
+		Charge: &rawschema.Charge{Max: 100},
+		Deployable: &rawschema.Deployable{Location: rawschema.PartLocationEngine, Stats: &[]rawschema.PartStat{
+			{Stat: "power", Amount: 100000}, {Stat: "rotation", Amount: 100000}, {Stat: "control", Amount: 100000},
+		}},
+	}, rawschema.Item{
+		Id: TestFuelModule, Name: "Test Fuel Module", Description: "Test Fuel Module", SpriteSheetName: sheet, SpriteKey: sprite,
+		VehicleModule: &rawschema.VehicleModule{FuelCapacityBonus: 1500},
+	})
+	body := []rawschema.VehicleBodyTile{{Parts: &[]rawschema.ItemId{TestEngine}}}
+	for dy := range 4 {
+		for dx := -2; dx <= 0; dx++ {
+			if dx != 0 || dy != 0 {
+				body = append(body, rawschema.VehicleBodyTile{Dx: dx, Dy: dy})
+			}
+		}
+	}
+	maxHeat := 3000
+	vehicles := append(slices.Clone(raw.PtrSlice(raws.Vehicles)), rawschema.Vehicle{
+		Id: TestVan, Name: "Test Van", Description: "Test Van", FrameSpriteKey: sprite, Body: body,
+		EnergyStore: &rawschema.EnergyStore{Kind: rawschema.EnergyKindHeat, Max: &maxHeat},
+	})
+	raws.Items = &items
+	raws.Vehicles = &vehicles
+	return raws
+}
+
 // InitTestWorld はテスト用 world の唯一の入り口。選び方はこの2行で尽きる。
 //
 //   - 描かないテスト: InitTestWorld(t)。ECS と RawMaster だけの軽量 world
@@ -86,6 +127,7 @@ func InitTestWorld(tb testing.TB, opts ...Option) w.World {
 	rawMasterOnce.Do(func() {
 		rawMaster, errRawMaster = loader.LoadRaws()
 		if errRawMaster == nil {
+			rawMaster = withTestVan(rawMaster)
 			defs, errRawMaster = raw.NewDefs(rawMaster)
 		}
 	})

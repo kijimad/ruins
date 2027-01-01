@@ -89,6 +89,7 @@ var (
 type MapCell struct {
 	Terrain   string // 地形名
 	Prop      string // Prop ID（なければ空文字）
+	Vehicle   string // 残骸として置く乗り物の行の id。無ければ空。置物とは同じマスに書かない
 	Decor     string // 地面の飾りの id。無ければ空
 	NPC       string // NPC ID（なければ空文字）
 	LootTable string // 収納の中身を引く itemTables の id。収納でなければ空
@@ -112,9 +113,10 @@ func ResolveMapCells(mapStr string, palette *Palette, rng *rand.Rand) [][]MapCel
 				if terrain, ok := palette.GetTerrain(charStr); ok {
 					cell.Terrain = terrain
 				}
-				if prop, lootTable, ok := palette.GetProp(charStr, rng); ok {
-					cell.Prop = prop
-					cell.LootTable = lootTable
+				if pick, ok := palette.PickProp(charStr, rng); ok {
+					cell.Prop = pick.Prop
+					cell.Vehicle = pick.Vehicle
+					cell.LootTable = pick.LootTable
 				}
 				if decor, ok := palette.Decors[charStr]; ok {
 					cell.Decor = decor.ID
@@ -149,7 +151,8 @@ func FormatResolvedMap(cells [][]MapCell) string {
 		if y > 0 {
 			sb.WriteByte('\n')
 		}
-		for x, cell := range row {
+		for x := range row {
+			cell := &row[x]
 			if x > 0 {
 				sb.WriteByte(' ')
 			}
@@ -894,8 +897,8 @@ func (t *ChunkTemplate) expandNested(loader *TemplateLoader, palette *Palette, c
 // validateNoPlaceholdersRemaining は展開後のセル配列にプレースホルダが残っていないか検証する
 func validateNoPlaceholdersRemaining(cells [][]MapCell) error {
 	for y, row := range cells {
-		for x, cell := range row {
-			if cell.Terrain == placeholderStr {
+		for x := range row {
+			if row[x].Terrain == placeholderStr {
 				return fmt.Errorf("%w at x=%d, y=%d", errPlaceholderRemains, x, y)
 			}
 		}

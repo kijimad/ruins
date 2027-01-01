@@ -109,7 +109,7 @@ func cannotSwitchOn(world w.World, actor, target ecs.Entity) (i18n.Msgid, bool) 
 	}
 	source, ok := query.EnergySourceOf(world, target)
 	if !ok {
-		return "%s is not on a cube body.", false
+		return "%s is not on a vehicle body.", false
 	}
 	if world.Components.EnergyStore.Get(source).Amount <= 0 {
 		return "%s has no fuel.", false

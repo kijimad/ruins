@@ -136,22 +136,23 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 	// 徐々に開くフォグ。探索済みチャンクだけを開放する。表示範囲・モデル・フォグは全画面図と共有する
 	view := overworld.BuildMacroView(
 		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.DepthOriginY, sb.ChunkW, sb.ChunkH,
-		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb), sb.GenParams.WideArea,
+		area, playerTile, hasPlayer, query.VehicleTiles(world), query.DiscoveredChunks(world, sb), sb.GenParams.WideArea,
 	)
 	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, overworld.NestMarks(world))
-	return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Cube: extractCubeStatus(world)}
+	return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Vehicle: extractVehicleStatus(world)}
 }
 
-// extractCubeStatus は地図の下に出すキューブの欄を抽出する。キューブが現ステージにいなければ出さない。
-func extractCubeStatus(world w.World) hud.CubeStatusData {
-	cube, ok := query.ActiveCube(world)
+// extractVehicleStatus は地図の下に出す乗り物の欄を抽出する。乗り物が現ステージにいなければ出さない。
+func extractVehicleStatus(world w.World) hud.VehicleStatusData {
+	vehicle, ok := query.ActiveVehicle(world)
 	if !ok {
-		return hud.CubeStatusData{}
+		return hud.VehicleStatusData{}
 	}
-	fuel, _ := query.RemainingRatio(world, cube)
-	return hud.CubeStatusData{
+	fuel, hasFuel := query.RemainingRatio(world, vehicle)
+	return hud.VehicleStatusData{
 		Visible:   true,
-		Name:      query.GetEntityName(cube, world),
+		Name:      query.GetEntityName(vehicle, world),
+		HasFuel:   hasFuel,
 		FuelRatio: fuel,
 	}
 }

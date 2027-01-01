@@ -20,75 +20,75 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CubeModuleMenuState はキューブのモジュールスロット一覧。装備画面のスロット一覧と同型で、
-// 装着中のモジュールと空きスロットを consts.CubeModuleSlots 個並べる。スロットを選ぶと候補選択へ進む。
-type CubeModuleMenuState struct {
+// VehicleModuleMenuState は乗り物のモジュールスロット一覧。装備画面のスロット一覧と同型で、
+// 装着中のモジュールと空きスロットを consts.VehicleModuleSlots 個並べる。スロットを選ぶと候補選択へ進む。
+type VehicleModuleMenuState struct {
 	es.BaseState[w.World]
 
-	cube   ecs.Entity
-	screen *menuloop.Screen[w.World, CubeModuleMenuProps]
+	vehicle ecs.Entity
+	screen  *menuloop.Screen[w.World, VehicleModuleMenuProps]
 }
 
-var _ es.State[w.World] = &CubeModuleMenuState{}
+var _ es.State[w.World] = &VehicleModuleMenuState{}
 
-// CubeModuleMenuProps はスロット一覧の表示 props
-type CubeModuleMenuProps struct {
-	Slots []ecs.Entity // 長さ consts.CubeModuleSlots。各スロットの装着モジュール。空きは gc.InvalidEntity
+// VehicleModuleMenuProps はスロット一覧の表示 props
+type VehicleModuleMenuProps struct {
+	Slots []ecs.Entity // 長さ consts.VehicleModuleSlots。各スロットの装着モジュール。空きは gc.InvalidEntity
 }
 
-// NewCubeModuleMenuState はキューブのモジュールスロット一覧を開くファクトリを返す
-func NewCubeModuleMenuState(cube ecs.Entity) (es.State[w.World], error) {
-	return &CubeModuleMenuState{cube: cube}, nil
+// NewVehicleModuleMenuState は乗り物のモジュールスロット一覧を開くファクトリを返す
+func NewVehicleModuleMenuState(vehicle ecs.Entity) (es.State[w.World], error) {
+	return &VehicleModuleMenuState{vehicle: vehicle}, nil
 }
 
 // OnStart はステートが開始される際に呼ばれる
-func (st *CubeModuleMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[w.World, CubeModuleMenuProps](st, envOf)
+func (st *VehicleModuleMenuState) OnStart(_ w.World) error {
+	st.screen = menuloop.NewScreen[w.World, VehicleModuleMenuProps](st, envOf)
 	return nil
 }
 
 // Update はゲームステートの更新処理を行う
-func (st *CubeModuleMenuState) Update(world w.World) (es.Transition[w.World], error) {
+func (st *VehicleModuleMenuState) Update(world w.World) (es.Transition[w.World], error) {
 	return st.screen.Update(world)
 }
 
 // Draw はゲームステートの描画処理を行う
-func (st *CubeModuleMenuState) Draw(_ w.World, screen *ebiten.Image) error {
+func (st *VehicleModuleMenuState) Draw(_ w.World, screen *ebiten.Image) error {
 	st.screen.Draw(screen)
 	return nil
 }
 
 // Fetch は世界から表示 props を構築する。装着モジュールを保存スロット番号どおりに並べる
-func (st *CubeModuleMenuState) Fetch(world w.World) (CubeModuleMenuProps, error) {
-	slots := make([]ecs.Entity, consts.CubeModuleSlots)
+func (st *VehicleModuleMenuState) Fetch(world w.World) (VehicleModuleMenuProps, error) {
+	slots := make([]ecs.Entity, consts.VehicleModuleSlots)
 	for i := range slots {
 		slots[i] = gc.InvalidEntity
 	}
-	for _, m := range query.GetCubeModules(world, st.cube) {
+	for _, m := range query.GetVehicleModules(world, st.vehicle) {
 		s := world.Components.LocationInstalled.Get(m).Slot
 		// 範囲外・スロット重複は握りつぶさず error で返して早期に検知する。片方を黙って捨てると不整合を隠す
-		if s < 0 || s >= consts.CubeModuleSlots {
-			return CubeModuleMenuProps{}, fmt.Errorf("cube module: slot %d out of range [0,%d)", s, consts.CubeModuleSlots)
+		if s < 0 || s >= consts.VehicleModuleSlots {
+			return VehicleModuleMenuProps{}, fmt.Errorf("vehicle module: slot %d out of range [0,%d)", s, consts.VehicleModuleSlots)
 		}
 		if slots[s] != gc.InvalidEntity {
-			return CubeModuleMenuProps{}, fmt.Errorf("cube module: duplicate slot %d", s)
+			return VehicleModuleMenuProps{}, fmt.Errorf("vehicle module: duplicate slot %d", s)
 		}
 		slots[s] = m
 	}
-	return CubeModuleMenuProps{Slots: slots}, nil
+	return VehicleModuleMenuProps{Slots: slots}, nil
 }
 
 // Menu はスロット数ぶんの単一リストを返す。装着中と空きを合わせて常に上限ぶん並べる
-func (st *CubeModuleMenuState) Menu(_ CubeModuleMenuProps) menuloop.MenuConfig {
-	return menuloop.MenuConfig{Key: "cube_module", TabCount: 1, ItemCounts: []int{consts.CubeModuleSlots}, ItemsPerPage: menuloop.ItemsPerPageAuto}
+func (st *VehicleModuleMenuState) Menu(_ VehicleModuleMenuProps) menuloop.MenuConfig {
+	return menuloop.MenuConfig{Key: "vehicle_module", TabCount: 1, ItemCounts: []int{consts.VehicleModuleSlots}, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
 // ViewUI はスロット一覧を中央パネルへ組む
-func (st *CubeModuleMenuState) ViewUI(world w.World, env menuloop.Env, props CubeModuleMenuProps, cursor menuloop.Selection) uicore.Drawable {
+func (st *VehicleModuleMenuState) ViewUI(world w.World, env menuloop.Env, props VehicleModuleMenuProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	// スロット名を左、アイコンとアイテム名を右へ寄せる。間の伸縮スペーサで両者を離す
 	cols := styled.Cols(styled.Fit(), styled.Name(), styled.Icon(), styled.Fit())
-	rows := make([]menuframe.Row, consts.CubeModuleSlots)
+	rows := make([]menuframe.Row, consts.VehicleModuleSlots)
 	for i := range rows {
 		label := query.T(world, "Slot %d", i+1)
 		var icon *ebiten.Image
@@ -104,12 +104,12 @@ func (st *CubeModuleMenuState) ViewUI(world w.World, env menuloop.Env, props Cub
 }
 
 // DoAction はActionを実行する。スロットを選ぶと候補選択へ進む
-func (st *CubeModuleMenuState) DoAction(_ w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
+func (st *VehicleModuleMenuState) DoAction(_ w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	case inputmapper.ActionMenuSelect:
-		// menuloop が ItemCounts=CubeModuleSlots でカーソルを範囲内に保つので slots[idx] は安全
+		// menuloop が ItemCounts=VehicleModuleSlots でカーソルを範囲内に保つので slots[idx] は安全
 		slots := st.screen.Props().Slots
 		idx := st.screen.Selection().ItemIndex
 		var current *ecs.Entity
@@ -119,81 +119,81 @@ func (st *CubeModuleMenuState) DoAction(_ w.World, action inputmapper.ActionID) 
 		}
 		return es.Transition[w.World]{
 			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newCubeModuleSelectState(st.cube, idx, current)},
+			NewStateFuncs: []es.StateFactory[w.World]{newVehicleModuleSelectState(st.vehicle, idx, current)},
 		}, nil
 	default:
-		return es.Transition[w.World]{}, fmt.Errorf("cubeModuleMenu: unsupported action: %s", action)
+		return es.Transition[w.World]{}, fmt.Errorf("vehicleModuleMenu: unsupported action: %s", action)
 	}
 }
 
-// CubeModuleSelectState はスロット1つのモジュールを選ぶメニュー。装備の EquipSelectState と同型で、
+// VehicleModuleSelectState はスロット1つのモジュールを選ぶメニュー。装備の EquipSelectState と同型で、
 // 装着済みなら先頭に「外す」が並ぶ。x で装着中と候補の詳細を見比べる。
-type CubeModuleSelectState struct {
+type VehicleModuleSelectState struct {
 	es.BaseState[w.World]
 
-	cube      ecs.Entity
+	vehicle   ecs.Entity
 	slot      int         // 編集対象のスロット番号
 	installed *ecs.Entity // このスロットの装着中モジュール。空きなら nil
 	detail    overlay.Detail
-	screen    *menuloop.Screen[w.World, CubeModuleSelectProps]
+	screen    *menuloop.Screen[w.World, VehicleModuleSelectProps]
 }
 
-var _ es.State[w.World] = &CubeModuleSelectState{}
-var _ menuloop.KeyBindings = &CubeModuleSelectState{}
+var _ es.State[w.World] = &VehicleModuleSelectState{}
+var _ menuloop.KeyBindings = &VehicleModuleSelectState{}
 
-// CubeModuleSelectProps はモジュール選択の表示 props
-type CubeModuleSelectProps struct {
-	Candidates []ecs.Entity // 装着できるモジュール。キューブ収納とバックパックから集める
+// VehicleModuleSelectProps はモジュール選択の表示 props
+type VehicleModuleSelectProps struct {
+	Candidates []ecs.Entity // 装着できるモジュール。乗り物の収納とバックパックから集める
 	Installed  *ecs.Entity
 }
 
-// newCubeModuleSelectState はスロットに対するモジュール選択を開くファクトリを返す
-func newCubeModuleSelectState(cube ecs.Entity, slot int, installed *ecs.Entity) es.StateFactory[w.World] {
+// newVehicleModuleSelectState はスロットに対するモジュール選択を開くファクトリを返す
+func newVehicleModuleSelectState(vehicle ecs.Entity, slot int, installed *ecs.Entity) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		return &CubeModuleSelectState{cube: cube, slot: slot, installed: installed}, nil
+		return &VehicleModuleSelectState{vehicle: vehicle, slot: slot, installed: installed}, nil
 	}
 }
 
 // OnStart はステートが開始される際に呼ばれる
-func (st *CubeModuleSelectState) OnStart(_ w.World) error {
+func (st *VehicleModuleSelectState) OnStart(_ w.World) error {
 	st.detail = overlay.NewComparison(st.compareContents)
-	st.screen = menuloop.NewScreen[w.World, CubeModuleSelectProps](st, envOf, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, VehicleModuleSelectProps](st, envOf, &st.detail)
 	return nil
 }
 
 // Update はゲームステートの更新処理を行う
-func (st *CubeModuleSelectState) Update(world w.World) (es.Transition[w.World], error) {
+func (st *VehicleModuleSelectState) Update(world w.World) (es.Transition[w.World], error) {
 	return st.screen.Update(world)
 }
 
 // Draw はゲームステートの描画処理を行う
-func (st *CubeModuleSelectState) Draw(_ w.World, screen *ebiten.Image) error {
+func (st *VehicleModuleSelectState) Draw(_ w.World, screen *ebiten.Image) error {
 	st.screen.Draw(screen)
 	return nil
 }
 
 // KeyBindings は x の詳細表示を共通入力に足す
-func (st *CubeModuleSelectState) KeyBindings() []keybind.Binding {
+func (st *VehicleModuleSelectState) KeyBindings() []keybind.Binding {
 	return detailOpenBindings
 }
 
 // Fetch は世界から表示 props を構築する。候補はプレイヤーのバックパックから集める。
 // プレイヤー不在は握りつぶさず error で返して早期に検知する。
-func (st *CubeModuleSelectState) Fetch(world w.World) (CubeModuleSelectProps, error) {
+func (st *VehicleModuleSelectState) Fetch(world w.World) (VehicleModuleSelectProps, error) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
-		return CubeModuleSelectProps{}, fmt.Errorf("cube module select: %w", err)
+		return VehicleModuleSelectProps{}, fmt.Errorf("vehicle module select: %w", err)
 	}
-	return CubeModuleSelectProps{Candidates: query.BackpackCubeModules(world, player), Installed: st.installed}, nil
+	return VehicleModuleSelectProps{Candidates: query.BackpackVehicleModules(world, player), Installed: st.installed}, nil
 }
 
 // Menu は単一リストの構成を返す。装着済みなら先頭の「外す」ぶんを1つ足す
-func (st *CubeModuleSelectState) Menu(props CubeModuleSelectProps) menuloop.MenuConfig {
-	return menuloop.MenuConfig{Key: "cube_module_select", TabCount: 1, ItemCounts: []int{cubeModuleChoiceCount(props)}, ItemsPerPage: menuloop.ItemsPerPageAuto}
+func (st *VehicleModuleSelectState) Menu(props VehicleModuleSelectProps) menuloop.MenuConfig {
+	return menuloop.MenuConfig{Key: "vehicle_module_select", TabCount: 1, ItemCounts: []int{vehicleModuleChoiceCount(props)}, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
 // ViewUI は候補一覧を中央パネルへ組む。装着済みなら先頭に「外す」が並ぶ
-func (st *CubeModuleSelectState) ViewUI(world w.World, env menuloop.Env, props CubeModuleSelectProps, cursor menuloop.Selection) uicore.Drawable {
+func (st *VehicleModuleSelectState) ViewUI(world w.World, env menuloop.Env, props VehicleModuleSelectProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	var rows []menuframe.Row
 	if props.Installed != nil {
@@ -208,7 +208,7 @@ func (st *CubeModuleSelectState) ViewUI(world w.World, env menuloop.Env, props C
 }
 
 // DoAction はActionを実行する。選択で装着または外して閉じる
-func (st *CubeModuleSelectState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
+func (st *VehicleModuleSelectState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
@@ -217,24 +217,24 @@ func (st *CubeModuleSelectState) DoAction(world w.World, action inputmapper.Acti
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case inputmapper.ActionMenuSelect:
 		if choice, ok := st.selection(); ok {
-			if err := applyCubeModuleChoice(world, st.cube, st.slot, choice, st.installed); err != nil {
+			if err := applyVehicleModuleChoice(world, st.vehicle, st.slot, choice, st.installed); err != nil {
 				return es.Transition[w.World]{}, err
 			}
 		}
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	default:
-		return es.Transition[w.World]{}, fmt.Errorf("cubeModuleSelect: unsupported action: %s", action)
+		return es.Transition[w.World]{}, fmt.Errorf("vehicleModuleSelect: unsupported action: %s", action)
 	}
 }
 
 // selection は現在カーソルが指す選択を返す
-func (st *CubeModuleSelectState) selection() (cubeModuleChoice, bool) {
-	return cubeModuleChoiceAt(st.screen.Props(), st.screen.Selection().ItemIndex)
+func (st *VehicleModuleSelectState) selection() (vehicleModuleChoice, bool) {
+	return vehicleModuleChoiceAt(st.screen.Props(), st.screen.Selection().ItemIndex)
 }
 
 // compareContents は詳細に出す内容を返す。装着中と候補を2枚、空きスロットの候補なら候補1枚、
 // 「外す」なら外す対象1枚を返す。並びは左が装着中、右が候補
-func (st *CubeModuleSelectState) compareContents(world w.World) ([]overlay.DetailContent, bool) {
+func (st *VehicleModuleSelectState) compareContents(world w.World) ([]overlay.DetailContent, bool) {
 	choice, ok := st.selection()
 	if !ok {
 		return nil, false
@@ -249,41 +249,41 @@ func (st *CubeModuleSelectState) compareContents(world w.World) ([]overlay.Detai
 	return []overlay.DetailContent{overlay.EntityDetailContent(world, *st.installed), candidate}, true
 }
 
-// cubeModuleChoice はカーソルが指すモジュール選択。remove なら「外す」、そうでなければ entity が候補
-type cubeModuleChoice struct {
+// vehicleModuleChoice はカーソルが指すモジュール選択。remove なら「外す」、そうでなければ entity が候補
+type vehicleModuleChoice struct {
 	remove bool
 	entity ecs.Entity
 }
 
-// cubeModuleChoiceAt は候補一覧の index を選択へ写す。装着済みなら先頭が「外す」で、候補は1つ後ろへ詰まる
-func cubeModuleChoiceAt(props CubeModuleSelectProps, index int) (cubeModuleChoice, bool) {
+// vehicleModuleChoiceAt は候補一覧の index を選択へ写す。装着済みなら先頭が「外す」で、候補は1つ後ろへ詰まる
+func vehicleModuleChoiceAt(props VehicleModuleSelectProps, index int) (vehicleModuleChoice, bool) {
 	if props.Installed != nil {
 		if index == 0 {
-			return cubeModuleChoice{remove: true}, true
+			return vehicleModuleChoice{remove: true}, true
 		}
 		index--
 	}
 	if index < 0 || index >= len(props.Candidates) {
-		return cubeModuleChoice{}, false
+		return vehicleModuleChoice{}, false
 	}
-	return cubeModuleChoice{entity: props.Candidates[index]}, true
+	return vehicleModuleChoice{entity: props.Candidates[index]}, true
 }
 
-// cubeModuleChoiceCount は選択できる項目数を返す。装着済みなら先頭の「外す」を1つ足す
-func cubeModuleChoiceCount(props CubeModuleSelectProps) int {
+// vehicleModuleChoiceCount は選択できる項目数を返す。装着済みなら先頭の「外す」を1つ足す
+func vehicleModuleChoiceCount(props VehicleModuleSelectProps) int {
 	if props.Installed != nil {
 		return len(props.Candidates) + 1
 	}
 	return len(props.Candidates)
 }
 
-// applyCubeModuleChoice は選択を指定スロットへ実行する。「外す」なら装着中をプレイヤーのバックパックへ戻し、
-// 候補なら装着する。スロットに装着中があれば先にバックパックへ戻してから付け替える。キューブは browse できる
+// applyVehicleModuleChoice は選択を指定スロットへ実行する。「外す」なら装着中をプレイヤーのバックパックへ戻し、
+// 候補なら装着する。スロットに装着中があれば先にバックパックへ戻してから付け替える。乗り物は browse できる
 // 収納を持たないので、外したモジュールは取り出せるバックパックへ返す。
-func applyCubeModuleChoice(world w.World, cube ecs.Entity, slot int, choice cubeModuleChoice, installed *ecs.Entity) error {
+func applyVehicleModuleChoice(world w.World, vehicle ecs.Entity, slot int, choice vehicleModuleChoice, installed *ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
-		return fmt.Errorf("cube module: %w", err)
+		return fmt.Errorf("vehicle module: %w", err)
 	}
 	if choice.remove {
 		if installed == nil {
@@ -296,6 +296,6 @@ func applyCubeModuleChoice(world w.World, cube ecs.Entity, slot int, choice cube
 			return err
 		}
 	}
-	lifecycle.MoveToInstalled(world, choice.entity, cube, slot)
+	lifecycle.MoveToInstalled(world, choice.entity, vehicle, slot)
 	return nil
 }

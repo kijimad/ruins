@@ -17,6 +17,7 @@ import (
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/save"
 	gs "github.com/kijimaD/ruins/internal/states"
@@ -64,13 +65,17 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// drivingOverworldState は地上を始めた直後に、プレイヤーの東にキューブを停め、操縦盤に乗せて運転を始める
-type drivingOverworldState struct {
+// vehicleOverworldState は地上を始めた直後に、プレイヤーの東に乗り物 vehicle を停める。drive なら運転を始め、bare なら位置のマスの部品を外す
+type vehicleOverworldState struct {
 	*gs.DungeonState
+
+	vehicle rawschema.VehicleId
+	drive   bool
+	bare    bool
 }
 
-// OnStart は地上を始めてから、キューブを停めて運転を始める
-func (s drivingOverworldState) OnStart(world w.World) error {
+// OnStart は地上を始めてから乗り物を停め、drive なら運転を始める
+func (s vehicleOverworldState) OnStart(world w.World) error {
 	if err := s.DungeonState.OnStart(world); err != nil {
 		return err
 	}
@@ -78,22 +83,28 @@ func (s drivingOverworldState) OnStart(world w.World) error {
 	if err != nil {
 		return err
 	}
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
-	if !ok {
-		return errors.New("no space for the cube")
-	}
-	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	row, err := raw.GetVehicle(world.Resources.RawMaster, s.vehicle)
 	if err != nil {
 		return err
 	}
-	seat, ok := query.CubeControlsOf(world, cube)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(row), query.BodySpawnReach)
 	if !ok {
-		return errors.New("no controls")
+		return errors.New("no space for the vehicle")
 	}
-	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
+	vehicle, err := lifecycle.SpawnVehicle(world, s.vehicle, at)
+	if err != nil {
 		return err
 	}
-	lifecycle.StartDriving(world, cube)
+	if s.bare {
+		lifecycle.Destroy(world, query.PartsAt(world, vehicle, at))
+	}
+	if !s.drive {
+		return nil
+	}
+	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(vehicle).Coord); err != nil {
+		return err
+	}
+	lifecycle.StartDriving(world, vehicle)
 	return nil
 }
 
@@ -666,8 +677,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Overworld_DriveTurn は Overworld_2_Day でキューブを運転し、東へ向き直った後を撮る。車体の枠と設備は操縦盤を中心に
-	// 回ったマスへ移る
+	// Overworld_DriveTurn は Overworld_2_Day で自転車を運転し、東へ向き直った後を撮る
 	{
 		name: "Overworld_DriveTurn",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -679,9 +689,41 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
-			return []es.State[w.World]{drivingOverworldState{ds}}, nil
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", drive: true}}, nil
 		},
 		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
+	},
+	// Overworld_ParkedBicycle は Overworld_2_Day でプレイヤーの東に自転車を停めて撮る
+	{
+		name: "Overworld_ParkedBicycle",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle"}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_ParkedBicycle_MissingFrontWheel は Overworld_ParkedBicycle から前の車輪だけを外して撮る
+	{
+		name: "Overworld_ParkedBicycle_MissingFrontWheel",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{vehicleOverworldState{DungeonState: ds, vehicle: "bicycle", bare: true}}, nil
+		},
+		steps: []replayStep{{shot: true}},
 	},
 	// Overworld_Indoor は昼に建物の中に立つ画面を撮る。屋根の下は日照を減らして受け、屋外より暗い
 	{

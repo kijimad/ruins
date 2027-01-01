@@ -13,7 +13,7 @@ type EntitySpec struct {
 	TileSource         *TileSource
 	MemberSource       *MemberSource
 	DecorSource        *DecorSource
-	CubeSource         *CubeSource
+	VehicleSource      *VehicleSource
 	Description        *Description
 	HP                 *HP
 	Consumable         *Consumable
@@ -30,7 +30,7 @@ type EntitySpec struct {
 	Wearable           *Wearable
 	Abilities          *Abilities
 	Ammo               *Ammo
-	CubeModule         *CubeModule
+	VehicleModule      *VehicleModule
 	Deployable         *Deployable
 	LocationInBackpack *LocationInBackpack
 	LocationEquipped   *LocationEquipped
@@ -51,12 +51,10 @@ type EntitySpec struct {
 	Prop               *Prop
 	Remains            *Remains
 	Decor              *Decor
-	Cube               *Cube
+	Vehicle            *Vehicle
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
-	CubeControls       *CubeControls
 	Switch             *Switch
-	CubeFrame          *CubeFrame
 	LightSource        *LightSource
 	Charge             *Charge
 	Interactable       *Interactable
@@ -120,7 +118,7 @@ type Components struct {
 	TileSource         *ecs.Map[TileSource]
 	MemberSource       *ecs.Map[MemberSource]
 	DecorSource        *ecs.Map[DecorSource]
-	CubeSource         *ecs.Map[CubeSource]
+	VehicleSource      *ecs.Map[VehicleSource]
 	Description        *ecs.Map[Description]
 	HP                 *ecs.Map[HP]
 	Consumable         *ecs.Map[Consumable]
@@ -137,7 +135,7 @@ type Components struct {
 	Wearable           *ecs.Map[Wearable]
 	Abilities          *ecs.Map[Abilities]
 	Ammo               *ecs.Map[Ammo]
-	CubeModule         *ecs.Map[CubeModule]
+	VehicleModule      *ecs.Map[VehicleModule]
 	Deployable         *ecs.Map[Deployable]
 	LocationInBackpack *ecs.Map[LocationInBackpack]
 	LocationEquipped   *ecs.Map[LocationEquipped]
@@ -158,12 +156,10 @@ type Components struct {
 	Prop               *ecs.Map[Prop]
 	Remains            *ecs.Map[Remains]
 	Decor              *ecs.Map[Decor]
-	Cube               *ecs.Map[Cube]
+	Vehicle            *ecs.Map[Vehicle]
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
-	CubeControls       *ecs.Map[CubeControls]
 	Switch             *ecs.Map[Switch]
-	CubeFrame          *ecs.Map[CubeFrame]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
 	Interactable       *ecs.Map[Interactable]
@@ -227,7 +223,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.TileSource = ecs.NewMap[TileSource](world)
 	c.MemberSource = ecs.NewMap[MemberSource](world)
 	c.DecorSource = ecs.NewMap[DecorSource](world)
-	c.CubeSource = ecs.NewMap[CubeSource](world)
+	c.VehicleSource = ecs.NewMap[VehicleSource](world)
 	c.Description = ecs.NewMap[Description](world)
 	c.HP = ecs.NewMap[HP](world)
 	c.Consumable = ecs.NewMap[Consumable](world)
@@ -244,7 +240,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Wearable = ecs.NewMap[Wearable](world)
 	c.Abilities = ecs.NewMap[Abilities](world)
 	c.Ammo = ecs.NewMap[Ammo](world)
-	c.CubeModule = ecs.NewMap[CubeModule](world)
+	c.VehicleModule = ecs.NewMap[VehicleModule](world)
 	c.Deployable = ecs.NewMap[Deployable](world)
 	c.LocationInBackpack = ecs.NewMap[LocationInBackpack](world)
 	c.LocationEquipped = ecs.NewMap[LocationEquipped](world)
@@ -265,12 +261,10 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Prop = ecs.NewMap[Prop](world)
 	c.Remains = ecs.NewMap[Remains](world)
 	c.Decor = ecs.NewMap[Decor](world)
-	c.Cube = ecs.NewMap[Cube](world)
+	c.Vehicle = ecs.NewMap[Vehicle](world)
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
-	c.CubeControls = ecs.NewMap[CubeControls](world)
 	c.Switch = ecs.NewMap[Switch](world)
-	c.CubeFrame = ecs.NewMap[CubeFrame](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
 	c.Interactable = ecs.NewMap[Interactable](world)
@@ -336,7 +330,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.TileSource, entity, spec.TileSource)
 	addComp(c.MemberSource, entity, spec.MemberSource)
 	addComp(c.DecorSource, entity, spec.DecorSource)
-	addComp(c.CubeSource, entity, spec.CubeSource)
+	addComp(c.VehicleSource, entity, spec.VehicleSource)
 	addComp(c.Description, entity, spec.Description)
 	addComp(c.HP, entity, spec.HP)
 	addComp(c.Consumable, entity, spec.Consumable)
@@ -353,7 +347,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Wearable, entity, spec.Wearable)
 	addComp(c.Abilities, entity, spec.Abilities)
 	addComp(c.Ammo, entity, spec.Ammo)
-	addComp(c.CubeModule, entity, spec.CubeModule)
+	addComp(c.VehicleModule, entity, spec.VehicleModule)
 	addComp(c.Deployable, entity, spec.Deployable)
 	addComp(c.LocationInBackpack, entity, spec.LocationInBackpack)
 	addComp(c.LocationEquipped, entity, spec.LocationEquipped)
@@ -374,12 +368,10 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Prop, entity, spec.Prop)
 	addComp(c.Remains, entity, spec.Remains)
 	addComp(c.Decor, entity, spec.Decor)
-	addComp(c.Cube, entity, spec.Cube)
+	addComp(c.Vehicle, entity, spec.Vehicle)
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
-	addComp(c.CubeControls, entity, spec.CubeControls)
 	addComp(c.Switch, entity, spec.Switch)
-	addComp(c.CubeFrame, entity, spec.CubeFrame)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)
 	addComp(c.Interactable, entity, spec.Interactable)

@@ -21,6 +21,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 
+	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -233,6 +234,42 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 	if line, ok := toolRequiredLine(world, entity); ok {
 		drawText("  " + line)
 	}
+	for _, line := range partLines(world, entity) {
+		drawText("  " + line)
+	}
+}
+
+// partLines は乗り物の部品なら、耐久の行と、付け外しと修理に要る物ごとに満たしたかの印を付けた行を返す
+func partLines(world w.World, entity ecs.Entity) []string {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return nil
+	}
+	mount, ok := gameaction.MountCheck(world, player, entity)
+	if !ok {
+		return nil
+	}
+	charge := world.Components.Charge.Get(entity)
+	out := []string{fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max), query.T(world, "Mount:")}
+	for _, line := range mount.Lines(world) {
+		out = append(out, markLine(line.Met, line.Label))
+	}
+	if repair, ok := gameaction.RepairCheck(world, player, entity); ok {
+		out = append(out, query.T(world, "Repair:"))
+		for _, line := range repair.Lines(world) {
+			out = append(out, markLine(line.Met, line.Label))
+		}
+	}
+	return out
+}
+
+// markLine は満たしたかの印を付けた、字下げした行を返す
+func markLine(met bool, label string) string {
+	mark := consts.IconClose
+	if met {
+		mark = consts.IconCheck
+	}
+	return fmt.Sprintf("  %s %s", mark, label)
 }
 
 // hardnessLine は prop が硬さを持つとき、その値の行を返す

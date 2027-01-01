@@ -9,14 +9,14 @@ type Def struct {
 // Registry は全コンポーネントの登録表。出力順もこの順序に従う。
 var Registry = []Def{
 	// general ================
-	{Field: "Name"},         // 表示名を保持する
-	{Field: "ItemSource"},   // 実体を生んだアイテムの行の id を保持する
-	{Field: "PropSource"},   // 実体を生んだ置物の行の id を保持する
-	{Field: "TileSource"},   // 実体を生んだタイルの行の id を保持する
-	{Field: "MemberSource"}, // 実体を生んだ member の行の id を保持する
-	{Field: "DecorSource"},  // 実体を生んだ地面の飾りの行の id を保持する
-	{Field: "CubeSource"},   // 実体を生んだキューブの行の id を保持する
-	{Field: "Description"},  // 説明文を保持する
+	{Field: "Name"},          // 表示名を保持する
+	{Field: "ItemSource"},    // 実体を生んだアイテムの行の id を保持する
+	{Field: "PropSource"},    // 実体を生んだ置物の行の id を保持する
+	{Field: "TileSource"},    // 実体を生んだタイルの行の id を保持する
+	{Field: "MemberSource"},  // 実体を生んだ member の行の id を保持する
+	{Field: "DecorSource"},   // 実体を生んだ地面の飾りの行の id を保持する
+	{Field: "VehicleSource"}, // 実体を生んだ乗り物の行の id を保持する
+	{Field: "Description"},   // 説明文を保持する
 
 	// item ================
 	{Field: "HP"},                 // 生命力を表す。尽きると死亡する
@@ -25,22 +25,22 @@ var Registry = []Def{
 	{Field: "FireStarter"},        // 火種の道具のマーカー。持っていると火種の要る物を点けられる
 	{Field: "EscapeDevice"},       // 脱出の装置のマーカー。使うとクリアになる
 	{Field: "Perishable"},         // 腐敗する食料の累積の劣化と保存期間と劣化の速さを保持する
-	{Field: "StorageCapacity"},    // 収納とキューブに入る重さの上限を表す
+	{Field: "StorageCapacity"},    // 収納と乗り物に入る重さの上限を表す
 	{Field: "Melee"},              // 近接攻撃の性能を保持する
 	{Field: "Fire"},               // 遠距離攻撃の性能と弾薬を保持する
 	{Field: "Value"},              // アイテムの基本価値を表す
 	{Field: "Weight"},             // アイテムの重量を表す
-	{Field: "Recipe"},             // クラフトに必要な素材を保持する
+	{Field: "Recipe"},             // クラフトに要る物を保持する
 	{Field: "Wearable"},           // 装備品の性能を保持する
 	{Field: "Abilities"},          // エンティティの能力値を保持する
 	{Field: "Ammo"},               // 弾薬アイテムの性能を保持する
-	{Field: "CubeModule"},         // キューブに装着するモジュールの性能を保持する
-	{Field: "Deployable"},         // キューブの車体へ装着できるアイテムであることを表す
+	{Field: "VehicleModule"},      // 乗り物に装着するモジュールの性能を保持する
+	{Field: "Deployable"},         // 乗り物の車体へ装着できるアイテムであることを表す
 	{Field: "LocationInBackpack"}, // バックパック内にあることを表す
 	{Field: "LocationEquipped"},   // 装備中であることを表す
 	{Field: "LocationOnField"},    // フィールド上にあることを表す
 	{Field: "LocationInStorage"},  // 収納内にあることを表す
-	{Field: "LocationInstalled"},  // キューブに装着したモジュールのロケーション。装着先キューブを保持する
+	{Field: "LocationInstalled"},  // 乗り物に装着したモジュールのロケーション。装着先乗り物を保持する
 
 	// field ================
 	{Field: "Tile"},            // タイルエンティティであることを示す
@@ -57,12 +57,10 @@ var Registry = []Def{
 	{Field: "Prop"},            // 設置物であることを示す
 	{Field: "Remains"},         // 敵や物が消えた跡の装飾であることを示す
 	{Field: "Decor"},           // 草や土の模様のような地面の飾りであることを示す
-	{Field: "Cube"},            // 移動拠点キューブであることを示す
+	{Field: "Vehicle"},         // 乗り物であることを示す
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
-	{Field: "Deployed"},        // キューブが停めてあることを示す。無いキューブは運転している。保存する
-	{Field: "CubeControls"},    // 操縦盤の設備に付く
+	{Field: "Deployed"},        // 乗り物が停めてあることを示す。無い乗り物は運転している。保存する
 	{Field: "Switch"},          // 点け消しの状態を保持する
-	{Field: "CubeFrame"},       // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 武器と道具の耐久を保持する。保存する
 	{Field: "Interactable"},    // 相互作用可能であることを示す

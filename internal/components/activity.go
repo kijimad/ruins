@@ -43,7 +43,7 @@ type BehaviorName string
 // BehaviorName の定義
 const (
 	BehaviorMove BehaviorName = "Move"
-	// BehaviorDrive は運転しているキューブを1歩動かす。運転を始めるかやめる相互作用の結果の名前にも使う
+	// BehaviorDrive は運転している乗り物を1歩動かす。運転を始めるかやめる相互作用の結果の名前にも使う
 	BehaviorDrive     BehaviorName = "Drive"
 	BehaviorMelee     BehaviorName = "Melee"
 	BehaviorRest      BehaviorName = "Rest"
@@ -128,11 +128,11 @@ type CloseDoorParams struct {
 
 func (*CloseDoorParams) isActivityParams() {}
 
-// DriveParams はキューブを運転する1歩のパラメータ。
+// DriveParams は乗り物を運転する1歩のパラメータ。
 type DriveParams struct {
-	Cube ecs.Entity               // 運転しているキューブ
-	Dir  plane.Coord[consts.Tile] // 動かす向き。Turn なら向き直る先の向き
-	Turn bool                     // 動かずに、操縦盤を中心に Dir の向きへ90度向き直る
+	Vehicle ecs.Entity               // 運転している乗り物
+	Dir     plane.Coord[consts.Tile] // 動かす向き。Turn なら向き直る先の向き
+	Turn    bool                     // 動かずに、運転する者の立つマスを中心に Dir の向きへ90度向き直る
 }
 
 func (*DriveParams) isActivityParams() {}

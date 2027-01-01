@@ -152,7 +152,7 @@ id = "flag_pot"
 
 [palette.props."c"]
 tile = "pavement"
-id = "bicycle"
+vehicle = "bicycle"
 
 [palette.props."G"]
 tile = "ground"

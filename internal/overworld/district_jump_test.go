@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -48,7 +49,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 	require.ErrorIs(t, s.JumpToDistrict(world, "no_such"), errDistrictNotFound)
 }
 
-func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備と一緒に置く(t *testing.T) {
+func TestDriver_JumpToDistrict_乗り物が2台あっても重ならず設備と一緒に置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
@@ -56,41 +57,36 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	require.NoError(t, s.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
+	cubeRow, err := raw.GetVehicle(world.Resources.RawMaster, "test_van")
+	require.NoError(t, err)
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(cubeRow), query.BodySpawnReach)
 	require.True(t, ok)
-	first, err := lifecycle.SpawnCube(world, "cube", at)
+	first, err := lifecycle.SpawnVehicle(world, "test_van", at)
 	require.NoError(t, err)
 	chest, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, first, chest, at.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}))
 	require.NoError(t, err)
-	second, err := lifecycle.SpawnCube(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 5}))
+	second, err := lifecycle.SpawnVehicle(world, "test_van", at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "farm"))
 
-	cubes := []ecs.Entity{first, second}
+	vehicles := []ecs.Entity{first, second}
 	bodies := map[plane.Coord[consts.Tile]]int{}
-	for _, cube := range cubes {
-		for _, c := range query.BodyTiles(world, cube) {
+	for _, vehicle := range vehicles {
+		for _, c := range query.BodyTiles(world, vehicle) {
 			bodies[c]++
 		}
 	}
 	for c, n := range bodies {
 		assert.Equal(t, 1, n, "%v は1台の車体にだけ入る", c)
 	}
-	for _, cube := range cubes {
-		ids := map[string]bool{}
-		for _, f := range query.BodyFacilities(world, cube) {
-			ids[query.SourceIDOf(world, f)] = true
-		}
-		assert.True(t, ids["deployable_cube_controls"], "操縦盤は車体と一緒に動く")
-	}
 	firstIDs := map[string]bool{}
 	for _, f := range query.BodyFacilities(world, first) {
 		firstIDs[query.SourceIDOf(world, f)] = true
 	}
-	assert.Equal(t, map[string]bool{"deployable_cube_controls": true, "deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
+	assert.Equal(t, map[string]bool{"deployable_storage": true, "test_engine": true}, firstIDs, "容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

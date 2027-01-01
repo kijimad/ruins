@@ -17,7 +17,7 @@ func craftableFrom(raws rawschema.Raws, materials map[rawschema.ItemId]bool) []r
 	for changed := true; changed; {
 		changed = false
 		for _, r := range PtrSlice(raws.Recipes) {
-			missing := slices.ContainsFunc(r.Inputs, func(in rawschema.RecipeInput) bool { return !have[in.Id] })
+			missing := slices.ContainsFunc(PtrSlice(r.Requires.Inputs), func(in rawschema.RecipeInput) bool { return !have[in.Id] })
 			if have[r.Id] || missing {
 				continue
 			}
@@ -98,7 +98,7 @@ func TestItemTables_施設の表が序盤の道具を出しうる(t *testing.T) 
 	}{
 		{"house_kitchen", []rawschema.ToolCategoryId{"chopping", "cookware"}},
 		{"house_closet", []rawschema.ToolCategoryId{"chopping", "cookware", "mining", "prying"}},
-		{"depot_storage", []rawschema.ToolCategoryId{"chopping", "mining", "prying"}},
+		{"depot_storage", []rawschema.ToolCategoryId{"chopping", "mining", "prying", "welding"}},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.table), func(t *testing.T) {
@@ -159,7 +159,7 @@ func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り
 
 	var cooking []rawschema.ItemId
 	for _, r := range PtrSlice(raws.Recipes) {
-		if !slices.ContainsFunc(PtrSlice(r.Tools), func(req rawschema.ToolRequirement) bool { return req.Category == "heating" }) {
+		if !slices.ContainsFunc(PtrSlice(r.Requires.Tools), func(req rawschema.ToolRequirement) bool { return req.Category == "heating" }) {
 			continue
 		}
 		cooking = append(cooking, r.Id)
@@ -167,7 +167,7 @@ func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り
 		require.NoError(t, err)
 		require.NotNil(t, out.ProvidesNutrition, r.Id)
 		require.NotNil(t, out.StageLength, r.Id)
-		for _, in := range r.Inputs {
+		for _, in := range PtrSlice(r.Requires.Inputs) {
 			src, err := FindItem(raws, in.Id)
 			require.NoError(t, err)
 			require.NotNil(t, src.ProvidesNutrition, in.Id)

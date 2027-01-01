@@ -49,7 +49,7 @@ func IsPlacedOrCarried(world w.World, entity ecs.Entity) bool {
 }
 
 // EnergySourceOf は consumer が引くためる物を返す。自分が同じ種別の EnergyStore を持てば自分、
-// 持たなければ車体に置いた設備として紐づくキューブ。キューブの種別が違うか、紐づくキューブが無ければ ok は偽
+// 持たなければ車体に置いた設備として紐づく乗り物。乗り物の種別が違うか、紐づく乗り物が無ければ ok は偽
 func EnergySourceOf(world w.World, consumer ecs.Entity) (ecs.Entity, bool) {
 	if !world.Components.EnergyConsumer.Has(consumer) {
 		return gc.InvalidEntity, false
@@ -61,18 +61,19 @@ func EnergySourceOf(world w.World, consumer ecs.Entity) (ecs.Entity, bool) {
 	if !world.Components.Prop.Has(consumer) {
 		return gc.InvalidEntity, false
 	}
-	cube, ok := FacilityCube(world, consumer)
-	if !ok || !world.Components.EnergyStore.Has(cube) || world.Components.EnergyStore.Get(cube).Kind != kind {
+	vehicle, ok := FacilityVehicle(world, consumer)
+	if !ok || !world.Components.EnergyStore.Has(vehicle) || world.Components.EnergyStore.Get(vehicle).Kind != kind {
 		return gc.InvalidEntity, false
 	}
-	return cube, true
+	return vehicle, true
 }
 
-// EnergyCapacity は store がためられる量の上限を返す。キューブは装着したモジュールから、ほかは raw の行から導く。
+// EnergyCapacity は store がためられる量の上限を返す。乗り物は装着したモジュールから、ほかは raw の行から導く。
 // 上限が無ければ ok は偽
 func EnergyCapacity(world w.World, store ecs.Entity) (gc.EnergyAmount, bool) {
-	if world.Components.Cube.Has(store) {
-		return gc.EnergyAmount(CubeFuelCapacity(world, store)), true
+	if world.Components.Vehicle.Has(store) {
+		c, ok := VehicleFuelCapacity(world, store)
+		return gc.EnergyAmount(c), ok
 	}
 	raws := world.Resources.RawMaster
 	switch {

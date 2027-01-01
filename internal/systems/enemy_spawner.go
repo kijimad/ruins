@@ -190,8 +190,8 @@ func isNestSite(world w.World, at map[plane.Coord[consts.Tile]][]ecs.Entity, ox,
 	if !farFromSpawners(world, plane.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}) {
 		return false
 	}
-	// キューブの車体はキャラクターでも置物でもないので、マスの物とは別に重なりを見る
-	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
+	// 乗り物の車体はキャラクターでも置物でもないので、マスの物とは別に重なりを見る
+	if query.VehicleBodyOverlapsRect(world, ox, oy, width, height) {
 		return false
 	}
 	for y := oy; y < oy+height; y++ {

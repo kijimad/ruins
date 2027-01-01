@@ -16,17 +16,17 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ExecuteDriveAction は矢印の入力 input で、運転しているキューブを動かすか向き直る。運転していなければ handled=false
+// ExecuteDriveAction は矢印の入力 input で、運転している乗り物を動かすか向き直る。運転していなければ handled=false
 func ExecuteDriveAction(world w.World, input gc.Direction) (handled bool, err error) {
-	cube, ok := query.DrivenCube(world)
-	if !ok || !query.PlayerOnCubeControls(world, cube) {
+	vehicle, ok := query.DrivenVehicle(world)
+	if !ok || !query.PlayerOnVehicleBody(world, vehicle) {
 		return false, nil
 	}
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return true, err
 	}
-	comp, ok := NewDriveActivity(world, cube, input)
+	comp, ok := NewDriveActivity(world, vehicle, input)
 	if !ok {
 		return true, nil
 	}
@@ -46,9 +46,9 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	}
 
 	// 運転している間に歩いたら車体を停める
-	if cube, ok := query.DrivenCube(world); ok {
-		lifecycle.StopDriving(world, cube)
-		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the controls and stopped driving.")).Log()
+	if vehicle, ok := query.DrivenVehicle(world); ok {
+		lifecycle.StopDriving(world, vehicle)
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You started walking and stopped driving.")).Log()
 	}
 
 	gridElement := world.Components.GridElement.Get(entity)
@@ -215,8 +215,8 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 	}
 
 	// 置物は通れて殴れても足元の相互作用を持たないので、乗ったことが分かるよう名前を出す。
-	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道、車体の枠は床なので出さない
-	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door](), ecs.C[gc.CubeFrame]()).Query()
+	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道、車体の部品は乗り物の一部なので出さない
+	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door](), ecs.C[gc.Deployable]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.GridElement.Get(e).Coord != playerGrid.Coord || logged[e] {

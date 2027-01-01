@@ -25,8 +25,8 @@ var (
 const districtJumpSearch = 100
 
 // JumpToDistrict はプレイヤーの北で一番近い種類 id の区域まで帯を進め、プレイヤーを区域の南の端の
-// 真ん中の列のすぐ外へ、キューブをその隣へ置く。シフトは南端の行を捨てるので、シフトのたびにプレイヤーと
-// キューブを1行北へ動かして中央の行に留める
+// 真ん中の列のすぐ外へ、乗り物をその隣へ置く。シフトは南端の行を捨てるので、シフトのたびにプレイヤーと
+// 乗り物を1行北へ動かして中央の行に留める
 func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	sb := query.GetSeamlessBand(world)
 	wa := sb.GenParams.WideArea
@@ -52,10 +52,10 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	for range playerRow - (r.anchor.Y + r.h) {
 		world.Components.GridElement.Get(player).Y -= chunkH
 		// 車体の設備も一緒に動かす。残すと南端の行に入って消え、容器の中身も失われる
-		for _, cube := range query.CubesOnStage(world) {
-			lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{Y: -chunkH})
+		for _, vehicle := range query.VehiclesOnStage(world) {
+			lifecycle.ShiftVehicle(world, vehicle, plane.Coord[consts.Tile]{Y: -chunkH})
 		}
-		dr.dropCubesInSouthRow(world)
+		dr.dropVehiclesInSouthRow(world)
 		if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 			return err
 		}
@@ -70,28 +70,26 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 		return err
 	}
 	near := spawn.Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset})
-	return settleCubes(world, func(ecs.Entity) plane.Coord[consts.Tile] { return near })
+	return settleVehicles(world, func(ecs.Entity) plane.Coord[consts.Tile] { return near })
 }
 
-// settleCubes は各キューブを、start が返す位置から探して車体が空く場所へ、設備を相対位置ごと移す。停めているか
-// 運転しているかは変えない。運転しているならプレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
-func settleCubes(world w.World, start func(cube ecs.Entity) plane.Coord[consts.Tile]) error {
+// settleVehicles は各乗り物を、start が返す位置から探して車体が空く場所へ、設備を相対位置ごと移す。停めているか
+// 運転しているかは変えない。運転しているならプレイヤーを乗り物の位置へ移し、車体の上に立っている決まりを保つ
+func settleVehicles(world w.World, start func(vehicle ecs.Entity) plane.Coord[consts.Tile]) error {
 	query.InvalidateSpatialIndex(world)
-	for _, cube := range query.CubesOnStage(world) {
-		to, ok := query.FindBodySpace(world, cube, start(cube), query.BodyShape(world, cube), query.BodySpawnReach)
+	for _, vehicle := range query.VehiclesOnStage(world) {
+		to, ok := query.FindBodySpace(world, vehicle, start(vehicle), query.BodyShape(world, vehicle), query.BodySpawnReach)
 		if !ok {
-			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
-			lifecycle.StopDriving(world, cube)
+			// プレイヤーはもう車体から離れたので、運転したまま残すと車体の上に立っている決まりが崩れる
+			lifecycle.StopDriving(world, vehicle)
 			continue
 		}
-		lifecycle.ShiftCube(world, cube, to.Sub(world.Components.GridElement.Get(cube).Coord))
-		if world.Components.Deployed.Has(cube) {
+		lifecycle.ShiftVehicle(world, vehicle, to.Sub(world.Components.GridElement.Get(vehicle).Coord))
+		if world.Components.Deployed.Has(vehicle) {
 			continue
 		}
-		if seat, ok := query.CubeControlsOf(world, cube); ok {
-			if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
-				return err
-			}
+		if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(vehicle).Coord); err != nil {
+			return err
 		}
 	}
 	query.InvalidateSpatialIndex(world)

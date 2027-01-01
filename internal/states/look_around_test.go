@@ -211,3 +211,30 @@ func TestToolRequiredLine(t *testing.T) {
 		})
 	}
 }
+
+func TestPartLines(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.GetUserSettings(world).Language = "en"
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 5}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "scrap_iron", 1)
+	require.NoError(t, err)
+	bike, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	rear := query.PartsAt(world, bike, plane.Coord[consts.Tile]{X: 5, Y: 6})[0]
+	world.Components.Charge.Get(rear).Current = 12
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 3, 3)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{
+		"Durability: 12/40",
+		"Mount:",
+		"  " + consts.IconClose + " Prying 0/1",
+		"Repair:",
+		"  " + consts.IconCheck + " Scrap Iron 1/1",
+		"  " + consts.IconClose + " Welding 0/1",
+		"  " + consts.IconClose + " Mechanic 0/1",
+	}, partLines(world, rear), "耐久と、付け外しと修理に要る物ごとに満たしたかの印を出す")
+	assert.Nil(t, partLines(world, crate), "部品でない物は出さない")
+}

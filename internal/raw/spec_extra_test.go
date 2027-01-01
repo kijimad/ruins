@@ -141,7 +141,7 @@ Dexterity = 1
 	assert.Equal(t, 1, spec.Wearable.EquipBonus.Dexterity)
 }
 
-func TestNewItemSpec_キューブモジュールの範囲が設定される(t *testing.T) {
+func TestNewItemSpec_乗り物モジュールの範囲が設定される(t *testing.T) {
 	t.Parallel()
 
 	str := `
@@ -150,7 +150,7 @@ Name = "燃料モジュール"
 id = "燃料モジュール"
 Description = "燃料タンクを広げる"
 
-[Items.CubeModule]
+[Items.VehicleModule]
 FuelCapacityBonus = 1500
 `
 	raws, err := DecodeRaws(str)
@@ -159,8 +159,8 @@ FuelCapacityBonus = 1500
 	spec, err := NewItemSpec(raws, "燃料モジュール")
 	require.NoError(t, err)
 
-	require.NotNil(t, spec.CubeModule)
-	assert.Equal(t, consts.Heat(1500), spec.CubeModule.FuelCapacityBonus)
+	require.NotNil(t, spec.VehicleModule)
+	assert.Equal(t, consts.Heat(1500), spec.VehicleModule.FuelCapacityBonus)
 }
 
 func TestNewItemSpec_装着収納設備が設定される(t *testing.T) {
@@ -218,51 +218,26 @@ func TestNewItemSpec_装着は複数の能力を同時に持てる(t *testing.T)
 
 	str := `
 [[Items]]
-Name = "多機能ベッド"
-id = "多機能ベッド"
-Description = "収納と寝具を兼ねる装着"
+Name = "灯り付きの箱"
+id = "灯り付きの箱"
+Description = "収納と灯りを兼ねる装着"
 
 [Items.Deployable.Storage]
 maxWeight = "10 kg"
 
-[Items.Deployable.Bedding]
-quality = 120
+[Items.Deployable.LightSource]
+radius = 3
+color = "white"
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)
 
-	spec, err := NewItemSpec(raws, "多機能ベッド")
+	spec, err := NewItemSpec(raws, "灯り付きの箱")
 	require.NoError(t, err)
 
 	// 能力は独立した枝なので両立する
 	require.NotNil(t, spec.StorageCapacity, "収納を持つ")
-	require.NotNil(t, spec.Bedding, "寝具を持つ")
-	assert.Equal(t, consts.Percent(120), spec.Bedding.Quality)
-}
-
-func TestNewItemSpec_装着寝具設備が設定される(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Items]]
-Name = "野営ベッド"
-id = "野営ベッド"
-Description = "装着する寝具"
-
-[Items.Deployable.Bedding]
-quality = 150
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	spec, err := NewItemSpec(raws, "野営ベッド")
-	require.NoError(t, err)
-
-	require.NotNil(t, spec.Deployable, "装着マーカーが付く")
-	require.NotNil(t, spec.Bedding, "寝具設備は Bedding を持つ")
-	assert.Equal(t, consts.Percent(150), spec.Bedding.Quality)
-	// 寝具は受動。フィールドで拾える・開ける相互作用は持たない
-	assert.Empty(t, spec.Interactable.Interactions, "寝具設備はフィールド相互作用ゼロ")
+	require.NotNil(t, spec.LightSource, "灯りを持つ")
 }
 
 func TestNewItemSpec_本が設定される(t *testing.T) {
@@ -431,15 +406,15 @@ AttackCategory = "sword"
 Name = "レイガン"
 id = "レイガン"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 4
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "フェライトコア"
 Amount = 2
 
-[[Recipes.Tools]]
+[[Recipes.Requires.Tools]]
 Category = "heating"
 Grade = 2
 `
@@ -497,7 +472,7 @@ TargetNum = "SINGLE"
 Name = "改造拳銃"
 id = "改造拳銃"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 3
 `
@@ -538,7 +513,7 @@ func TestNewRecipeSpec_対応アイテム無しはエラー(t *testing.T) {
 Name = "対応アイテムなしレシピ"
 id = "対応アイテムなしレシピ"
 
-[[Recipes.Inputs]]
+[[Recipes.Requires.Inputs]]
 Id = "鉄"
 Amount = 1
 `
@@ -840,4 +815,26 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 		{true, false, false, false},
 		{false, false, false, false},
 	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
+}
+
+func TestNewItemSpec_部品は付く場所と性質と付け外しと修理に要る物と耐久を持つ(t *testing.T) {
+	t.Parallel()
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+
+	spec, err := NewItemSpec(raws, "bicycle_wheel")
+	require.NoError(t, err)
+
+	require.NotNil(t, spec.Deployable)
+	assert.Equal(t, gc.Deployable{
+		Location: rawschema.PartLocationUnder,
+		Stats:    []gc.PartStat{{Stat: "rotation", Amount: 40}},
+		Mount:    gc.Requirements{Tools: []gc.ToolRequirement{{Category: "prying", Grade: 1}}},
+		Repair: &gc.Requirements{
+			Inputs: []gc.RecipeInput{{ID: "scrap_iron", Amount: 1}},
+			Tools:  []gc.ToolRequirement{{Category: "welding", Grade: 1}},
+			Skills: []gc.SkillRequirement{{ID: "mechanic", Level: 1}},
+		},
+	}, *spec.Deployable)
+	assert.Equal(t, gc.Charge{Current: 40, Max: 40}, *spec.Charge)
 }

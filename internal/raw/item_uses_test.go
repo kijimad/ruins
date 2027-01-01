@@ -40,11 +40,11 @@ func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs
 		{"使う", it.Consumable != nil && !eat && !heal && !throw && !escape},
 		{"読む", it.Book != nil},
 		{"道具", it.Tool != nil},
-		{"設置", it.Deployable != nil},
+		{"乗り物の部品", it.Deployable != nil},
 		{"着火", it.FireStarter != nil},
 		{"照らす", it.LightSource != nil},
 		{"脱出", escape},
-		{"キューブの部品", it.CubeModule != nil},
+		{"乗り物のモジュール", it.VehicleModule != nil},
 		{"燃料", material.HeatPerKg > 0},
 		{"解体", material.Disassembly != nil},
 		{"作成の材料", recipeInputs[it.Id]},
@@ -59,7 +59,7 @@ func itemUsesReport(raws rawschema.Raws) (string, error) {
 	}
 	recipeInputs := map[rawschema.ItemId]bool{}
 	for _, r := range PtrSlice(raws.Recipes) {
-		for _, in := range r.Inputs {
+		for _, in := range PtrSlice(r.Requires.Inputs) {
 			recipeInputs[in.Id] = true
 		}
 	}

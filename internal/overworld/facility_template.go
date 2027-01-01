@@ -23,8 +23,8 @@ var (
 	errFacilityOutOfChunk = errors.New("facility template does not fit in the chunk")
 	// errFacilityGroundNotEarth は下地を残すマスの下が土の地面でないときに返す
 	errFacilityGroundNotEarth = errors.New("facility ground cell is not on an earth tile")
-	// errFacilityOverPlayer は、帯ができた後に置く施設の区画にプレイヤーかキューブがいることを表す
-	errFacilityOverPlayer = errors.New("facility rect contains the player or the cube")
+	// errFacilityOverPlayer は、帯ができた後に置く施設の区画にプレイヤーか乗り物がいることを表す
+	errFacilityOverPlayer = errors.New("facility rect contains the player or the vehicle")
 )
 
 // planFacility は施設 fac の絵を1枚選んで展開する。絵は入口を北に向けて描いてあり、rng で半々に左へ90度回して入口を西の街路へ向ける。左右の反転も半々で選ぶ
@@ -123,8 +123,10 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 	occupied := make(map[plane.Coord[consts.Tile]]bool)
 	lootRNG := rand.New(rand.NewPCG(seed, 0x4))
 	beingRNG := rand.New(rand.NewPCG(seed, 0x5))
+	var wrecks []wreckSpot
 	for y, row := range cells {
-		for x, cell := range row {
+		for x := range row {
+			cell := row[x]
 			pos := plane.Coord[consts.Tile]{X: g.offsetX + ox + consts.Tile(x), Y: g.offsetY + oy + consts.Tile(y)}
 			occupied[pos] = true
 
@@ -156,11 +158,36 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if err := spawnFacilityCell(world, g.tiles, cell, door(cell), pos, orientation, fac, danger, p, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
+			if cell.Vehicle != "" {
+				wrecks = append(wrecks, wreckSpot{vehicle: rawschema.VehicleId(cell.Vehicle), at: pos})
+			}
 		}
+	}
+
+	// 残骸は施設の置物をすべて置いてから置く。先に置くと、あとから置く置物と車体が重なる。
+	// ストリームは戦利品の 0x4、敵の 0x5、建物の扉の 0x6 と分ける
+	if err := placeWrecks(world, wrecks, occupied, rand.New(rand.NewPCG(seed, 0x7))); err != nil {
+		return nil, nil, fmt.Errorf("facility %q wreck: %w", fac, err)
 	}
 
 	isWall := func(lx, ly consts.Tile) bool { return wallAt(int(lx-ox), int(ly-oy)) }
 	return isWall, occupied, nil
+}
+
+// wreckSpot は施設の絵が残骸を置くマスと、そこへ置く乗り物の行
+type wreckSpot struct {
+	vehicle rawschema.VehicleId
+	at      plane.Coord[consts.Tile]
+}
+
+// placeWrecks は spots に部品の欠けた乗り物を置く。車体は施設のマス area の中に収める。施設の外は塀や道があとから置かれ、車体と重なる
+func placeWrecks(world w.World, spots []wreckSpot, area query.TileSet, rng *rand.Rand) error {
+	for _, spot := range spots {
+		if _, _, err := lifecycle.PlaceWreck(world, spot.vehicle, spot.at, area, rng); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // checkFacilityGround は下地を残すマス pos の下に、土の地面のタイルが置かれていることを確かめる
@@ -250,7 +277,8 @@ func voidEnclosedTall(cells [][]maptemplate.MapCell, blocks, isTall func(terrain
 	}
 	var enclosed [][2]int
 	for y, row := range cells {
-		for x, c := range row {
+		for x := range row {
+			c := row[x]
 			if !isTall(c.Terrain) || c.Prop != "" {
 				continue
 			}

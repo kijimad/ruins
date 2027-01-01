@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -29,14 +28,13 @@ func knobRegistry() []Knob {
 		{"飢餓しきい値", "生存", func(p *Params) *float64 { return &p.HungerStarvingRatio }},
 		{"疲労蓄積量", "疲労", func(p *Params) *float64 { return &p.FatigueGainPerTurn }},
 		{"疲労回復量", "疲労", func(p *Params) *float64 { return &p.FatigueRecoverPerTurn }},
-		{"燃料熱量", "物流", func(p *Params) *float64 { return &p.FuelHeatScale }},
 		{"loot価値", "経済", func(p *Params) *float64 { return &p.LootValueScale }},
 		{"1日ターン数", "横断", func(p *Params) *float64 { return &p.TurnsPerDay }},
 	}
 }
 
 // SensitivityMetricNames は感度行列の列。ドメイン横断の代表メトリクス。
-var SensitivityMetricNames = []string{"戦力比d20", "飢餓まで日数", "睡眠時間割合", "満タン航続", "loot手取り", "Lv30攻撃数"}
+var SensitivityMetricNames = []string{"戦力比d20", "飢餓まで日数", "睡眠時間割合", "loot手取り", "Lv30攻撃数"}
 
 // metricValue はパラメータベクトル p の下で idx 番目のメトリクスだけを評価して返す。
 // 導出はすべて p の純関数なので、成分を摂動すれば任意のつまみの影響を測れる。単一メトリクス
@@ -66,16 +64,13 @@ func metricValue(master rawschema.Raws, p Params, idx int) float64 {
 		return DaysUntilStarving(p)
 	case 2: // 疲労
 		return SleepTimeFraction(p)
-	case 3: // 物流。燃料熱量の倍率を掛けて、満タンの燃料ポイントで積荷0のキューブを運転できる歩数を測る
-		fuel := float64(consts.CubeFuelCapacityBase) * p.FuelHeatScale
-		return DriveRangeTiles(consts.Heat(fuel), 0)
-	case 4: // 経済。loot 価値の倍率を掛けて1個あたり店売り手取りを測る。売却は価値の一定割合なので弾力性は1
+	case 3: // 経済。loot 価値の倍率を掛けて1個あたり店売り手取りを測る。売却は価値の一定割合なので弾力性は1
 		lv := ExpectedLootValue(master, "ruins_area", 8) * p.LootValueScale
 		if lv <= 0 {
 			return 0
 		}
 		return float64(query.CalculateSellPrice(int(math.Round(lv))))
-	case 5: // 進行。現状の成分では動かない。他ドメインのつまみが成長へ波及しないことを見せる列
+	case 4: // 進行。現状の成分では動かない。他ドメインのつまみが成長へ波及しないことを見せる列
 		return float64(AttacksToSkillLevel(0, 30))
 	default:
 		panic(fmt.Sprintf("未知のメトリクス idx: %d。case と SensitivityMetricNames を揃える", idx))

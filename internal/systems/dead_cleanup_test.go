@@ -398,17 +398,17 @@ func TestDeadCleanupSystem_跡のあるマスには重ねて置かない(t *test
 	assert.Equal(t, i18n.Msgid("Stone Rubble"), got[plane.Coord[consts.Tile]{X: 2, Y: 2}], "先にあった跡が残る")
 }
 
-func TestDeadCleanupSystem_キューブに置いた設備は跡を置かずに消える(t *testing.T) {
+func TestDeadCleanupSystem_乗り物に置いた設備は跡を置かずに消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	facility, err := lifecycle.PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	facility, err := lifecycle.PlaceFacility(world, vehicle, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Dead.Add(facility, &gc.Dead{})
 

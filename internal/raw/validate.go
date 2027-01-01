@@ -15,7 +15,11 @@ var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
-	errCubePartWrongKind             = errors.New("cube part item is not the required deployable")
+	errVehiclePartWrongKind          = errors.New("vehicle part item is not the required deployable")
+	errVehiclePartLocationTaken      = errors.New("vehicle parts on one tile share a location")
+	errVehicleBodyOrigin             = errors.New("vehicle body does not start at 0,0")
+	errVehicleBodyOverlap            = errors.New("vehicle body tiles overlap")
+	errVehicleBodyDisconnected       = errors.New("vehicle body tiles are not connected")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -73,7 +77,7 @@ func validateRules(raws rawschema.Raws) error {
 		validateNeedStages,
 		validateDoorSteps,
 		validateDungeonPortals,
-		validateCubes,
+		validateVehicles,
 		validateBiomes,
 	}
 	for _, v := range validators {
@@ -189,24 +193,49 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateCubes はキューブの操縦盤と枠が、それぞれ操縦盤と枠の装着アイテムを指すことを検証する
-func validateCubes(raws rawschema.Raws) error {
-	for _, c := range PtrSlice(raws.Cubes) {
-		parts := []struct {
-			id rawschema.ItemId
-			ok func(*rawschema.Deployable) bool
-		}{
-			{c.Controls, func(d *rawschema.Deployable) bool { return d.CubeControls != nil }},
-			{c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},
+// validateVehicles は乗り物の車体の形と、生まれたときに付く部品を検証する
+func validateVehicles(raws rawschema.Raws) error {
+	for _, v := range PtrSlice(raws.Vehicles) {
+		if v.Body[0].Dx != 0 || v.Body[0].Dy != 0 {
+			return fmt.Errorf("vehicle %q: %w", v.Id, errVehicleBodyOrigin)
 		}
-		for _, p := range parts {
-			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, p.id)
-			if !ok {
-				return fmt.Errorf("cube %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
+		tiles := map[[2]int]bool{}
+		for _, t := range v.Body {
+			locations := map[rawschema.PartLocation]bool{}
+			for _, part := range PtrSlice(t.Parts) {
+				item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, part)
+				if !ok {
+					return fmt.Errorf("vehicle %q: %w", v.Id, NewKeyNotFoundError(part, "Items"))
+				}
+				if item.Deployable == nil {
+					return fmt.Errorf("vehicle %q part %q: %w", v.Id, part, errVehiclePartWrongKind)
+				}
+				if locations[item.Deployable.Location] {
+					return fmt.Errorf("vehicle %q tile %d,%d part %q: %w", v.Id, t.Dx, t.Dy, part, errVehiclePartLocationTaken)
+				}
+				locations[item.Deployable.Location] = true
 			}
-			if item.Deployable == nil || !p.ok(item.Deployable) {
-				return fmt.Errorf("cube %q part %q: %w", c.Id, p.id, errCubePartWrongKind)
+			key := [2]int{t.Dx, t.Dy}
+			if tiles[key] {
+				return fmt.Errorf("vehicle %q tile %d,%d: %w", v.Id, t.Dx, t.Dy, errVehicleBodyOverlap)
 			}
+			tiles[key] = true
+		}
+		seen := map[[2]int]bool{{0, 0}: true}
+		stack := [][2]int{{0, 0}}
+		for len(stack) > 0 {
+			c := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			for _, d := range [][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
+				n := [2]int{c[0] + d[0], c[1] + d[1]}
+				if tiles[n] && !seen[n] {
+					seen[n] = true
+					stack = append(stack, n)
+				}
+			}
+		}
+		if len(seen) != len(tiles) {
+			return fmt.Errorf("vehicle %q: %w", v.Id, errVehicleBodyDisconnected)
 		}
 	}
 	return nil

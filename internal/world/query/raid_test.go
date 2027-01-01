@@ -162,12 +162,12 @@ func TestRaidTargets(t *testing.T) {
 		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 
-	t.Run("キューブがあってもプレイヤーを的にする", func(t *testing.T) {
+	t.Run("乗り物があってもプレイヤーを的にする", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 		require.NoError(t, err)
-		_, err = lifecycle.SpawnCube(world, "cube", at(10, 10))
+		_, err = lifecycle.SpawnVehicle(world, "test_van", at(10, 10))
 		require.NoError(t, err)
 		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, query.RaidTargets(world))
 	})

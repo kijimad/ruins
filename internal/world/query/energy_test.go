@@ -75,11 +75,11 @@ func TestEnergySourceOf(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, installed, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, vehicle, installed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_heater", 11, 11, 1)
 	require.NoError(t, err)
@@ -97,12 +97,12 @@ func TestEnergySourceOf(t *testing.T) {
 		return source{s, ok}
 	}
 	assert.Equal(t, []source{
-		{cube, true},
+		{vehicle, true},
 		{gc.InvalidEntity, false},
 		{lantern, true},
 		{hearth, true},
 	}, []source{got(installed), got(dropped), got(lantern), got(hearth)},
-		"車体に置いた設備はキューブから、自分にためる物は自分から引く。車体のマスに落ちたアイテムは引けない")
+		"車体に置いた設備は乗り物から、自分にためる物は自分から引く。車体のマスに落ちたアイテムは引けない")
 }
 
 func TestRemaining(t *testing.T) {
@@ -153,15 +153,15 @@ func TestIsEnergyContainer(t *testing.T) {
 	require.NoError(t, err)
 	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 1, 1)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 
 	got := map[ecs.Entity]bool{}
-	for _, e := range []ecs.Entity{oil, can, battery, lantern, reserve, cube} {
+	for _, e := range []ecs.Entity{oil, can, battery, lantern, reserve, vehicle} {
 		got[e] = query.IsEnergyContainer(world, e)
 	}
-	assert.Equal(t, map[ecs.Entity]bool{oil: true, can: true, battery: true, lantern: false, reserve: false, cube: false}, got,
-		"入れ物は、ためるだけの持ち物。使う灯り、置き物の蓄え、キューブは入れ物でない")
+	assert.Equal(t, map[ecs.Entity]bool{oil: true, can: true, battery: true, lantern: false, reserve: false, vehicle: false}, got,
+		"入れ物は、ためるだけの持ち物。使う灯り、置き物の蓄え、乗り物は入れ物でない")
 }
 
 func TestAddableHeat(t *testing.T) {

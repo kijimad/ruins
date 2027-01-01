@@ -35,6 +35,19 @@ type TargetType struct {
 	TargetNum   rawschema.TargetNum   // 対象数（単体、複数、全体）
 }
 
+// Requirements は作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
+type Requirements struct {
+	Inputs []RecipeInput
+	Tools  []ToolRequirement
+	Skills []SkillRequirement
+}
+
+// SkillRequirement は要る知識1つ。スキル ID の値が Level 以上なら満たす
+type SkillRequirement struct {
+	ID    rawschema.SkillId
+	Level int
+}
+
 // RecipeInput はクラフトの元になる素材
 type RecipeInput struct {
 	ID     rawschema.ItemId // 素材アイテムの id
@@ -45,11 +58,6 @@ type RecipeInput struct {
 type ToolRequirement struct {
 	Category rawschema.ToolCategoryId
 	Grade    int
-}
-
-// MetBy は分類ごとの道具の段 grades がこの要求を満たすかを返す。クラフトの判定と詳細の表示が同じ比べ方を通る
-func (r ToolRequirement) MetBy(grades map[rawschema.ToolCategoryId]int) bool {
-	return grades[r.Category] >= r.Grade
 }
 
 // EquipBonus は装備品のオプショナルな性能。武器・防具で共通する

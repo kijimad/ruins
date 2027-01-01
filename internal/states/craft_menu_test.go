@@ -104,8 +104,10 @@ func TestCraftMenuState_detailContent_材料と要る道具の行を出す(t *te
 	raws := world.Resources.RawMaster
 	raws.Recipes = &[]rawschema.Recipe{{
 		Id: "smoked_fish", Name: "Smoked Fish",
-		Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
-		Tools:  &[]rawschema.ToolRequirement{{Category: "mining", Grade: 1}, {Category: "chopping", Grade: 1}},
+		Requires: rawschema.Requirements{
+			Inputs: &[]rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+			Tools:  &[]rawschema.ToolRequirement{{Category: "mining", Grade: 1}, {Category: "chopping", Grade: 1}},
+		},
 	}}
 	world.Resources.RawMaster = raws
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
@@ -144,7 +146,7 @@ func TestCraftMenuState_detailContent_道具の要らないレシピは材料の
 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	raws := world.Resources.RawMaster
-	raws.Recipes = &[]rawschema.Recipe{{Id: "smoked_fish", Name: "Smoked Fish", Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}}}}
+	raws.Recipes = &[]rawschema.Recipe{{Id: "smoked_fish", Name: "Smoked Fish", Requires: rawschema.Requirements{Inputs: &[]rawschema.RecipeInput{{Id: "salmon", Amount: 1}}}}}
 	world.Resources.RawMaster = raws
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)

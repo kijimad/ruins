@@ -97,7 +97,7 @@ func TestRawMiscReference(t *testing.T) {
 	t.Run("レシピの入力アイテム参照が存在する", func(t *testing.T) {
 		t.Parallel()
 		for _, recipe := range PtrSlice(raws.Recipes) {
-			for _, input := range recipe.Inputs {
+			for _, input := range PtrSlice(recipe.Requires.Inputs) {
 				if input.Id == "" {
 					continue
 				}
@@ -299,6 +299,14 @@ func TestSpriteSheetFiles(t *testing.T) {
 			require.True(t, ok, "飾り '%s' が参照するSpriteSheet '%s' が存在しません", d.Id, d.SpriteRender.SpriteSheetName)
 			assert.True(t, sprites[d.SpriteRender.SpriteKey], "飾り '%s' が参照するSpriteKey '%s' がSpriteSheet '%s' 内に存在しません",
 				d.Id, d.SpriteRender.SpriteKey, d.SpriteRender.SpriteSheetName)
+		}
+	})
+
+	t.Run("乗り物のフレームが参照するSpriteKeyがJSON内に存在する", func(t *testing.T) {
+		t.Parallel()
+		sprites := buildSpriteSheetSprites(t, raws)["field"]
+		for _, v := range PtrSlice(raws.Vehicles) {
+			assert.True(t, sprites[v.FrameSpriteKey], "乗り物 '%s' のフレームの SpriteKey '%s' が SpriteSheet 'field' 内に存在しません", v.Id, v.FrameSpriteKey)
 		}
 	})
 

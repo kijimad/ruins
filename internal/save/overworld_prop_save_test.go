@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -29,22 +30,23 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, &overworld.NewGameParams{RunSeed: 42}).Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), query.DefaultBodyShape(), query.BodySpawnReach)
-	require.True(t, ok)
-	cube, err := lifecycle.SpawnCube(world, "cube", at)
+	vanRow, err := raw.GetVehicle(world.Resources.RawMaster, "test_van")
 	require.NoError(t, err)
-	// 停めたキューブは読み込んだ後に帯を止め、置いた行が流れて消えないようにする
+	at, ok := query.FindBodySpace(world, gc.InvalidEntity, world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: query.BodySpawnOffset}), raw.VehicleBodyShape(vanRow), query.BodySpawnReach)
+	require.True(t, ok)
+	vehicle, err := lifecycle.SpawnVehicle(world, "test_van", at)
+	require.NoError(t, err)
+	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
 	var placedAt plane.Coord[consts.Tile]
 	found := false
-	for _, c := range query.BodyTiles(world, cube) {
-		if !found && lifecycle.FacilityCellFree(world, cube, c) {
+	for _, c := range query.BodyTiles(world, vehicle) {
+		if !found && len(query.PartsAt(world, vehicle, c)) == 0 {
 			placedAt, found = c, true
 		}
 	}
-	require.True(t, found, "前提: 車体に空いたマスがある")
-	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
-	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, item, placedAt)
+	require.True(t, found, "前提: 車体に部品の無いマスがある")
+	_, err = lifecycle.PlaceFacility(world, vehicle, item, placedAt)
 	require.NoError(t, err)
 	before := fieldProps(world)
 	require.Contains(t, before, fmt.Sprintf("%s@%v", query.GetEntityName(item, world), placedAt), "前提: 置いた設備が地上にある")
@@ -53,12 +55,14 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, nil).Start(fresh))
-	require.True(t, query.HasParkedCube(fresh), "前提: 読み込んだ後も拠点が置かれ、帯が止まる")
+	vehicles := query.VehiclesOnStage(fresh)
+	require.Len(t, vehicles, 1, "前提: 読み込んだ後も乗り物が置かれる")
+	require.True(t, fresh.Components.Deployed.Has(vehicles[0]), "前提: 停めたまま戻る")
 
 	assert.Equal(t, before, fieldProps(fresh), "地上へ戻っても作り直さず、置き物が増えも減りもしない")
 	var deployable []bool
 	for _, e := range query.GetEntitiesAt(fresh, placedAt.X, placedAt.Y) {
-		if fresh.Components.Prop.Has(e) && !fresh.Components.CubeFrame.Has(e) {
+		if fresh.Components.Prop.Has(e) {
 			deployable = append(deployable, fresh.Components.Deployable.Has(e))
 		}
 	}

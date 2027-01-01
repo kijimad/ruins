@@ -135,7 +135,7 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 }
 
 // placeRemains は死んだ実体 e の行が持つ跡を、e の座標へ置く。そのマスにすでに跡があれば置かない。
-// 置物の行か member の行から生まれた実体だけが跡を持つ。キューブに置いた設備はアイテムの行から作られるので飛ばす
+// 置物の行か member の行から生まれた実体だけが跡を持つ。乗り物に置いた設備はアイテムの行から作られるので飛ばす
 func placeRemains(world w.World, e ecs.Entity) error {
 	if !world.Components.GridElement.Has(e) {
 		return nil

@@ -25,8 +25,8 @@ func SourceIDOf(world w.World, entity ecs.Entity) string {
 		return string(c.MemberSource.Get(entity).ID)
 	case c.DecorSource.Has(entity):
 		return string(c.DecorSource.Get(entity).ID)
-	case c.CubeSource.Has(entity):
-		return string(c.CubeSource.Get(entity).ID)
+	case c.VehicleSource.Has(entity):
+		return string(c.VehicleSource.Get(entity).ID)
 	}
 	return ""
 }

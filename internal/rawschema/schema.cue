@@ -215,8 +215,8 @@ import (
 	targetNum!:   #TargetNum
 }
 
-// キューブモジュール設定。装着すると燃料タンクの容量を広げる
-#CubeModule: {
+// 乗り物モジュール設定。装着すると燃料タンクの容量を広げる
+#VehicleModule: {
 	fuelCapacityBonus!: #FuelCapacityBonus
 }
 
@@ -229,25 +229,43 @@ import (
 // 防御力。被ダメージを軽減する
 #Defense: int & >=-100 & <=100
 
-// 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
+// 装着設定。乗り物の車体へ装着するとフィールドで設備として働くアイテムであることを表す
 #Deployable: {
+	// 車体のマスのどこに付くか。同じマスでは場所ごとに1つまで付く
+	location!: #PartLocation
+	// 付いていると乗り物が持つ性質の値
+	stats?: [...#PartStat]
+
+	// 車体から外すのにも付けるのにも要る物。省くと何も要らない
+	mount?: #Requirements
+	// 耐久を満たすのに要る物。省くと修理で直せない
+	repair?:  #Requirements
 	storage?: #StorageRaw
-	bedding?: #Bedding
-	// 操縦盤。上に立ってキューブメニューを開き、運転を始める
-	cubeControls?: #CubeControls
-	// 車体の枠。置いたマスが車体になる
-	frame?: #CubeFrame
 	// 点けている間に照らす
 	lightSource?: #LightSource
 	// 点けている間に暖める
 	heatSource?: #HeatSource
 }
 
-// 車体の枠の印。値を持たない
-#CubeFrame: {}
+// 部品の付く場所
+#PartLocation: "under" | "center" | "engine" @rawgen(prefix)
 
-// 操縦盤の印。値を持たない
-#CubeControls: {}
+// 乗り物の性質。総重量1kgあたりに要る値 perKg を持つ
+#VehicleStat: {
+	id!:    #VehicleStatId
+	name!:  #EntityName
+	perKg!: int & >0 & <=1000
+}
+
+// 乗り物の性質の行の id
+#VehicleStatId: #TableId @rawgen(defined)
+
+// 部品が乗り物へ足す性質の値1つ
+#PartStat: {
+	stat!:    #VehicleStatId
+	stat_ref: _vehicleStatIDs[stat] @rawgen(-)
+	amount!:  int & >=1
+}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100
@@ -1089,20 +1107,33 @@ import (
 // 脱出の装置。使うと惑星を脱出してクリアになる
 #EscapeDevice: {}
 
-// キューブ cubes の行の id
-#CubeId: #EntityID @rawgen(defined)
+// 乗り物 vehicles の行の id
+#VehicleId: #EntityID @rawgen(defined)
 
-// 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
-#Cube: {
-	id!:          #CubeId
+// 乗って運転する物。車体は行の形のマスに部品を付けたもの
+#Vehicle: {
+	id!:          #VehicleId
 	name!:        #EntityName
 	description!: #EntityDescription
-	// 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
-	controls!:    #ItemId
-	controls_ref: _itemIDs[controls] @rawgen(-)
-	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
-	frame!:    #ItemId
-	frame_ref: _itemIDs[frame] @rawgen(-)
+	// 車体のマス。先頭のマスが位置で 0,0 に置き、ほかは前を北にしたその位置からの差で書く。帯の形の条件を守るため30マスを超えない
+	body!:     [...#VehicleBodyTile] & [_, ...]
+	body_fits: true & len(body) <= 30 @rawgen(-)
+	// 車体のどのマスにも敷くフレームの絵。シートは field
+	frameSpriteKey!: #SpriteKey
+	// フレームの重さ。総重量に入る。省くと0
+	frameWeight?: #Weight
+	// 燃料タンク。燃料のゲージと給油が容量を読むので、上限を書く
+	energyStore?: #EnergyStore & {max!: _}
+}
+
+// 車体の1マス。parts は生まれたときに付いている部品
+#VehicleBodyTile: {
+	dx!:    int
+	dy!:    int
+	parts?: [...#ItemId]
+	if parts != _|_ {
+		parts_ref: [for x in parts {_itemIDs[x]}] @rawgen(-)
+	}
 }
 
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
@@ -1139,7 +1170,7 @@ import (
 // 鮮度の段階
 #FreshnessStageId: "fresh" | "stale" | "rotten"
 
-// キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
+// 乗り物モジュールの燃料容量ボーナス。装着すると乗り物の燃料ポイントの上限がこの量だけ増える
 #FuelCapacityBonus: int & >=0
 
 // 持ち主の行を持たないチャンクの種類。地図記号の行がどの種類を表すかを指す
@@ -1240,7 +1271,7 @@ import (
 	wearable?:          #Wearable
 	equipBonus?:        #EquipBonus
 	ammo?:              #Ammo
-	cubeModule?:        #CubeModule
+	vehicleModule?:     #VehicleModule
 	deployable?:        #Deployable
 	melee?:             #Melee
 	fire?:              #Fire
@@ -1261,6 +1292,11 @@ import (
 		charge!: _ @rawgen(-)
 	}
 
+	// 車体に付ける部品は耐久を持つ
+	if deployable != _|_ {
+		charge!: _ @rawgen(-)
+	}
+
 	// 耐久とためた量は同じ残りとして束ねと表示に出るので、1つの行は片方だけを持つ
 	if charge != _|_ {
 		energyStore_absent: true & energyStore == _|_ @rawgen(-)
@@ -1269,7 +1305,7 @@ import (
 	// ためる物と、働いている間に使う物
 	energyStore?:    #EnergyStore
 	energyConsumer?: #EnergyConsumer
-	// 使う物は点け消しする。自分にためないで使う物は、載せたキューブから引く車載の設備に限る。両方を持つ行は同じ種別をためて使う
+	// 使う物は点け消しする。自分にためないで使う物は、載せた乗り物から引く車載の設備に限る。両方を持つ行は同じ種別をためて使う
 	if energyConsumer != _|_ {
 		switch!: _ @rawgen(-)
 	}
@@ -1827,7 +1863,7 @@ import (
 	spriteSheets?:     [...#SpriteSheet]
 	tiles?:            [...#Tile]
 	props?:            [...#Prop]
-	cubes?:            [...#Cube]
+	vehicles?:         [...#Vehicle]
 	professions?:      [...#Profession]
 	conditions?:       [...#Condition]
 	bodyParts?:        [...#BodyPart]
@@ -1845,6 +1881,7 @@ import (
 	freshnessStages?:  [...#FreshnessStage]
 	materials?:        [...#Material]
 	toolCategories?:   [...#ToolCategory]
+	vehicleStats?:     [...#VehicleStat]
 	ammoKinds?:        [...#AmmoKind]
 	zones?:            [...#Zone]
 	timesOfDay?:       [...#TimeOfDay]
@@ -1882,6 +1919,7 @@ import (
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
 	facilityIds_unique:       {for i, x in facilities {(x.id): i}}         @rawgen(-)
 	toolCategoryIds_unique:   {for i, x in toolCategories {(x.id): i}}     @rawgen(-)
+	vehicleStatIds_unique:    {for i, x in vehicleStats {(x.id): i}}       @rawgen(-)
 	ammoKindIds_unique:       {for i, x in ammoKinds {(x.id): i}}          @rawgen(-)
 	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)
 	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
@@ -1916,7 +1954,7 @@ import (
 	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
-	cubeIds_unique:           {for i, x in cubes {(x.id): i}}              @rawgen(-)
+	vehicleIds_unique:        {for i, x in vehicles {(x.id): i}}           @rawgen(-)
 	energyKindIds_unique:     {for i, x in energyKinds {(x.id): i}}        @rawgen(-)
 
 	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
@@ -1961,7 +1999,7 @@ import (
 		for x in tiles {(x.id): "tiles"}
 		for x in members {(x.id): "members"}
 		for x in decors {(x.id): "decors"}
-		for x in cubes {(x.id): "cubes"}
+		for x in vehicles {(x.id): "vehicles"}
 	} @rawgen(-)
 
 	// タイルの生成の仕様は同じ表のタイルを指す。#TileSpawn の中で索引を引くと、索引が tiles 自身の評価を待って
@@ -1991,9 +2029,22 @@ import (
 	id_ref: _itemIDs[id] @rawgen(-)
 	name!:  #EntityName
 	// 材料は1つ以上。道具だけでは作れない
-	inputs!: [...#RecipeInput] & [_, ...]
-	// 要る道具。手の届く範囲で働いている物の道具から満たす
-	tools?: [...#ToolRequirement]
+	requires!: #Requirements & {inputs!: [_, ...]}
+}
+
+// 作ったり直したりするのに要る物。材料は手持ちから使い、道具と知識は判定だけする
+#Requirements: {
+	inputs?: [...#RecipeInput]
+	// 手の届く範囲で働いている物の道具から満たす
+	tools?:  [...#ToolRequirement]
+	skills?: [...#SkillRequirement]
+}
+
+// 要る知識1つ。スキル id の値が level 以上なら満たす
+#SkillRequirement: {
+	id!:    #SkillId
+	id_ref: _skillIDs[id] @rawgen(-)
+	level!: #SkillLevel & >=1
 }
 
 // レシピ素材

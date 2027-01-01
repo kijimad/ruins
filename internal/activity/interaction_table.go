@@ -119,7 +119,7 @@ func InteractionSpecOf(kind gc.InteractionKind) InteractionSpec {
 				return query.FactionRelation(world, actor, target) == query.RelationHostile
 			},
 		}
-	// 点け消しとキューブの3つの行は、車体や設備の上に立つので上からも使える。
+	// 点け消しと乗り物の3つの行は、車体や設備の上に立つので上からも使える。
 	// メニューの行は states が足元と隣を走査して組むので、menuLabel を持たない
 	case gc.InteractionToggle:
 		return InteractionSpec{
@@ -128,10 +128,10 @@ func InteractionSpecOf(kind gc.InteractionKind) InteractionSpec {
 				return Execute(NewToggleActivity(target), actor, world)
 			},
 		}
-	case gc.InteractionOpenCubeMenu:
+	case gc.InteractionOpenVehicleMenu:
 		return InteractionSpec{
 			Config:  gc.InteractionConfig{ActivationRange: gc.ActivationRangeSameOrAdjacent, ActivationWay: gc.ActivationWayManual},
-			execute: executeOpenCubeMenu,
+			execute: executeOpenVehicleMenu,
 		}
 	case gc.InteractionDrive:
 		return InteractionSpec{

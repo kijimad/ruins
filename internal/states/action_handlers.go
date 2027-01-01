@@ -64,23 +64,22 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		}
 	}
 
-	return appendCubeActions(world, gridElement, appendToggleActions(world, gridElement, actions))
+	return appendVehicleActions(world, gridElement, appendToggleActions(world, gridElement, actions))
 }
 
-// appendCubeActions は、足元のキューブのアクションを足す。出すかは実行と同じ query.CanOpenCubeMenu と query.CanStartDriving が決める。
-// 停めたキューブなら車体のどのマスからもメニューを開け、操縦盤の上なら運転を始める。運転している間は操縦盤の上で運転をやめる
-func appendCubeActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+// appendVehicleActions は、足元の乗り物のアクションを足す。出すかは実行と同じ query.CanOpenVehicleMenu と query.CanStartDriving が決める。
+func appendVehicleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	q := query.ActiveFilter2[gc.Vehicle, gc.GridElement](world).Query()
 	for q.Next() {
-		cube := q.Entity()
-		if query.CanOpenCubeMenu(world, cube, playerGrid.Coord) == nil {
-			actions = append(actions, InteractionAction{Label: query.T(world, "Open cube menu"), Target: cube, Interaction: gc.InteractionOpenCubeMenu})
+		vehicle := q.Entity()
+		if query.CanOpenVehicleMenu(world, vehicle, playerGrid.Coord) == nil {
+			actions = append(actions, InteractionAction{Label: query.T(world, "Open vehicle menu"), Target: vehicle, Interaction: gc.InteractionOpenVehicleMenu})
 		}
 		switch {
-		case query.CanStartDriving(world, cube, playerGrid.Coord) == nil:
-			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: cube, Interaction: gc.InteractionDrive})
-		case !world.Components.Deployed.Has(cube) && query.OnCubeControls(world, cube, playerGrid.Coord):
-			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: cube, Interaction: gc.InteractionDrive})
+		case query.CanStartDriving(world, vehicle, playerGrid.Coord) == nil:
+			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: vehicle, Interaction: gc.InteractionDrive})
+		case !world.Components.Deployed.Has(vehicle) && query.InVehicleBody(world, vehicle, playerGrid.Coord):
+			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: vehicle, Interaction: gc.InteractionDrive})
 		}
 	}
 	return actions

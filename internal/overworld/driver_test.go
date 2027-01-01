@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld/macroplan"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -21,10 +22,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// countCubes は移動拠点キューブの数を返す。クエリは最後まで回す
-func countCubes(world w.World) int {
+// countVehicles は乗り物の数を返す。クエリは最後まで回す
+func countVehicles(world w.World) int {
 	count := 0
-	q := query.ActiveFilter1[gc.Cube](world).Query()
+	q := query.ActiveFilter1[gc.Vehicle](world).Query()
 	for q.Next() {
 		count++
 	}
@@ -48,7 +49,7 @@ func TestDriver_Start_プレイヤーが先にいても乗り物を置かずに�
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
 
-	assert.Equal(t, 0, countCubes(world), "乗り物を持たずに始める")
+	assert.Equal(t, 0, countVehicles(world), "乗り物を持たずに始める")
 	assert.Equal(t, gc.TimeMorning, query.GetGameTime(world).GetTimeOfDay(), "新規開始は朝から始まる")
 }
 
@@ -71,7 +72,7 @@ func TestDriver_MaybeShift_北へ進むとシフトする(t *testing.T) {
 	assert.Equal(t, testChunkH, world.Components.GridElement.Get(player).Y, "プレイヤーは中央へ戻る")
 }
 
-func TestDriver_MaybeShift_停めている間はシフトせず運転するとシフトする(t *testing.T) {
+func TestDriver_MaybeShift_停めた乗り物があってもシフトする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
@@ -79,45 +80,15 @@ func TestDriver_MaybeShift_停めている間はシフトせず運転すると�
 	start := s.NorthIndex()
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, "cube", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
+	_, err = lifecycle.SpawnVehicle(world, "test_van", world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 	world.Components.GridElement.Get(player).Y = 0
 
 	shifted, err := s.MaybeShift(world)
 	require.NoError(t, err)
-	assert.False(t, shifted, "停めている間は北の端にいてもシフトしない")
-	assert.Equal(t, 0, int(s.NorthIndex()-start))
-	at := world.Components.GridElement.Get(player).Coord
-	assert.Equal(t, consts.Tile(0), at.Y)
-	assert.False(t, query.CanMoveTo(world, plane.Coord[consts.Tile]{X: at.X, Y: -1}, at, player), "停めている間は北の端から先へ進めない")
 
-	lifecycle.StartDriving(world, cube)
-	shifted, err = s.MaybeShift(world)
-	require.NoError(t, err)
-	assert.True(t, shifted, "運転すると北へシフトする")
-	assert.Equal(t, 1, int(s.NorthIndex()-start))
-	assert.Equal(t, testChunkH, world.Components.GridElement.Get(player).Y, "プレイヤーは中央へ戻る")
-}
-
-func TestDriver_MaybeShift_停めたキューブがあっても別のキューブを運転するとシフトする(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
-	require.NoError(t, s.Start(world))
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	at := world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: 4})
-	_, err = lifecycle.SpawnCube(world, "cube", at)
-	require.NoError(t, err)
-	second, err := lifecycle.SpawnCube(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 4}))
-	require.NoError(t, err)
-	lifecycle.StartDriving(world, second)
-	world.Components.GridElement.Get(player).Y = 0
-
-	shifted, err := s.MaybeShift(world)
-	require.NoError(t, err)
-
-	assert.True(t, shifted, "運転しているキューブがあれば、停めたキューブがあってもずれる")
+	assert.Equal(t, []any{true, 1, testChunkH}, []any{shifted, int(s.NorthIndex() - start), world.Components.GridElement.Get(player).Y},
+		"停めた乗り物は帯を止めず、北へシフトしてプレイヤーは中央へ戻る")
 }
 
 func TestDriver_MaybeShift_複数チャンク跨ぎで連続シフト(t *testing.T) {
@@ -459,17 +430,19 @@ func TestWalkableSpawnNear_壁に囲まれた中心でも歩行可能タイル�
 	assert.NotEqual(t, center, got, "壁の中心そのものは返さず外へ逃げる")
 }
 
-func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t *testing.T) {
+func TestDriver_MaybeShift_乗り物が南端の行に入ると警告する(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name    string
-		cubeY   consts.Tile
-		wantLog bool
+		name     string
+		vehicleY consts.Tile
+		wantLog  bool
+		broken   bool
 	}{
-		// 中央行のキューブはシフトで南端の行へ移る
-		{"中央行のキューブは南端に入るので警告する", testChunkH + 5, true},
-		// 北端行のキューブはシフトで中央行へ移るだけ
-		{"北端行のキューブは南端に入らないので警告しない", 5, false},
+		// 中央行の乗り物はシフトで南端の行へ移る
+		{"中央行の乗り物は南端に入るので警告する", testChunkH + 5, true, false},
+		// 北端行の乗り物はシフトで中央行へ移るだけ
+		{"北端行の乗り物は南端に入らないので警告しない", 5, false, false},
+		{"部品の欠けた乗り物は残骸と見分けられないので警告しない", testChunkH + 5, false, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -477,9 +450,12 @@ func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t
 			world := testutil.InitTestWorld(t)
 			s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 			require.NoError(t, s.Start(world))
-			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: tt.cubeY})
+			vehicle, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY})
 			require.NoError(t, err)
-			lifecycle.StartDriving(world, cube)
+			lifecycle.StartDriving(world, vehicle)
+			if tt.broken {
+				lifecycle.Destroy(world, query.PartsAt(world, vehicle, plane.Coord[consts.Tile]{X: 3, Y: tt.vehicleY + 1})[1:2])
+			}
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
 			world.Components.GridElement.Get(player).Y = 0
@@ -490,7 +466,7 @@ func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t
 
 			warned := false
 			for _, e := range query.GetGameLog(world).GetRecentEntries(10) {
-				if e.Text() == query.T(world, "The cube is too far behind. Go further north and it will be left behind.") {
+				if e.Text() == query.T(world, "The vehicle is too far behind. Go further north and it will be left behind.") {
 					warned = true
 				}
 			}
@@ -504,12 +480,12 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	world := testutil.InitTestWorld(t)
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
 	require.NoError(t, s.Start(world))
-	driven, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: testChunkH + 5})
+	driven, err := lifecycle.SpawnVehicle(world, "test_van", plane.Coord[consts.Tile]{X: 20, Y: testChunkH + 5})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
 	southTop := testChunkH * consts.Tile(testRows-1)
-	left, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
+	left, err := lifecycle.SpawnVehicle(world, "bicycle", plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
 	require.NoError(t, err)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -519,26 +495,33 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	require.NoError(t, err)
 	require.True(t, shifted)
 
-	assert.False(t, world.ECS.Alive(left), "置いていったキューブは消える")
-	seats := 0
-	q := query.ActiveFilter1[gc.CubeControls](world).Query()
+	assert.False(t, world.ECS.Alive(left), "置いていった乗り物は消える")
+	parts := 0
+	q := query.ActiveFilter1[gc.Deployable](world).Query()
 	for q.Next() {
-		seats++
+		if query.IsPlacedPart(world, q.Entity()) {
+			parts++
+		}
 	}
-	assert.Equal(t, 1, seats, "消えたキューブの操縦盤は残らず、運転しているキューブの操縦盤だけが残る")
+	assert.Equal(t, len(query.BodyFacilities(world, driven)), parts, "消えた自転車の部品は残らず、運転している乗り物の部品だけが残る")
 }
 
-// 運転している車体が南端の行に届かないことは、帯の形と枠の数の上限の条件で守る。帯をずらす直前から、ずらして
-// プレイヤーが中央の行の南の端へ移った直後まで、操縦盤から一番遠い枠が南端の行の手前に収まることを確かめる
+// 運転している車体が南端の行に届かないことは、帯の形と車体のマス数の上限の条件で守る。帯をずらす直前から、ずらして
+// プレイヤーが中央の行の南の端へ移った直後まで、運転する者の立つマスから一番遠い枠が南端の行の手前に収まることを確かめる
 func TestBandShape_運転している車体は南端の行に届かない(t *testing.T) {
 	t.Parallel()
-	// 枠は上下左右でつながるので、操縦盤から一番遠い枠でも、枠の数の上限より近い
-	maxReach := consts.Tile(query.CubeFrameMax - 1)
+	world := testutil.InitTestWorld(t)
+	// 枠は上下左右でつながるので、立つマスから一番遠い枠でも、車体のマス数より近い
+	most := 0
+	for _, v := range raw.PtrSlice(world.Resources.RawMaster.Vehicles) {
+		most = max(most, len(v.Body))
+	}
+	maxReach := consts.Tile(most - 1)
 	_, chunkH, _, rows := dungeon.DungeonOverworld.BandShape()
 	centerTop := (rows / 2).Tiles(chunkH)
 	southTop := (rows - 1).Tiles(chunkH)
 
-	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、操縦盤から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
+	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、立つマスから一番遠い枠までより長いこと。帯の形か車体のマス数を変えたら見直す")
 }
 
 func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *testing.T) {

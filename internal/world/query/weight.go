@@ -16,7 +16,7 @@ const (
 )
 
 // CarriedWeight は owner が持つ物の重さの合計を返す。バックパック・装備・収納の位置で絞って走査する。
-// 収納とキューブの中身の重さもこれで数える。装着した設備の重さは数えない
+// 収納と乗り物の中身の重さもこれで数える。装着した設備の重さは数えない
 func CarriedWeight(world w.World, owner ecs.Entity) consts.Milligram {
 	return ownedWeight[gc.LocationInBackpack](world, owner, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner }) +
 		ownedWeight[gc.LocationEquipped](world, owner, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner }) +

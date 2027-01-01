@@ -15,7 +15,7 @@ func TestInteractionSpecs_全行が発動できる(t *testing.T) {
 	kinds := []gc.InteractionKind{
 		gc.InteractionPortalNext, gc.InteractionPortalPrev, gc.InteractionDungeonEnter,
 		gc.InteractionDoor, gc.InteractionTalk, gc.InteractionItem, gc.InteractionStorage, gc.InteractionMelee,
-		gc.InteractionToggle, gc.InteractionOpenCubeMenu, gc.InteractionDrive,
+		gc.InteractionToggle, gc.InteractionOpenVehicleMenu, gc.InteractionDrive,
 	}
 	for _, kind := range kinds {
 		t.Run(string(kind), func(t *testing.T) {

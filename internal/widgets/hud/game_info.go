@@ -159,7 +159,7 @@ func healthGauge(gaugeFill *ebiten.Image, ratio float64) uicore.Widget {
 	return &uicore.Gauge{Fill: gaugeFill, Ratio: ratio, FillColor: theme.HealthGaugeColor(ratio), Border: theme.HUDGaugeBorder, Radius: gaugeCornerRadius}
 }
 
-// fuelGauge はキューブの燃料ゲージを返す。満で琥珀、空へ近づくと赤へ寄る。
+// fuelGauge は乗り物の燃料ゲージを返す。満で琥珀、空へ近づくと赤へ寄る。
 func fuelGauge(gaugeFill *ebiten.Image, ratio float64) uicore.Widget {
 	fill := colors.LerpColor(theme.HUDFuelEmpty, theme.HUDFuelFull, ratio)
 	return &uicore.Gauge{Fill: gaugeFill, Ratio: ratio, FillColor: fill, Border: theme.HUDGaugeBorder, Radius: gaugeCornerRadius}

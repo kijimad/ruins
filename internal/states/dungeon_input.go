@@ -146,7 +146,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransPush,
 			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable, envOf)}}, nil
 	case ActionOpenOverworldMap:
-		// 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では
+		// 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンや乗り物内部では
 		// 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する
 		if !query.IsOnOverworld(world) {
 			return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -314,10 +314,10 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case gc.Escape:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewRunClearState}}, nil
-	case gc.OpenCubeMenu:
-		// 移動拠点キューブのメニューを開く
+	case gc.OpenVehicleMenu:
+		// 乗り物のメニューを開く
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
-			func() (es.State[w.World], error) { return NewCubeMenuState(p.Cube) },
+			func() (es.State[w.World], error) { return NewVehicleMenuState(p.Vehicle) },
 		}}, nil
 	default:
 		// この switch で扱わない種別。未実装の scaffold もここに落ちる
@@ -367,6 +367,8 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 		return "Too cold or hot to sleep.", true
 	case !sc.AreaSafe:
 		return "Cannot sleep because enemies are nearby.", true
+	case !sc.OffVehicle:
+		return "Cannot sleep on a vehicle.", true
 	}
 	return "", false
 }

@@ -3,6 +3,7 @@ package overworld
 import (
 	"fmt"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"testing"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -809,6 +811,39 @@ func TestSpawnFacility_敵のマスに倍率を確率として掛ける(t *testi
 				got++
 			}
 			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestPlaceWrecks_車体が施設に収まる所へだけ残骸の乗り物を置く(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name        string
+		area        query.TileSet
+		wantVehicle bool
+	}{
+		{name: "車体が施設に収まれば置く", area: query.TileSet{{X: 5, Y: 5}: true, {X: 5, Y: 6}: true}, wantVehicle: true},
+		{name: "車体が施設からはみ出すなら置かない", area: query.TileSet{{X: 5, Y: 5}: true}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+			require.NoError(t, err)
+
+			require.NoError(t, placeWrecks(world, []wreckSpot{{vehicle: "bicycle", at: plane.Coord[consts.Tile]{X: 5, Y: 5}}}, tt.area, rand.New(rand.NewPCG(1, 0x7))))
+
+			vehicles := query.VehiclesOnStage(world)
+			tiles := make([]plane.Coord[consts.Tile], 0, 2*len(vehicles))
+			for _, v := range vehicles {
+				tiles = append(tiles, query.BodyTiles(world, v)...)
+			}
+			want := []plane.Coord[consts.Tile]{}
+			if tt.wantVehicle {
+				want = []plane.Coord[consts.Tile]{{X: 5, Y: 5}, {X: 5, Y: 6}}
+			}
+			assert.ElementsMatch(t, want, tiles, "車体は施設のマスの中だけ")
 		})
 	}
 }

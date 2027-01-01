@@ -78,16 +78,12 @@ func (dr *Driver) NorthIndex() consts.Chunk {
 }
 
 // MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
-// 停めたキューブがあり、運転しているキューブが無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
 // シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
 //
 // 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
 // プレイヤーターンの Player フェーズかつプレイヤーが継続アクティビティ中でないとき。
 func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
-		return false, nil
-	}
-	if query.CubeHoldsBand(world) {
 		return false, nil
 	}
 	playerEntity, err := query.GetPlayerEntity(world)
@@ -103,7 +99,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	for {
 		localY := world.Components.GridElement.Get(playerEntity).Y
 		if dr.band.ShouldShiftNorth(localY) {
-			dr.dropCubesInSouthRow(world)
+			dr.dropVehiclesInSouthRow(world)
 			if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 				return shifted, err
 			}
@@ -118,7 +114,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 		// Band の最終 northIndex を永続状態へ書き戻す。セーブに要るのは最終値だけなので、
 		// シフトのたびでなくループを抜けてから一度だけ同期する
 		query.GetSeamlessBand(world).NorthIndex = dr.band.NorthIndex()
-		dr.warnStrandedCube(world)
+		dr.warnStrandedVehicle(world)
 	}
 	return shifted, nil
 }
@@ -170,7 +166,7 @@ func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
 // プレイヤーを中央チャンク付近へ置く。帯パラメータは params から取る。
 //
 // この関数は新規開始で一度だけ走る。セーブ復帰は Start が restoreFromSave の枝を選ぶのでここは走らず、
-// プレイヤー・キューブ・全エンティティは serde で復元される。したがってここでの生成に復帰時の
+// プレイヤー・乗り物・全エンティティは serde で復元される。したがってここでの生成に復帰時の
 // 二重生成対策は要らない。
 func (dr *Driver) startInitialBand(world w.World) error {
 	p := dr.params
@@ -248,16 +244,16 @@ func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) 
 	return nil
 }
 
-// dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、
-// 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どのキューブにも属さない設備ができる
-func (dr *Driver) dropCubesInSouthRow(world w.World) {
-	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から一番遠い枠までは枠の数の
+// dropVehiclesInSouthRow は、車体が南端の行に掛かる乗り物を、設備とその中身ごと消す。南端の行はマスごとに消えるので、
+// 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どの乗り物にも属さない設備ができる
+func (dr *Driver) dropVehiclesInSouthRow(world w.World) {
+	// 運転している乗り物は消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、運転する者の立つマスから一番遠い枠までは枠の数の
 	// 上限より短い。帯の中央の行から南端の行までの距離がその上限より大きいので、届かない。この帯の形の条件はテストで守る
 	var drop []ecs.Entity
-	for _, cube := range query.CubesOnStage(world) {
-		if dr.bodyInSouthRow(world, cube) {
-			drop = append(drop, cube)
-			drop = append(drop, query.BodyFacilities(world, cube)...)
+	for _, vehicle := range query.VehiclesOnStage(world) {
+		if dr.bodyInSouthRow(world, vehicle) {
+			drop = append(drop, vehicle)
+			drop = append(drop, query.BodyFacilities(world, vehicle)...)
 		}
 	}
 	lifecycle.Destroy(world, drop)
@@ -266,21 +262,22 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 	}
 }
 
-// warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。
-func (dr *Driver) warnStrandedCube(world w.World) {
-	for _, cube := range query.CubesOnStage(world) {
-		if dr.bodyInSouthRow(world, cube) {
+// warnStrandedVehicle は次の北シフトで破棄される南端の行に車体が掛かる乗り物があればログで警告する。
+// 運転できる乗り物だけを知らせる。理由は query.Drivable
+func (dr *Driver) warnStrandedVehicle(world w.World) {
+	for _, vehicle := range query.VehiclesOnStage(world) {
+		if query.Drivable(world, vehicle) && dr.bodyInSouthRow(world, vehicle) {
 			gamelog.New(query.GetGameLog(world)).
-				Markup(query.T(world, "The cube is too far behind. Go further north and it will be left behind.")).
+				Markup(query.T(world, "The vehicle is too far behind. Go further north and it will be left behind.")).
 				Log()
 			return
 		}
 	}
 }
 
-// bodyInSouthRow は cube の車体のマスが1つでも南端の行に掛かるかを返す
-func (dr *Driver) bodyInSouthRow(world w.World, cube ecs.Entity) bool {
-	for _, t := range query.BodyTiles(world, cube) {
+// bodyInSouthRow は vehicle の車体のマスが1つでも南端の行に掛かるかを返す
+func (dr *Driver) bodyInSouthRow(world w.World, vehicle ecs.Entity) bool {
+	for _, t := range query.BodyTiles(world, vehicle) {
 		if dr.band.InSouthRow(t.Y) {
 			return true
 		}

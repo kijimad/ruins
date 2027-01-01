@@ -36,8 +36,8 @@ type RenderSpriteSystem struct {
 	verts []ebiten.Vertex
 	// inds は verts を三角形に組む添字の列。容量をフレーム間で使い回す
 	inds []uint16
-	// cube は地上のキューブの描き方。物を置く位置をここに聞く
-	cube cubeView
+	// vehicle は地上の乗り物の描き方。物を置く位置をここに聞く
+	vehicle vehicleView
 }
 
 // String は schedule.Drawer を満たす
@@ -166,9 +166,9 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 
 	draws := sys.draws[:0]
 	draws = sys.collectTiles(world, draws, view, visTint)
-	sys.cube.update(world)
+	sys.vehicle.update(world)
 	draws = sys.collectObjects(world, draws, view, visTint, walls, linkedAt(world, view))
-	draws = sys.collectCubeDecks(world, draws, view, visTint)
+	draws = sys.collectVehicleDecks(world, draws, view, visTint)
 	draws = sys.collectShadows(world, draws, view, visTint, tiles)
 	draws = collectFog(draws, view, fog, visTint)
 	draws = sys.collectDecorations(world, draws)
@@ -274,7 +274,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 	q := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
 		e := q.Entity()
-		if sys.cube.drawsAsDeck(world, e) {
+		if sys.vehicle.drawsAsDeck(world, e) {
 			continue
 		}
 		g := world.Components.GridElement.Get(e)
@@ -291,7 +291,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			continue
 		}
 		d := spriteDraw{atlas: atlas, src: src, geo: fitTile(src, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerStanding, depth: sr.Depth.Rank()}
-		xf, onBody := sys.cube.carried(world, e, g.Coord)
+		xf, onBody := sys.vehicle.carried(world, e, g.Coord)
 		if sr.Depth == rawschema.SpriteDepthDecal || sr.Depth == rawschema.SpriteDepthRemains {
 			// 跡はプレイ中に増えるので、視界の外で増えた跡を見せないよう、見えているタイルにだけ描く
 			if !vis && world.Components.Remains.Has(e) {
@@ -348,10 +348,10 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 	return draws
 }
 
-// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう甲板の段で描く
-func (sys *RenderSpriteSystem) collectCubeDecks(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
+// collectVehicleDecks は各乗り物の車体のマスにフレームの絵を敷き、その上に部品の絵を付く場所の順に重ねる。安定な並べ替えなので足した順に重なる
+func (sys *RenderSpriteSystem) collectVehicleDecks(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
 	var ge gc.GridElement
-	for _, c := range sys.cube.deckTiles() {
+	for _, c := range sys.vehicle.deckTiles() {
 		if !view.contains(c) {
 			continue
 		}
@@ -360,14 +360,16 @@ func (sys *RenderSpriteSystem) collectCubeDecks(world w.World, draws []spriteDra
 		if !ok {
 			continue
 		}
-		xf := sys.cube.at(c)
-		atlas, src, ok := spriteRect(world, &xf.floor)
-		if !ok {
-			continue
+		xf := sys.vehicle.at(c)
+		layers := append([]gc.SpriteRender{xf.floor}, xf.parts...)
+		for i := range layers {
+			atlas, src, ok := spriteRect(world, &layers[i])
+			if !ok {
+				continue
+			}
+			geo := xf.floorGeoM(src, c)
+			draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 		}
-		geo := fitTile(src, c)
-		geo.Concat(xf.geoM())
-		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 	}
 	return draws
 }
@@ -379,7 +381,7 @@ const (
 )
 
 // collectShadows は今見えているマスの、高さのある物の足元と、床に面した壁の南に影を積む。
-// 甲板として描く枠は床なので影を落とさず、車体と一緒に回る設備の影は設備と一緒に回す。tiles は描く矩形の中のタイル
+// 甲板として描くフレームと部品は床なので影を落とさない。tiles は描く矩形の中のタイル
 func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc, tiles map[plane.Coord[consts.Tile]]ecs.Entity) []spriteDraw {
 	visible := func(g *gc.GridElement) bool {
 		_, _, v := visTint(g)
@@ -394,7 +396,7 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		if !world.Components.TurnBased.Has(e) && !world.Components.Prop.Has(e) {
 			continue
 		}
-		if sys.cube.drawsAsDeck(world, e) {
+		if sys.vehicle.drawsAsDeck(world, e) {
 			continue
 		}
 		sr, g := mq.Get()
@@ -402,7 +404,7 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 			continue
 		}
 		d := shadow(float64(g.X)+0.125, float64(g.Y)+0.5, 0.75, 0.5, moverShadowAlpha)
-		if xf, ok := sys.cube.carried(world, e, g.Coord); ok {
+		if xf, ok := sys.vehicle.carried(world, e, g.Coord); ok {
 			d.geo.Concat(xf.geoM())
 		}
 		draws = append(draws, d)
@@ -420,7 +422,7 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		// 見えていない南のマスに影を落とすと、まだ見ていないマスが床だと明かしてしまう
 		south := gc.GridElement{Coord: g.Add(consts.South.Delta())}
 		below, ok := tiles[south.Coord]
-		if _, onDeck := sys.cube.tiles[south.Coord]; onDeck {
+		if _, onDeck := sys.vehicle.tiles[south.Coord]; onDeck {
 			continue
 		}
 		if !ok || !visible(&south) || world.Components.SpriteRender.Get(below).Depth != rawschema.SpriteDepthFloor || isWall(world, below) {

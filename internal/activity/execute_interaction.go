@@ -33,43 +33,43 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	return spec.execute(actor, target, world)
 }
 
-// executeOpenCubeMenu は actor のために、キューブのメニューを開く要求を出す。開けるかは query.CanOpenCubeMenu が決める
-func executeOpenCubeMenu(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
-	if !world.Components.Cube.Has(cube) {
-		return nil, errTargetNotCube
+// executeOpenVehicleMenu は actor のために、乗り物のメニューを開く要求を出す。開けるかは query.CanOpenVehicleMenu が決める
+func executeOpenVehicleMenu(actor, vehicle ecs.Entity, world w.World) (*ActionResult, error) {
+	if !world.Components.Vehicle.Has(vehicle) {
+		return nil, errTargetNotVehicle
 	}
 	if !world.Components.GridElement.Has(actor) {
-		return nil, query.ErrNotOnCubeBody
+		return nil, query.ErrNotOnVehicleBody
 	}
-	if err := query.CanOpenCubeMenu(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+	if err := query.CanOpenVehicleMenu(world, vehicle, world.Components.GridElement.Get(actor).Coord); err != nil {
 		return nil, err
 	}
-	return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
+	return executePortal(world, gc.OpenVehicleMenuEvent(vehicle), "vehicle menu state change request error", "opened vehicle menu")
 }
 
-// executeDrive は actor が cube の運転を始めるかやめる。始められるかは query.CanStartDriving が決める。
-// やめるのは立ち位置を見ない。運転している間は運転する者が操縦盤の上にいる決まりなので、やめて崩れる決まりが無い。
+// executeDrive は actor が vehicle の運転を始めるかやめる。始められるかは query.CanStartDriving が決める。
+// やめるのは立ち位置を見ない。運転している間は運転する者が車体の上にいる決まりなので、やめて崩れる決まりが無い。
 // 運転の1歩は入力で動かす者を車体と一緒に動かすので、actor は入力で動かす者を前提にする
-func executeDrive(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
-	if !world.Components.Cube.Has(cube) {
-		return nil, errTargetNotCube
+func executeDrive(actor, vehicle ecs.Entity, world w.World) (*ActionResult, error) {
+	if !world.Components.Vehicle.Has(vehicle) {
+		return nil, errTargetNotVehicle
 	}
-	if world.Components.Deployed.Has(cube) {
+	if world.Components.Deployed.Has(vehicle) {
 		if !world.Components.GridElement.Has(actor) {
-			return nil, query.ErrNotOnCubeControls
+			return nil, query.ErrNotOnVehicleBody
 		}
-		if err := query.CanStartDriving(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+		if err := query.CanStartDriving(world, vehicle, world.Components.GridElement.Get(actor).Coord); err != nil {
 			return nil, err
 		}
-		lifecycle.StartDriving(world, cube)
+		lifecycle.StartDriving(world, vehicle)
 	} else {
-		lifecycle.StopDriving(world, cube)
+		lifecycle.StopDriving(world, vehicle)
 	}
 	return &ActionResult{Success: true, ActivityName: gc.BehaviorDrive, Message: "toggled driving"}, nil
 }
 
 // executePortal は状態機械へ遷移リクエストを投げる。実際の SwapTo や画面遷移は状態機械が担う。
-// ポータル・キューブの入退場・コントロールパネルなど、リクエストを1つ出して終わる相互作用が共通で使う。
+// ポータル・乗り物の入退場・コントロールパネルなど、リクエストを1つ出して終わる相互作用が共通で使う。
 // failMsg はリクエスト失敗時にエラーへ前置する文脈、successMsg は成功時に ActionResult へ載せる表示。
 func executePortal(world w.World, event gc.StateChangeRequest, failMsg, successMsg string) (*ActionResult, error) {
 	if err := lifecycle.RequestStateChange(world, event); err != nil {
@@ -85,9 +85,9 @@ func executeDungeonEnter(target ecs.Entity, world w.World) (*ActionResult, error
 		return nil, errNoDungeonDestination
 	}
 	defName := world.Components.DungeonEntrance.Get(target).DefinitionName
-	// 地上を離れる前に運転しているキューブを停める。離れている間は手番が回らず、戻った直後に停める前に帯がずれうる
-	if cube, ok := query.DrivenCube(world); ok {
-		lifecycle.StopDriving(world, cube)
+	// 地上を離れる前に運転している乗り物を停める。離れている間は手番が回らず、戻った直後に停める前に帯がずれうる
+	if vehicle, ok := query.DrivenVehicle(world); ok {
+		lifecycle.StopDriving(world, vehicle)
 	}
 	if err := lifecycle.RequestStateChange(world, gc.WarpDungeonEnterEvent(defName)); err != nil {
 		return nil, fmt.Errorf("dungeon entry state change request error: %w", err)
