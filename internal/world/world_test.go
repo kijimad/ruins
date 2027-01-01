@@ -29,7 +29,6 @@ func TestInitWorld(t *testing.T) {
 		assert.NotNil(t, world.ECS)
 		assert.NotNil(t, world.Components)
 		assert.NotNil(t, world.Resources)
-		assert.NotNil(t, world.Components)
 	})
 }
 
@@ -97,34 +96,30 @@ func TestInitWorld_設定をリソースに置き言語をシングルトンの�
 	assert.Equal(t, "ja", settings.Language)
 }
 
-// トレースの区切りは段の名前を前置きにするので、定義した段どうしで名前が重なると区切りが混ざる。
+// トレースの区切りは段の名前を前置きにし、更新と描画で型を区別しないので、どの段どうしでも名前が重なると区切りが混ざる。
 // 段は iota の連番で、exhaustive が String の case の漏れを落とすので、既定の書式が出るまで数えれば全段を拾える。
-func TestPass_String_定義した段は互いに異なる名前を持つ(t *testing.T) {
+func TestPassDrawPass_String_更新と描画の段は互いに異なる名前を持つ(t *testing.T) {
 	t.Parallel()
-	names := map[string]Pass{}
-	count := 0
+	names := map[string]bool{}
+	passCount := 0
 	for p := Pass(0); p.String() != fmt.Sprintf("Pass(%d)", int(p)); p++ {
-		names[p.String()] = p
-		count++
+		names[p.String()] = true
+		passCount++
 	}
-	assert.Len(t, names, count)
+	drawCount := 0
+	for p := DrawPass(0); p.String() != fmt.Sprintf("DrawPass(%d)", int(p)); p++ {
+		names[p.String()] = true
+		drawCount++
+	}
+	require.Positive(t, passCount, "更新の段が0から連番で並ぶ")
+	require.Positive(t, drawCount, "描画の段が0から連番で並ぶ")
+	assert.Len(t, names, passCount+drawCount)
 }
 
 func TestPass_String_未定義の値は番号付きの書式になる(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, "Pass(99)", Pass(99).String())
 	assert.Equal(t, "Pass(-1)", Pass(-1).String())
-}
-
-func TestDrawPass_String_定義した段は互いに異なる名前を持つ(t *testing.T) {
-	t.Parallel()
-	names := map[string]DrawPass{}
-	count := 0
-	for p := DrawPass(0); p.String() != fmt.Sprintf("DrawPass(%d)", int(p)); p++ {
-		names[p.String()] = p
-		count++
-	}
-	assert.Len(t, names, count)
 }
 
 func TestDrawPass_String_未定義の値は番号付きの書式になる(t *testing.T) {
