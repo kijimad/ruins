@@ -9,9 +9,9 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // 点在ランドマークは、集落や市街地の無い原野に小さな景色の変化を置く地物。チャンクの行が属するリージョンの目印から
@@ -20,7 +20,7 @@ import (
 // landmarkKindAt は当選チャンクに置くランドマークの施設の id を、行が属するリージョンの目印の重みで抽選する。
 // 行が属するリージョンが無ければ ok=false。リージョンの表が無い raws では目印を置かない
 func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk, wa gc.WideAreaParams) (rawschema.FacilityId, bool) {
-	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
+	reg := raw.RegionsOf(raws, runSeed).At(consts.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return "", false
 	}

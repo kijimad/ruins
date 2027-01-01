@@ -172,7 +172,7 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 type siteFinder struct {
 	raws     rawschema.Raws
 	ds       []district
-	plan     query.RegionPlan
+	plan     raw.RegionPlan
 	regions  *[]rawschema.Region
 	runSeed  uint64
 	cols     consts.Chunk
@@ -185,7 +185,7 @@ type siteFinder struct {
 // newSiteFinder は raws の区域を引く siteFinder を作る
 func newSiteFinder(raws rawschema.Raws, runSeed uint64, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) siteFinder {
 	return siteFinder{
-		raws: raws, ds: districtsFrom(raws, wa), plan: query.RegionsOf(raws, runSeed), regions: raws.Regions,
+		raws: raws, ds: districtsFrom(raws, wa), plan: raw.RegionsOf(raws, runSeed), regions: raws.Regions,
 		runSeed: runSeed, cols: cols, spawnRow: spawnRow, wa: wa, trunk: raws.RoadNetwork != nil,
 	}
 }
@@ -368,12 +368,12 @@ func (q siteFinder) nearAny(r districtSite, i int) bool {
 // appears は当選が、北の端の行が属するリージョンの出す区域かを返す。深さは起点の行 spawnRow から測る。
 // リージョンの表が無い raws ではリージョンで絞らない。一度だけ出る区域は、onceSite が選んだ枠の当選だけが出る。
 // 幹線の脇へ寄せても行は変わらないので、枠は北の端の行で見分ける
-func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {
+func (r districtSite) appears(plan raw.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {
 	if r.cramped {
 		return false
 	}
 	if !plan.Empty() {
-		reg := plan.At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y)))
+		reg := plan.At(consts.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y)))
 		if reg == nil || !slices.Contains(reg.Districts, r.kind.Id) {
 			return false
 		}
@@ -390,7 +390,7 @@ func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawn
 // 枠を2つ見れば決まる。一度だけ出る区域は区域の行の先頭にあり、ほかの区域に消されないことを raw の検証が保証する
 // リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す。1つ北の枠の当選は段の上端を越えうるので、
 // 一度だけ出る区域を上限の無い一番北の段にだけ置く raw の検証が、ここで選ぶ当選が出ることの前提になる
-func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {
+func (d district) onceSite(plan raw.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {
 	lo := consts.MinDanger
 	if !plan.Empty() {
 		var ok bool
@@ -398,7 +398,7 @@ func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow
 			return districtSite{}, false
 		}
 	}
-	y0 := spawnRow - query.MinDepthForDanger(lo)
+	y0 := spawnRow - consts.MinDepthForDanger(lo)
 	ry := plane.FloorDiv(y0, d.spacing)
 	if r := d.slotIn(runSeed, ry, cols); r.anchor.Y <= y0 {
 		return r, true

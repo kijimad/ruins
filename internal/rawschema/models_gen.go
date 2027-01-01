@@ -2841,6 +2841,9 @@ type Region struct {
 	// ColdOffset 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
 	ColdOffset *int32 `json:"coldOffset,omitempty"`
 
+	// Color 広域の表の絵で塗る色
+	Color PaletteColor `json:"color"`
+
 	// Districts 出してよい区域。ここに無い区域は、このリージョンでは出ない
 	Districts []DistrictId `json:"districts"`
 

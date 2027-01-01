@@ -377,5 +377,5 @@ func nestDanger(world w.World, at plane.Coord[consts.Tile]) consts.Danger {
 	if sb == nil || sb.ChunkH <= 0 {
 		return consts.MinDanger
 	}
-	return query.DangerLevelForDepth(consts.NorthDepth(sb.DepthOriginY, sb.AbsChunkRow(at.Y)))
+	return consts.DangerLevelForDepth(consts.NorthDepth(sb.DepthOriginY, sb.AbsChunkRow(at.Y)))
 }

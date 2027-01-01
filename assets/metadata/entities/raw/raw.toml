@@ -26414,6 +26414,7 @@
     spread = 10
 
 [[regions]]
+  color = "green3"
   districts = ["lakeside", "lumber_camp", "farm", "shopping_street", "town"]
   id = "outskirts"
   maxDanger = 5
@@ -26454,6 +26455,7 @@
     weight = 10
 
 [[regions]]
+  color = "amber3"
   districts = ["school", "station", "hospital_block", "civic_center", "shopping_mall", "shopping_street", "town"]
   id = "city"
   maxDanger = 11
@@ -26491,6 +26493,7 @@
     weight = 5
 
 [[regions]]
+  color = "cyan3"
   districts = ["lakeside", "station", "harbor", "town"]
   id = "harbor_town"
   maxDanger = 11
@@ -26531,6 +26534,7 @@
     weight = 5
 
 [[regions]]
+  color = "orange3"
   districts = ["power_plant", "factory_zone", "oil_terminal", "quarry", "town"]
   id = "industrial_belt"
   maxDanger = 17
@@ -26561,6 +26565,7 @@
 
 [[regions]]
   coldOffset = -4
+  color = "olive3"
   districts = ["onsen", "ski_resort", "dam"]
   id = "highlands"
   maxDanger = 24
@@ -26593,6 +26598,7 @@
     weight = 10
 
 [[regions]]
+  color = "brown2"
   districts = ["military_base", "prison", "town"]
   id = "garrison"
   maxDanger = 24
@@ -26613,6 +26619,7 @@
     weight = 10
 
 [[regions]]
+  color = "purple3"
   districts = ["military_base", "observatory", "ice_field"]
   id = "frontier"
   maxDanger = 29
@@ -26626,6 +26633,7 @@
     weight = 1
 
 [[regions]]
+  color = "indigo3"
   districts = ["lab_campus"]
   id = "research"
   maxDanger = 35
@@ -26639,6 +26647,7 @@
     weight = 1
 
 [[regions]]
+  color = "magenta3"
   districts = ["launch_site"]
   id = "terminus"
   minDanger = 36

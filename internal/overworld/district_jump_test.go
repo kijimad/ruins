@@ -125,7 +125,7 @@ func TestNearestDistrictNorth_リージョンが出さない浅い区域を飛�
 	for seed := range uint64(10) {
 		r, ok := nearestDistrictNorth(newSiteFinder(raws, seed, 7, 0, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea), 0, 0)
 		require.True(t, ok, "seed=%d", seed)
-		assert.GreaterOrEqual(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
+		assert.GreaterOrEqual(t, consts.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
 	}
 }
 
@@ -140,6 +140,6 @@ func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t
 		minH := slices.MinFunc(d.row.Sizes, func(a, b rawschema.DistrictSize) int { return cmp.Compare(a.H, b.H) }).H
 		spacing := consts.Chunk(d.row.Spacing)
 		depth := (districtJumpSearch-1)*spacing - consts.Chunk(d.row.Spacing-d.row.Separation-minH)
-		assert.GreaterOrEqual(t, query.DangerLevelForDepth(depth), maxDanger, d.row.Id)
+		assert.GreaterOrEqual(t, consts.DangerLevelForDepth(depth), maxDanger, d.row.Id)
 	}
 }

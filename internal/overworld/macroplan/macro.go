@@ -10,8 +10,8 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
-// 広域の表は、地上を1チャンクを1マスとする粗い格子で計画する。標高と降水は seed と座標だけで、気温と鉱脈と生物群系はそれに
-// 北の深さの起点を足しただけで決まる。計画の帯は、その値を北へ順に並べて持つ。
+// 広域の表は、地上を1チャンクを1マスとする粗い格子で計画する。標高と降水は seed と座標だけで、気温と鉱脈と生物群系と
+// リージョンはそれに北の深さの起点を足しただけで決まる。計画の帯は、その値を北へ順に並べて持つ。
 // 座標は絶対のチャンクの座標で、北は -Y である。帯0の南の端の行を Y=0 に置き、帯 k は北の端の行 macroBandTop(k) から
 // macroBandRows 行を持つ。
 // 南と東西の果ては海で、海岸から内陸へ標高が上がる。海岸の線が果ての縁から離れる幅を macroCoastMax 未満に収めるので、
@@ -100,6 +100,8 @@ type macroCell struct {
 	// biome と variant は陸のマスの生物群系。海のマスは nil
 	biome   *rawschema.Biome
 	variant *rawschema.BiomeVariant
+	// region は北の深さの危険度の段から引いたリージョン。海のマスも、同じ行の陸と同じ行を持つ。リージョンの表が無い raws では nil
+	region *rawschema.Region
 }
 
 // isSea は標高が海面より下のマスなら true を返す
@@ -143,6 +145,7 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 		}
 	}
 	biomes, variants := raw.PtrSlice(raws.Biomes), raw.PtrSlice(raws.BiomeVariants)
+	regions := raw.RegionsOf(raws, runSeed)
 	cells := make([][]macroCell, macroBandRows)
 	for r := range macroBandRows {
 		cells[r] = make([]macroCell, macroCols)
@@ -160,6 +163,7 @@ func planMacroBand(raws rawschema.Raws, runSeed uint64, index int, originY const
 				temperature:   macroTemperature(depth, e, macroNoise(runSeed^macroTempChannel, fx, fy, macroTempCell)),
 				precipitation: macroPrecipitation(coastDistance(runSeed, c), e, upwind, macroNoise(runSeed^macroPrecipChannel, fx, fy, macroPrecipCell)),
 				ore:           macroOre(depth, e, macroNoise(runSeed^macroOreChannel, fx, fy, macroOreCell)),
+				region:        regions.At(consts.DangerLevelForDepth(depth)),
 			}
 			if !cell.isSea() {
 				cell.biome = biomeOf(biomes, e, cell.temperature, cell.precipitation)

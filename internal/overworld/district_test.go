@@ -11,7 +11,6 @@ import (
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -133,12 +132,12 @@ func TestDistrictSite_appears(t *testing.T) {
 		{Id: "south", MinDanger: 1, MaxDanger: new(2), Weight: 1, Districts: []rawschema.DistrictId{"town"}},
 		{Id: "north", MinDanger: 3, Weight: 1, Districts: []rawschema.DistrictId{"lab"}},
 	}}
-	plan := query.RegionsOf(raws, 1)
+	plan := raw.RegionsOf(raws, 1)
 	tests := []struct {
 		name  string
 		kind  rawschema.DistrictId
 		north consts.Chunk
-		plan  query.RegionPlan
+		plan  raw.RegionPlan
 		want  bool
 	}{
 		{"北のリージョンが出す区域は出る", "lab", -6, plan, true},
@@ -146,7 +145,7 @@ func TestDistrictSite_appears(t *testing.T) {
 		{"南のリージョンが出す区域は出る", "town", -3, plan, true},
 		{"南のリージョンが出さない区域は出ない", "lab", -3, plan, false},
 		{"起点より南は危険度1なので南のリージョンに属す", "town", 4, plan, true},
-		{"リージョンの表が無ければ絞らない", "lab", -3, query.RegionPlan{}, true},
+		{"リージョンの表が無ければ絞らない", "lab", -3, raw.RegionPlan{}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -184,7 +183,7 @@ func TestDistrictAt_北の端の行が属するリージョンが出さない区
 		for ry := consts.Chunk(-8); ry < 0; ry++ {
 			r := d.slotIn(seed, ry, cols)
 			_, ok := districtAt(raws, seed, r.anchor, cols, 0, DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster).WideArea)
-			assert.Equal(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)) >= 4, ok, "seed=%d ry=%d", seed, ry)
+			assert.Equal(t, consts.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)) >= 4, ok, "seed=%d ry=%d", seed, ry)
 			seen[ok] = true
 		}
 	}
@@ -275,14 +274,14 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 	hits := map[string]int{}
 	tries := map[string]int{}
 	for seed := range uint64(seeds) {
-		plan := query.RegionsOf(raws, seed)
+		plan := raw.RegionsOf(raws, seed)
 		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		for _, st := range raw.RegionStages(raws) {
 			reg := plan.At(st.MinDanger)
-			from := query.MinDepthForDanger(st.MinDanger)
+			from := consts.MinDepthForDanger(st.MinDanger)
 			to := from + openWindow
 			if st.MaxDanger != nil {
-				to = query.MinDepthForDanger(*st.MaxDanger + 1)
+				to = consts.MinDepthForDanger(*st.MaxDanger + 1)
 			}
 			for i, d := range ds {
 				if !slices.Contains(reg.Districts, d.row.Id) {
@@ -318,11 +317,11 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 	d := ds[0]
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
-		plan := query.RegionsOf(raws, seed)
+		plan := raw.RegionsOf(raws, seed)
 		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
-		from := query.MinDepthForDanger(lo)
+		from := consts.MinDepthForDanger(lo)
 		var depths []consts.Chunk
 		for ry := plane.FloorDiv(-(from + 60), spacing); ry <= plane.FloorDiv(-from, spacing)+1; ry++ {
 			if r := q.site(0, ry); q.shows(r, 0) {
@@ -346,15 +345,15 @@ func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出
 	d := ds[i]
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
-		plan := query.RegionsOf(raws, seed)
+		plan := raw.RegionsOf(raws, seed)
 		q := newSiteFinder(raws, seed, cols, 0, DefaultGenParams(raws).WideArea)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
-		from := query.MinDepthForDanger(lo)
+		from := consts.MinDepthForDanger(lo)
 		found := false
 		for ry := plane.FloorDiv(-(from+18), spacing) - 1; ry <= plane.FloorDiv(-from, spacing)+1 && !found; ry++ {
 			r := q.site(i, ry)
-			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && q.shows(r, i)
+			found = plan.At(consts.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && q.shows(r, i)
 		}
 		assert.True(t, found, "seed=%d", seed)
 	}

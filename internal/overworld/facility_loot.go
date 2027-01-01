@@ -72,7 +72,7 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.Prop
 	danger := query.DangerLevelAt(world)
 	if sb := query.GetSeamlessBand(world); sb != nil {
 		depth := consts.NorthDepth(sb.DepthOriginY, sb.AbsChunkRow(world.Components.GridElement.Get(entity).Y))
-		if d := query.DangerLevelForDepth(depth); d > danger {
+		if d := consts.DangerLevelForDepth(depth); d > danger {
 			danger = d
 		}
 	}

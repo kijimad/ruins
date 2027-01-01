@@ -66,7 +66,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		}},
 		Regions: &[]rawschema.Region{{
 			Id: "plain", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"},
-			Landmarks: []rawschema.RegionLandmark{{Landmark: "house", Weight: 1}}, Wild: "meadow", Roadside: "meadow",
+			Landmarks: []rawschema.RegionLandmark{{Landmark: "house", Weight: 1}}, Wild: "meadow", Roadside: "meadow", Color: rawschema.PaletteColorGreen3,
 		}},
 		Remains: &[]rawschema.Remains{{Id: "splinters", Name: "Splinters", SpriteSheetName: "field", SpriteKeys: []rawschema.SpriteKey{"debris"}}},
 		Decors:  &[]rawschema.Decor{{Id: "moss", Name: "Moss", SpriteRender: render("moss")}},
