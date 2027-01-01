@@ -360,7 +360,6 @@ func FacilityVehicle(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 }
 
 // BodyView は1つの車体のまわりを1回の走査で集めた写し。設備画面のようにマスごとに何度も判定するときに、
-// BodyView は1つの車体のまわりを1回の走査で集めた写し。設備画面のようにマスごとに何度も判定するときに、
 // 判定ごとに全ての物を走査し直さない。世界を変えたら作り直す
 type BodyView struct {
 	vehicle ecs.Entity
